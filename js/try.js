@@ -1,12 +1,12 @@
 // Entry point for the Try It Yourself page: both models' diagrams of an example course, above its timeline.
 // The course is edited on the timeline: scores (click one, or a "+" slot), and the sessions themselves (drag one along
-// the line to move it, a "+" between sessions adds a class or an assignment, a session's "×" removes it, and its
+// the line to move it, drag a hollow class or assignment from its right onto it to add one, a session's "×" removes it, and its
 // handle opens its menu, which also sets how many times an assignment counts). Beneath the timeline, toggles open the
 // preset examples and a panel for renaming the assignments, LOs and COs.
 // Shares are dragged in the bars beneath each diagram (the CO model also shows each LO's share, which follows from its
 // scores). Pointing at a score on the timeline lights it up wherever it lands in the diagrams, and the other way round;
 // clicking a score in a diagram opens it on the timeline. Either model can be shown alone or both side by side, drawn as
-// bins or, as an alternate style, as pies (whose ring can be dragged too).
+// bins or, as an alternate style, as pies, whose weights are dragged around their ring instead of in bars.
 
 import { createStore } from "./store.js";
 import { createChart } from "./chart.js";

@@ -3,16 +3,20 @@
 // closer together. Only the next session (or one left empty before it) can be filled in.
 // Everything is edited in place: click a score to change or remove it, a "+" slot to choose a score and add it.
 // With `{ editable: true }`, the sessions themselves can be edited on the line: drag a session's handle along it to move
-// the session, click a "+" between sessions to add a class or an assignment there, and click a session's "×" (shown
-// when pointing at it) to remove it. Clicking the handle opens the session's menu: the same, from the keyboard, and for
-// an assignment how many times its scores count in the CO model. A score's menu can then also add an LO to a CO.
+// the session, drag a hollow "Class" or "Assignment" from the right of the line onto it to add one there, and click a
+// session's "×" (shown when pointing at it) to remove it. Clicking the handle opens the session's menu: much the same,
+// from the keyboard, and for an assignment how many times its scores count in the CO model. A score's menu can then
+// also add an LO to a CO.
+// The timeline is only as tall as its fullest assignment needs: the svg's viewBox (and its `--tl-fill`, its height as a
+// share of the tallest it can be, for pages that set its height) follow the cards hanging below the line.
 
 import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm";
 import { openPopover, closePopover } from "./popover.js";
 import { MAX_ASSIGNMENTS, MAX_LOS } from "./store.js";
 import { NUMBER_WORDS } from "./data.js";
 
-const VIEW = { w: 1000, h: 300 };
+const VIEW = { w: 1000, h: 300 }; // h: the tallest the timeline gets (its fullest assignment cards)
+const NEW = { x: 925, w: 92 }; // where the hollow sessions to drag in sit, right of the line (editable only)
 const AXIS_Y = 130;
 const STEM = 46;
 const R = 15;
@@ -45,10 +49,12 @@ function asButton(g, label, onActivate) {
 export function createTimeline(svg, store, { editable = false } = {}) {
   const root = d3.select(svg).attr("viewBox", `0 0 ${VIEW.w} ${VIEW.h}`);
   const past = root.append("rect").attr("class", "tl-past").attr("rx", 18);
-  root.append("line").attr("class", "tl-axis").attr("x1", 20).attr("x2", VIEW.w - 20).attr("y1", AXIS_Y).attr("y2", AXIS_Y);
+  const right = editable ? NEW.x - NEW.w / 2 - 24 : VIEW.w - 20; // where the line ends, leaving room for the hollow sessions
+  root.append("line").attr("class", "tl-axis").attr("x1", 20).attr("x2", right).attr("y1", AXIS_Y).attr("y2", AXIS_Y);
   const layer = root.append("g");
-  const inserts = root.append("g").attr("class", "tl-inserts");
+  const dropMark = root.append("line").attr("class", "tl-drop").attr("y1", 20).attr("y2", AXIS_Y + 60).attr("visibility", "hidden");
   let xs = []; // each session's place along the line, as last drawn
+  let height = VIEW.h;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const seen = new Set(); // scores already drawn, so only new ones pop in
@@ -191,26 +197,6 @@ export function createTimeline(svg, store, { editable = false } = {}) {
     return `Assignment ${n}`;
   }
 
-  /** Add a class or an assignment at place `index` in the semester. */
-  function insertAt(index, anchor) {
-    openPopover(anchor, "Add a session here", (pop) => {
-      const full = course().assessmentTypes.filter((t) => t.id !== "class").length >= MAX_ASSIGNMENTS;
-      pop.innerHTML = `
-        <p class="popover__title">Add here</p>
-        <div class="popover__group">
-          <button type="button" class="chip" data-insert="class">+ Class</button>
-          <button type="button" class="chip" data-insert="assignment" ${full ? "disabled" : ""}>+ Assignment</button>
-        </div>`;
-      pop.onclick = (e) => {
-        const button = e.target.closest("[data-insert]");
-        if (!button || button.disabled) return;
-        if (button.dataset.insert === "class") store.insertClass(index - 1);
-        else store.addAssignment(freshAssignment(), index - 1);
-        closePopover();
-      };
-    });
-  }
-
   /**
    * The handle on the line: drag it along the line to move the session, or click it (or press Enter) for its menu.
    * While dragged, the session follows the pointer; let go, and it takes the place nearest where it was dropped.
@@ -261,23 +247,67 @@ export function createTimeline(svg, store, { editable = false } = {}) {
     b.append("text").text("×");
   }
 
-  /** "+" buttons on the line, before, between and after the sessions, to add a class or an assignment there. */
-  function drawInserts(t) {
-    const gaps = xs.length ? [xs[0] - 16, ...xs.slice(1).map((x, i) => (x + xs[i]) / 2), xs.at(-1) + 16] : [VIEW.w / 2];
-    inserts.selectAll("g.tl-insert")
-      .data(gaps)
-      .join((enter) => {
-        const g = enter.append("g").attr("class", "tl-insert").attr("transform", (x) => `translate(${x},${AXIS_Y})`);
-        g.append("circle").attr("r", 7);
-        g.append("text").text("+");
-        return g;
-      })
-      .each(function (_, index) {
-        asButton(d3.select(this), `Add a class or an assignment here (place ${index + 1})`, (el) => insertAt(index, el));
-      })
-      .transition(t)
-      .attr("transform", (x) => `translate(${x},${AXIS_Y})`);
+  /** Where a new session can go: before, between and after the sessions on the line. */
+  const gaps = () => (xs.length ? [xs[0] - 16, ...xs.slice(1).map((x, i) => (x + xs[i]) / 2), xs.at(-1) + 16] : [(20 + right) / 2]);
+
+  /**
+   * The hollow "Class" and "Assignment" right of the line: drag one onto the line to add that kind of session there.
+   * While dragged, it follows the pointer and a mark shows where it would go; let go off the timeline, and it goes back.
+   */
+  function hollowSessions() {
+    const shelf = root.append("g").attr("class", "tl-new");
+    shelf.append("text").attr("class", "tl-new__hint").attr("x", NEW.x).attr("y", 10).text("Drag onto the line");
+    const kinds = [
+      { kind: "class", y: AXIS_Y - STEM - R, label: "Class" },
+      { kind: "assignment", y: AXIS_Y + 40, label: "Assignment" },
+    ];
+    kinds.forEach(({ kind, y, label }) => {
+      const g = shelf.append("g").attr("class", `tl-new__item tl-new__item--${kind}`).attr("transform", `translate(${NEW.x},${y})`)
+        .attr("role", "img").attr("aria-label", `A new ${kind}: drag it onto the timeline to add one`);
+      if (kind === "class") {
+        g.append("line").attr("class", "tl-new__stem").attr("y1", R).attr("y2", STEM + R);
+        g.append("circle").attr("r", R);
+        g.append("text").attr("class", "tl-new__label").attr("y", -R - 12).text(label);
+      } else {
+        g.append("rect").attr("x", -NEW.w / 2).attr("y", -18).attr("width", NEW.w).attr("height", 36).attr("rx", 8);
+        g.append("text").attr("class", "tl-new__label").text(label);
+      }
+      const toView = (e) => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+      /** The gap nearest a point, if it's over the timeline. */
+      const target = (p) => (p.y > 0 && p.y < height && p.x < right + 30 ? d3.minIndex(gaps(), (x) => Math.abs(x - p.x)) : -1);
+      g.on("pointerdown", (e) => {
+        if (kind === "assignment" && full()) return;
+        e.preventDefault();
+        const start = toView(e);
+        g.node().setPointerCapture(e.pointerId);
+        g.classed("is-dragging", true);
+        const move = (ev) => {
+          const p = toView(ev);
+          g.attr("transform", `translate(${NEW.x + p.x - start.x},${y + p.y - start.y})`);
+          const k = target(p);
+          dropMark.attr("visibility", k < 0 ? "hidden" : "visible").attr("x1", gaps()[k]).attr("x2", gaps()[k]);
+        };
+        const up = (ev) => {
+          g.node().removeEventListener("pointermove", move);
+          g.node().removeEventListener("pointerup", up);
+          g.classed("is-dragging", false);
+          dropMark.attr("visibility", "hidden");
+          g.attr("transform", `translate(${NEW.x},${y})`);
+          const k = target(toView(ev));
+          if (k < 0) return;
+          if (kind === "class") store.insertClass(k - 1);
+          else store.addAssignment(freshAssignment(), k - 1);
+        };
+        g.node().addEventListener("pointermove", move);
+        g.node().addEventListener("pointerup", up);
+      });
+    });
+    return () => shelf.select(".tl-new__item--assignment").classed("is-disabled", full());
   }
+
+  /** No room for another assignment. */
+  const full = () => course().assessmentTypes.filter((t) => t.id !== "class").length >= MAX_ASSIGNMENTS;
+  const refreshShelf = editable ? hollowSessions() : () => {};
 
   function shake(el) {
     el.classList.remove("is-shaking");
@@ -354,14 +384,21 @@ export function createTimeline(svg, store, { editable = false } = {}) {
     const { sessions } = course();
     const now = store.nowIndex();
     const units = sessions.map((_, i) => (i <= now ? 1 : FUTURE));
-    const unit = (VIEW.w - 80) / sum(units);
+    const unit = (right - 60) / sum(units);
     xs = units.map((u, i) => 40 + (sum(units.slice(0, i)) + u / 2) * unit);
     const state = (i) => (i < now ? "past" : i === now ? "next" : "future");
     const t = d3.transition().duration(drawn && !reduceMotion.matches ? 600 : 0).ease(d3.easeCubicInOut);
 
     // Behind the semester so far and the next session.
     const pastEnd = 40 + sum(units.slice(0, now + 1)) * unit + 6;
-    past.transition(t).attr("x", 14).attr("y", 14).attr("width", Math.max(0, Math.min(VIEW.w - 14, pastEnd) - 14)).attr("height", VIEW.h - 28);
+    // Only as tall as the fullest assignment card needs (a card grows a row per score, up to MAX_ROWS).
+    const rows = sessions.map((s, i) => (s.type === "class" || state(i) === "future" ? 0 : Math.min(MAX_ROWS, store.scoresIn(s.id).length + 1)));
+    const cardBottom = Math.max(AXIS_Y + 22 + 36, ...rows.map((r) => AXIS_Y + 22 + 22 + r * CELL));
+    height = Math.min(VIEW.h, Math.max(editable ? AXIS_Y + 80 : 0, cardBottom + 16));
+    root.transition(t).attr("viewBox", `0 0 ${VIEW.w} ${height}`);
+    svg.style.setProperty("--tl-fill", height / VIEW.h);
+
+    past.transition(t).attr("x", 14).attr("y", 14).attr("width", Math.max(0, Math.min(right + 6, pastEnd) - 14)).attr("height", height - 28);
 
     layer.selectAll("g.session")
       .data(sessions, (d) => d.id)
@@ -383,7 +420,7 @@ export function createTimeline(svg, store, { editable = false } = {}) {
       .transition(t)
       .attr("transform", (d, i) => `translate(${xs[i]},0)`);
 
-    if (editable) drawInserts(t);
+    refreshShelf();
     course().scores.forEach((s) => seen.add(s.id));
     drawn = true;
   }

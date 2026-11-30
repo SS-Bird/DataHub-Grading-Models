@@ -482,6 +482,23 @@ button {
   outline: none;
 }
 
+.tl-handle circle {
+  fill: var(--mu-white);
+  stroke: var(--color-ink);
+  stroke-width: 2.5;
+  transition: fill 150ms, r 150ms var(--bounce);
+}
+
+.session.is-future .tl-handle circle {
+  stroke: var(--mu-light-grey);
+}
+
+.tl-handle:hover circle,
+.tl-handle:focus-visible circle {
+  fill: var(--color-accent);
+  r: 9;
+}
+
 .session.is-dragging {
   cursor: grabbing;
   opacity: 0.8;
@@ -520,49 +537,59 @@ button {
   fill: var(--mu-white);
 }
 
-/* "+" between sessions, to add a class or an assignment there: faint until the timeline is pointed at */
-.tl-insert {
-  opacity: 0.25;
-  cursor: pointer;
-  outline: none;
-  transition: opacity 150ms;
+/* The hollow class and assignment right of the line, to drag onto it; and the mark where one would go */
+.tl-new__item {
+  cursor: grab;
+  touch-action: none;
 }
 
-.timeline--editable:hover .tl-insert {
-  opacity: 0.7;
+.tl-new__item.is-dragging {
+  cursor: grabbing;
 }
 
-.timeline--editable .tl-insert:hover,
-.tl-insert:focus-visible {
-  opacity: 1;
-}
-
-.tl-insert circle {
-  fill: var(--color-accent);
+.tl-new__item circle,
+.tl-new__item rect {
+  fill: var(--mu-white);
+  fill-opacity: 0.6;
   stroke: var(--color-ink);
-  stroke-width: 1;
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+  transition: fill 150ms;
 }
 
-.timeline .tl-insert text {
-  font-size: 14px;
+.tl-new__item:hover circle,
+.tl-new__item:hover rect,
+.tl-new__item.is-dragging circle,
+.tl-new__item.is-dragging rect {
+  fill: var(--color-accent);
+}
+
+.tl-new__stem {
+  stroke: var(--color-ink);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.timeline .tl-new__label {
+  font-size: 13px;
   font-weight: 700;
 }
 
-.tl-handle circle {
-  fill: var(--mu-white);
-  stroke: var(--color-ink);
-  stroke-width: 2.5;
-  transition: fill 150ms, r 150ms var(--bounce);
+.timeline .tl-new__hint {
+  fill: var(--color-muted);
+  font-size: 12px;
 }
 
-.session.is-future .tl-handle circle {
-  stroke: var(--mu-light-grey);
+.tl-new__item.is-disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
-.tl-handle:hover circle,
-.tl-handle:focus-visible circle {
-  fill: var(--color-accent);
-  r: 9;
+.tl-drop {
+  stroke: var(--color-accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+  pointer-events: none;
 }
 
 .session.is-shaking {
@@ -1860,8 +1887,15 @@ button {
   margin: 1rem 0 0;
 }
 
+/* As tall as its fullest assignment needs (js/timeline.js sets --tl-fill) */
 .sandbox__timeline svg {
-  height: min(28vh, 17rem);
+  height: calc(min(28vh, 17rem) * var(--tl-fill, 1));
+  transition: height 600ms ease;
+}
+
+/* The pie's weights are dragged around its ring, so it needs no bars */
+.sandbox--pie .shares {
+  display: none;
 }
 
 /* The grade lines (1 to 4) across the hovered area; 0 and 5 are its floor and top */
