@@ -1,4 +1,4 @@
-// Entry point for the Temp: Diagram Options page: each option draws the Assessment Type Model and the CO Model side by
+// Entry point for the Diagram Options page (under Old versions): each option draws the Assessment Type Model and the CO Model side by
 // side (variants in js/variants.js), from one example course per option. Each option's buttons play both diagrams at
 // once: the average within each category, the average overall, or a semester unfolding (with the grade so far).
 // Weights are changed with a bar beneath the diagram, or, for the pie, by dragging the handles on the ring.

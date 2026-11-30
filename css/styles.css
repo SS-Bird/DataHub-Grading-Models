@@ -1358,6 +1358,8 @@ button {
 .area--1 { fill: var(--mu-grey); }
 .area--whole { fill: var(--mu-brown-black); }
 .cell { fill: var(--mu-white); }
+.area--open { fill: none; }
+
 .melt { shape-rendering: crispEdges; }
 
 /* The calculation within the sized diagrams */
@@ -1464,6 +1466,10 @@ button {
 .token--cube rect {
   stroke: none;
 }
+
+/* The grade diagram's scores: bands stacked in their bin, parted by thin white lines (none once melted) */
+.token--band rect { stroke: var(--mu-white); stroke-width: 0.6; }
+.token--melted rect { stroke: none; }
 
 .token--cube text,
 .token--bare text {
@@ -2006,12 +2012,6 @@ button.score-key__item {
   display: none;
 }
 
-.token--silhouette rect {
-  fill: var(--color-accent);
-  stroke: none;
-  shape-rendering: crispEdges;
-}
-
 /* The LO shares can't be dragged: hovering (or focusing) them explains why */
 .weights__bar--fixed {
   cursor: not-allowed;
@@ -2240,11 +2240,6 @@ img.story__photo {
 .multiplier-badge {
   font-weight: 700;
   fill: var(--color-ink);
-}
-
-/* Inside the dark bins (outranking .panel .text) */
-.panel .multiplier-badge--on-dark {
-  fill: var(--mu-white);
 }
 
 .step__head {
@@ -2761,12 +2756,12 @@ img.story__photo {
 
 /* Light mode: dark on light. Bins are outlines only, and scores take a mellow rubric colour:
    stronger than the pastels, softer than full strength (the same mix as mellowFill in js/palette.js). */
-.mellow--0 { fill: color-mix(in srgb, var(--rubric-0) 70%, white); }
-.mellow--1 { fill: color-mix(in srgb, var(--rubric-1) 70%, white); }
-.mellow--2 { fill: color-mix(in srgb, var(--rubric-2) 70%, white); }
-.mellow--3 { fill: color-mix(in srgb, var(--rubric-3) 70%, white); }
-.mellow--4 { fill: color-mix(in srgb, var(--rubric-4) 70%, white); }
-.mellow--5 { fill: color-mix(in srgb, var(--rubric-5) 70%, white); }
+.mellow--0, .mellow--0 rect { fill: color-mix(in srgb, var(--rubric-0) 70%, white); }
+.mellow--1, .mellow--1 rect { fill: color-mix(in srgb, var(--rubric-1) 70%, white); }
+.mellow--2, .mellow--2 rect { fill: color-mix(in srgb, var(--rubric-2) 70%, white); }
+.mellow--3, .mellow--3 rect { fill: color-mix(in srgb, var(--rubric-3) 70%, white); }
+.mellow--4, .mellow--4 rect { fill: color-mix(in srgb, var(--rubric-4) 70%, white); }
+.mellow--5, .mellow--5 rect { fill: color-mix(in srgb, var(--rubric-5) 70%, white); }
 
 .option--light .bin-area { fill: none; }
 .option--light .panel .on-dark { fill: var(--color-ink); }

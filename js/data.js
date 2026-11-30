@@ -158,7 +158,7 @@ const explainer = {
 
 export const explainerPresets = [{ id: "explainer", name: "Example", course: explainer }];
 
-// The same course for the Temp: Diagram Options page, its assignments simply numbered (polls and comments keep their names).
+// The same course for the Diagram Options page (under Old versions), its assignments simply numbered (polls and comments keep their names).
 const ASSIGNMENT_NAMES = { essay: "Assignment 1", paper: "Assignment 2", final: "Assignment 3" };
 const ASSIGNMENT_SHORT = { essay: "Asgmt 1", paper: "Asgmt 2", final: "Asgmt 3" }; // in labels
 export const optionPresets = [{

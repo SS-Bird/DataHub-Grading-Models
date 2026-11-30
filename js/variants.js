@@ -1,4 +1,4 @@
-// Alternative grade diagrams, for the Temp: Diagram Options page. Each variant draws either model ("at" or "co")
+// Alternative grade diagrams, for the Diagram Options page (under Old versions); the stacked variant became the main diagram (js/scenes.js). Each variant draws either model ("at" or "co")
 // as frames for chart.js, in three modes: "fill" (every score), "within" (each category melted into its average)
 // and "overall" (every category melted into the course grade). Pure layout: no DOM access here.
 //

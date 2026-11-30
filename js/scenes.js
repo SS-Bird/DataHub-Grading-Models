@@ -7,7 +7,7 @@
 // With `{ sized: true }`, both models are open bins of bars sized by score instead (see the sized section below).
 
 import { assessmentTypeModel, coModel, format, percent, SCORE_MAX } from "./grading.js";
-import { pastelFill } from "./palette.js";
+import { pastelFill, mellowFill } from "./palette.js";
 
 export const VIEW = { w: 640, h: 760 };
 export const STAGES = ["example", "replicate", "sort", "group", "frame", "subdivide", "fill", "melt1", "melt2", "final"];
@@ -32,7 +32,7 @@ const BOXES_BELOW_TIMELINE = { y: 380, h: 200 };
 const SMALL = { top: 392, bottom: 744 };
 const BIG = { top: 84, bottom: 744 };
 const SANDBOX = { top: 170, bottom: 744 };
-const SANDBOX_SIZED = { ...SANDBOX, x: X0 - 20, w: W - 30 }; // leaves room on the right for the grade to date
+const SANDBOX_SIZED = { ...SANDBOX, x: X0 - 20, w: W + 40 };
 /** Where the sized sandbox's bins run across the panel (viewBox units), so controls can line up beneath them. */
 export const SANDBOX_BINS = { x: SANDBOX_SIZED.x, w: SANDBOX_SIZED.w };
 const BIN_HEIGHT = 0.85; // an empty bin's height, as a share of the room it can grow into
@@ -519,14 +519,14 @@ function coGrade(result, stage, area, loShort, complete, fixedBins = false) {
   return f;
 }
 
-/* ---------- Sized scores: both models as open bins (a variant to compare) ---------- */
+/* ---------- The grade diagram: both models as stacked bins ---------- */
 
-// Each category is its own bin, as wide as its weight. Each score is a bar as tall as its value (a 0 has no height,
-// a 4 is twice a 2), and a bin's bars share its floor, so when they melt they level out at the bin's simple average;
-// bins melting together level out at their weighted average, because each is as wide as its weight.
+// Each category is its own bin, as wide as its weight, and always full: a stack of bands, one per score, in the order
+// they came in, coloured by score (a multiplied score is one band, that many times taller). Melted, each bin takes the
+// colour of its average; in the final step the bins close up into one, in the colour of the grade.
 // The timeline stays at the top and the diagram keeps one size beneath it: bins appear, those without scores yet are
-// cut away (the rest close up in the middle), then a bar grows in each bin for every score, in order, joined to it on
-// the timeline by a faint line. Once the scores are in, the timeline leaves and the diagram grows, keeping its shape.
+// cut away (the rest close up in the middle), then a band arrives in each bin for every score, in order, joined to it
+// on the timeline by a faint line. Once the scores are in, the timeline leaves and the diagram grows, keeping its shape.
 
 export const SIZED_STAGES = ["example", "replicate", "frame", "cut", "fill", "melt", "final"];
 const sizedIndex = (name) => SIZED_STAGES.indexOf(name);
@@ -569,14 +569,11 @@ const BENEATH_TIMELINE = sizedArea(372);
 const FULL_SIZE = sizedArea(184);
 const CALC_Y = { beneathTimeline: 318, fullSize: 132 }; // the calculation's middle line, above each size of diagram
 
-const BIN_GAP = 14;
-const BAR_GAP = 2;
+const BIN_GAP = 26;
 
-/** Room for the bins: their floor, the top of their walls, and the height of one point of score. */
+/** Room for the bins: their floor and the top of their walls. */
 function binSpace(area, below = LABELS.below) {
-  const base = area.bottom - below;
-  const top = area.top + LABELS.above;
-  return { base, top, unit: (base - top - 16) / SCORE_MAX };
+  return { base: area.bottom - below, top: area.top + LABELS.above };
 }
 
 /** Lay items side by side from `x`, each `scale` wide per unit of weight, with `gap` between them. */
@@ -590,73 +587,68 @@ function across(items, x, scale, gap) {
   });
 }
 
-/** Equal slots across a bin's floor, one per entry; an entry of null keeps its slot empty. */
-function slots(entries, box) {
-  const w = box.w / Math.max(1, entries.length);
-  return entries.map((s, i) => ({ s, x: box.x + i * w, w }));
-}
-
-/** A bar per filled slot, as tall as its score. A score's copies touch with square corners, so they read as one block. */
-function bars(cells, base, unit) {
-  const origin = (c) => (c?.s ? c.s.copyOf ?? c.s.key : null);
-  return cells.flatMap((c, i) => {
-    if (!c.s) return [];
-    const left = origin(cells[i - 1]) === origin(c) ? 0 : BAR_GAP / 2;
-    const right = origin(cells[i + 1]) === origin(c) ? 0 : BAR_GAP / 2;
-    const w = Math.max(1, c.w - left - right);
-    const h = c.s.score * unit;
-    return [token(c.s, c.x + left + w / 2, base - h / 2, Math.min(w, 30), {
-      w, h, round: false, text: "", cls: `token--cube pastel--${c.s.score}`, ...(left && right ? {} : { rx: 0 }),
-    })];
+/**
+ * A bin's scores as bands, in the order they arrived: a score and its copies (a multiplied score) make one band,
+ * `count` tall. Each band keeps its score's key, so it can be clicked, lit up or followed from frame to frame.
+ */
+function bandsOf(entries) {
+  const bands = new Map();
+  entries.filter(Boolean).forEach((s) => {
+    const key = s.copyOf ?? s.key;
+    if (bands.has(key)) bands.get(key).count++;
+    else bands.set(key, { key, score: s.score, order: s.order, count: 1 });
   });
+  return [...bands.values()].sort((a, b) => a.order - b.order);
 }
 
-/** The bars melted and levelled at `level`: each keeps its strip of the floor, growing out of its bar's shape. */
-function water(cells, base, unit, level) {
-  const h = level * unit;
-  return cells.map((c) => ({
-    key: `melt-${c.s.key}`, cls: "cell melt", x: c.x, y: base - h, w: c.w + 1, h, ...averaged(level),
-    start: { x: c.x, y: base - c.s.score * unit, w: c.w, h: c.s.score * unit },
-  }));
-}
-
-/** An open bin: a tinted area and the walls around it. */
-function openBin(f, key, box, top, base, { cls, hatch = false }) {
-  f.rects.push({ key, cls, x: box.x, y: top, w: box.w, h: base - top, hatch });
-  f.paths.push({ key: `${key}-walls`, cls: "bin", d: binPath(box.x, top - 12, box.w, base) });
-}
-
-/** A faint "2×" over each score counted more than once, across its joined bars. */
-function multiplierLabels(barTokens) {
-  return [...groupBy(barTokens, (t) => t.copyOf ?? t.key)].filter(([, g]) => g.length > 1).map(([key, g]) => {
-    const left = Math.min(...g.map((t) => t.x - t.w / 2));
-    const right = Math.max(...g.map((t) => t.x + t.w / 2));
-    const top = Math.min(...g.map((t) => t.y - t.h / 2));
+/**
+ * A bin's stack, from the floor up: always full, its bands sharing the bin's height (a multiplied score's band that
+ * many times taller), each in its score's mellow rubric colour. Melted (`fill` set), every band takes that colour.
+ */
+function stackOf(entries, box, top, base, fill = null) {
+  const bands = bandsOf(entries);
+  const unit = (base - top) / Math.max(1, sum(bands.map((b) => b.count)));
+  let y = base;
+  return bands.map((b) => {
+    const h = b.count * unit;
+    y -= h;
     return {
-      key: `mult-${key}`, x: (left + right) / 2, y: top - 7, text: `${g.length}×`, size: clamp((right - left) / 2.2, 4, 11),
-      anchor: "middle", cls: "label label--small label--faint", order: g[0].order,
+      // Melted, a hair taller and wider than its band, so neighbours overlap and no seam shows between them.
+      key: b.key, x: box.x + box.w / 2, y: y + h / 2, w: box.w + (fill ? 0.6 : 0), h: h + (fill ? 0.6 : 0), size: Math.min(box.w, 30), score: b.score, count: b.count,
+      order: b.order, round: false, rx: 0, text: "", cls: `token--band mellow--${b.score}${fill ? " token--melted" : ""}`, fill,
     };
   });
 }
 
-/** Text level with the top of a bin's melted scores, for `placedAverage`. */
-const levelBox = (inner, base, unit, value) => ({ x: inner.x, y: base - value * unit, w: inner.w, h: value * unit });
+/** An open bin: its area (hatched while it has no scores) and the walls around it. */
+function openBin(f, key, box, top, base, { cls = "area--open", hatch = false } = {}) {
+  f.rects.push({ key, cls, x: box.x, y: top, w: box.w, h: base - top, hatch });
+  f.paths.push({ key: `${key}-walls`, cls: "bin", d: binPath(box.x, top - 12, box.w, base) });
+}
+
+/** A "2×" on each band counted more than once, edged so it reads over any colour. */
+const multiplierLabels = (bands) => bands.filter((b) => b.count > 1).map((b) => ({
+  key: `mult-${b.key}`, x: b.x, y: b.y, text: `${b.count}×`, size: clamp(Math.min(b.w / 3, b.h), 8, 13),
+  anchor: "middle", cls: "label label--strong grow-badge", order: b.order,
+}));
 
 /**
- * The sized diagram at one of SIZED_STAGES. `cats` are the bins: { id, name, weight, average, entries, spans? },
- * with `entries` the scores in floor order (null keeps an empty slot) and `spans` ({ id, name, count }) runs of
- * entries named under the floor (the CO model's LOs). `area` may set `x` and `w` (the panel's width otherwise).
+ * The diagram at one of SIZED_STAGES: a bin per category, as wide as its weight, always full: a stack of bands, one
+ * per score in the order they arrived. Melted, each bin takes its average's colour, with the average written on it;
+ * in the final step the bins close up into one, in the grade's colour. `cats` are the bins:
+ * { id, name, weight, average, entries, spans? }, with `entries` the scores (null for none) and `spans`
+ * ({ id, name, count }) the CO model's LOs, named under the floor, each a stretch of it to drop scores into.
+ * `area` may set `x` and `w` (the panel's width otherwise).
  *   keepEmpty: keep bins without scores (no cutting); multipliers: label scores counted more than once;
- *   gradeLine: a line across the bins at the height of the grade to date;
  *   labels: false leaves the bins and their LOs unnamed, and puts their floor on the bottom of the area;
- *   running: each bin's average so far, as a line across it at that height and a number above it.
+ *   running: each bin's average so far, above it.
  */
-function sizedBins(cats, final, stage, area, complete, { keepEmpty = false, kind, multipliers = false, gradeLine = false, labels = true, running = false }) {
+function sizedBins(cats, final, stage, area, complete, { keepEmpty = false, kind, multipliers = false, labels = true, running = false }) {
   const L = sizedIndex(stage);
   const f = blank();
   if (L < sizedIndex("frame")) return f;
 
-  const { base, top, unit } = binSpace(area, labels ? LABELS.below : UNLABELLED_FLOOR);
+  const { base, top } = binSpace(area, labels ? LABELS.below : UNLABELLED_FLOOR);
   const x = area.x ?? X0;
   const w = area.w ?? W;
   const total = sum(cats.map((c) => c.weight)) || 1;
@@ -666,65 +658,53 @@ function sizedBins(cats, final, stage, area, complete, { keepEmpty = false, kind
   const keptW = (w * sum(kept.map((c) => c.weight))) / total;
   const placed = across(kept, x + (w - keptW) / 2, w / total, isFinal ? 0 : BIN_GAP);
   if (!placed.length) return f;
-  const scoresOf = (c) => c.entries.filter(Boolean);
 
-  // In the final step the bins melt into one.
+  // In the final step the bins close up into one, in the grade's colour.
   if (isFinal) {
     const box = { x: placed[0].box.x, w: sum(placed.map((p) => p.box.w)) };
-    openBin(f, `bin-${kept[0].id}`, box, top, base, { cls: "area--whole" });
+    f.paths.push({ key: "whole-area", cls: "bin", d: `M${box.x},${top}H${box.x + box.w}V${base}H${box.x}Z` });
     if (final !== null) {
-      f.rects.push(...water(placed.flatMap(({ item: c, box: b }) => slots(scoresOf(c), b)), base, unit, final));
-      f.texts.push(...finalText(final, levelBox(box, base, unit, final), complete));
+      placed.forEach(({ item: c, box: b }) => f.tokens.push(...stackOf(c.entries, b, top, base, mellowFill(final))));
+      f.texts.push(...finalText(final, { x: box.x, w: box.w, y: top, h: base - top }, complete).map((t) => ({ ...t, after: true })));
+      f.texts.at(-1).cls += " on-fill";
     }
     return f;
   }
 
   placed.forEach(({ item: c, box }) => {
-    const inner = { x: box.x + 6, w: box.w - 12 };
-    // Every bin is dark; one without scores yet is hatched instead.
-    openBin(f, `bin-${c.id}`, box, top, base, { cls: "area--1", hatch: c.average === null });
+    const melted = L >= sizedIndex("melt") && c.average !== null;
+    openBin(f, `bin-${c.id}`, box, top, base, { hatch: c.average === null });
     if (labels) f.texts.push({
       key: `bin-lbl-${c.id}`, x: box.x + box.w / 2, y: base + (c.spans ? 34 : 18), text: `${c.name} · ${percent(c.weight)}`,
       size: clamp(box.w / 7, 9, 13), anchor: "middle", cls: "label label--strong",
     });
 
+    // Spans (LOs) each take a stretch of the floor, named under it, to drop scores into.
     if (L <= sizedIndex("fill")) {
-      const cells = slots(c.entries, inner);
-      // Spans (LOs) keep to their own stretch of the floor, named under it, above the bin's name.
-      let k = 0;
+      const slot = box.w / Math.max(1, sum((c.spans ?? []).map((sp) => sp.count)));
+      let at = box.x;
       (c.spans ?? []).forEach((span) => {
-        const run = { x: cells[k].x, w: span.count * cells[k].w };
-        k += span.count;
+        const run = { x: at, w: span.count * slot };
+        at += run.w;
         if (labels) f.texts.push({ key: `lo-lbl-${span.id}`, x: run.x + run.w / 2, y: base + 16, text: span.name, size: clamp(run.w / 6, 9, 12), anchor: "middle", cls: "label label--small" });
         f.targets.push({ kind, id: span.id, x: run.x, y: top, w: run.w, h: base - top });
       });
       if (!c.spans) f.targets.push({ kind, id: c.id, x: box.x, y: top, w: box.w, h: base - top });
-      if (L === sizedIndex("fill")) {
-        const own = bars(cells, base, unit);
-        f.tokens.push(...own);
-        if (multipliers) f.texts.push(...multiplierLabels(own));
-      }
     }
 
-    if (L >= sizedIndex("melt") && c.average !== null) {
-      f.rects.push(...water(slots(scoresOf(c), inner), base, unit, c.average));
-      f.texts.push(placedAverage(`avg-${c.id}`, c.average, levelBox(inner, base, unit, c.average), c.weight, "", "on-dark"));
+    if (L === sizedIndex("fill") || melted) {
+      const bands = stackOf(c.entries, box, top, base, melted ? mellowFill(c.average) : null);
+      f.tokens.push(...bands);
+      if (multipliers && !melted) f.texts.push(...multiplierLabels(bands));
     }
-
+    if (melted) {
+      const size = Math.min(averageSize(c.weight), Math.max(14, box.w / 2.4));
+      f.texts.push({ ...averageText(`avg-${c.id}`, c.average, box.x + box.w / 2, (top + base) / 2, c.weight, "on-fill"), size, after: true });
+    }
     if (running && L === sizedIndex("fill") && c.average !== null) {
-      const y = base - c.average * unit;
-      f.outlines.push({ key: `run-line-${c.id}`, cls: "avg-line", d: `M${box.x},${y}H${box.x + box.w}` });
       f.texts.push({ key: `run-lbl-${c.id}`, x: box.x + box.w / 2, y: top - 24, text: format(c.average), size: clamp(box.w / 5, 11, 16), anchor: "middle", cls: "label label--strong" });
     }
   });
-
-  if (gradeLine && final !== null) {
-    const y = base - final * unit;
-    const right = placed.at(-1).box.x + placed.at(-1).box.w;
-    f.outlines.push({ key: "grade-line", cls: "grade-line", d: `M${placed[0].box.x - 6},${y}H${right + 6}` });
-    // Written just outside the bins, on the right, so it can be read whatever is behind the line.
-    f.texts.push({ key: "grade-line-lbl", x: right + 10, y, text: format(final), size: 16, anchor: "start", cls: "label label--strong" });
-  }
   return f;
 }
 
@@ -879,7 +859,7 @@ function gradeHeader(final, complete) {
 function build(stage, { name, example: ex, cats, groups, grade, sizedCats, kind, final, complete }, { sandbox = false, sized = false, alone = false, layout = TALL, running = false } = {}) {
   const bins = (at, area, opts) => sizedBins(sizedCats, final, at, area, complete, { ...opts, kind });
   if (sandbox) {
-    const frame = merge(title(name), gradeHeader(final, complete), sized ? bins("fill", SANDBOX_SIZED, { keepEmpty: true, gradeLine: true }) : grade("fill", SANDBOX));
+    const frame = merge(title(name), gradeHeader(final, complete), sized ? bins("fill", SANDBOX_SIZED, { keepEmpty: true }) : grade("fill", SANDBOX));
     // Every square or section can be clicked to remove its score (copies remove the whole score).
     frame.targets.push(...frame.tokens.map((t) => {
       const w = t.w ?? t.size;
@@ -939,51 +919,6 @@ export function coFrame(course, stage, options = {}) {
     complete,
   }, options);
 }
-
-/**
- * A model's scores as one silhouette in a single box, for the Understanding page: the box is the diagram's whole area
- * (every score a 5), and each score a slice as wide as its share of the grade and as tall as its score, with no gaps
- * between bins, so the area the shape covers is the grade. `cats` are the bins ({ weight, scores }), in order; slices
- * keep their scores' keys, so the diagram's bars close up into the shape. `melted` levels every slice at the shape's
- * mean height: a rectangle with the same area, with the grade written on it. `byCategory` levels each bin's slices
- * at that bin's average instead. Faint lines mark each grade, 0 to 5, numbered on the left.
- */
-function silhouette(cats, { melted = false, byCategory = false, layout = TALL } = {}) {
-  const { alone } = layout;
-  const { base, unit } = binSpace(alone, UNLABELLED_FLOOR);
-  const box = { x: alone.x, w: alone.w, top: base - SCORE_MAX * unit };
-  const scored = cats.filter((c) => c.scores.length);
-  const total = sum(scored.map((c) => c.weight)) || 1;
-  const average = (c) => sum(c.scores.map((s) => s.score)) / c.scores.length;
-  const slices = scored.flatMap((c) => c.scores.map((s) => ({ s, w: (box.w * c.weight) / total / c.scores.length, avg: average(c) })));
-  // Melted, every slice levels out at the shape's mean height, so together they make one rectangle of the same area.
-  const level = sum(slices.map(({ s, w }) => s.score * w)) / box.w;
-  const f = blank();
-  let x = box.x;
-  slices.forEach(({ s, w, avg }) => {
-    const h = (melted ? level : byCategory ? avg : s.score) * unit;
-    // A hair wider than its slice, so neighbours overlap and no seam shows between them.
-    f.tokens.push(token(s, x + w / 2, base - h / 2, w, { w: w + 0.6, h, round: false, rx: 0, text: "", cls: "token--silhouette" }));
-    x += w;
-  });
-  f.paths.push({ key: "silhouette-box", cls: "bin", d: `M${box.x},${box.top}H${box.x + box.w}V${base}H${box.x}Z` });
-  // The grade lines, 0 to 5: faint lines over the shape, numbered just left of the box.
-  for (let k = 0; k <= SCORE_MAX; k++) {
-    const y = base - k * unit;
-    if (k > 0 && k < SCORE_MAX) f.outlines.push({ key: `grade-mark-${k}`, cls: "grade-mark", d: `M${box.x},${y}H${box.x + box.w}` });
-    f.texts.push({ key: `grade-mark-lbl-${k}`, x: box.x - 6, y, text: String(k), size: 12, anchor: "end", cls: "label label--small" });
-  }
-  if (melted && slices.length) {
-    f.texts.push({ key: "silhouette-grade", x: box.x + box.w / 2, y: base - (level * unit) / 2, text: format(level), size: 56, anchor: "middle", cls: "average", after: true });
-  }
-  return { ...f, ease: "smooth", duration: melted ? 1200 : 700, stagger: 0 };
-}
-
-/** The Assessment Type Model's silhouette: a bin for each assessment type. */
-export const assessmentTypeSilhouette = (course, options) => silhouette(assessmentTypeModel(course).types, options);
-
-/** The CO Model's silhouette: a bin for each CO, its (multiplied) scores in LO order, as in its diagram. */
-export const coSilhouette = (course, options) => silhouette(coModel(course).outcomes.map((co) => ({ weight: co.weight, scores: co.los.flatMap((lo) => lo.scores) })), options);
 
 /**
  * The Assessment Type Model's trajectory: a staircase in timeline order, rising from bottom left to top right.

@@ -4,7 +4,7 @@
 // Several frames play one after another, each held for its `hold`; scrolling back up plays them in reverse.
 // `reset` puts the example back to its default weights first; `grade` gives the course grade to show beside the diagram.
 // The step's buttons play a scene's other sequences: `within` (each category's scores melt into their average),
-// `overall` (then the categories close up into one shape, which melts into the overall grade) and `unfold`
+// `overall` (then the categories close up into one, in the colour of the overall grade) and `unfold`
 // (the semester from its start). A frame may carry the `grade` and `course` it shows, which the grade beside the diagram
 // and the weight bars then follow, and `note` to show the note on what the area means.
 // The weight bars sit beneath the diagram, lined up with its bins so they name them.
@@ -12,7 +12,7 @@
 import { createStore } from "./store.js";
 import { createChart } from "./chart.js";
 import { createWeightBar } from "./weights.js";
-import { VIEW, DIAGRAM_SPAN, ALONE_SPAN, TALL, SQUAT, spanOf, assessmentTypeFrame, coFrame, assessmentTypeTrajectory, assessmentTypeSilhouette, coSilhouette } from "./scenes.js";
+import { VIEW, DIAGRAM_SPAN, ALONE_SPAN, TALL, SQUAT, spanOf, assessmentTypeFrame, coFrame, assessmentTypeTrajectory } from "./scenes.js";
 import { scatterFrame, groupFrame, rowFrame, networkFrame } from "./pool.js";
 import { assessmentTypeModel, coModel, format } from "./grading.js";
 import { pastelFill } from "./palette.js";
@@ -72,9 +72,9 @@ function multipliedOnly(course, frame) {
 /** Label each multiplied score with how many times it is added to its bin ("2×"). */
 function withMultipliers(course, frame, only = () => true) {
   const badges = frame.tokens.filter((t) => !t.copyOf && sourceOf(course, t)?.multiplier > 1 && only(t)).map((t) => ({
-    key: `mult-${t.key}`, x: t.x - (t.w ?? t.size) / 2 + 2, y: t.y - (t.h ?? t.size) / 2 - 7,
-    // White on the sized page, where the badges sit inside the dark bins.
-    text: `${sourceOf(course, t).multiplier}×`, size: 11, cls: `multiplier-badge${sized ? " multiplier-badge--on-dark" : ""}`,
+    // On the sized page, written on the score's band, edged so it reads over any colour; otherwise just above the score.
+    ...(sized ? { x: t.x, y: t.y, anchor: "middle" } : { x: t.x - (t.w ?? t.size) / 2 + 2, y: t.y - (t.h ?? t.size) / 2 - 7 }),
+    key: `mult-${t.key}`, text: `${sourceOf(course, t).multiplier}×`, size: 11, cls: `multiplier-badge${sized ? " grow-badge" : ""}`,
   }));
   return { ...frame, texts: [...frame.texts, ...badges] };
 }
@@ -87,15 +87,11 @@ const atDiagram = (c, stage = "fill", extra = {}) => assessmentTypeFrame(c, stag
 /** Each category's scores melt into their average. */
 const within = (diagram) => (c) => [{ ...calm(diagram(c)), hold: 300 }, diagram(c, "melt")];
 
-/**
- * Each category melts into its average, the categories close up into one shape as wide as their weights,
- * then it melts into a rectangle as tall as the overall grade.
- */
-const overall = (diagram, shape) => (c) => [
+/** Each category melts into its average, then the categories close up into one, in the colour of the overall grade. */
+const overall = (diagram) => (c) => [
   { ...calm(diagram(c)), hold: 300 },
   { ...diagram(c, "melt"), hold: 2200 },
-  { ...shape(c, { byCategory: true }), note: true, hold: 1400 },
-  { ...shape(c, { melted: true }), note: true },
+  { ...diagram(c, "final"), duration: 1200, stagger: 0 },
 ];
 
 const early = (course) => ({ ...course, scores: earlySemester });
@@ -177,7 +173,7 @@ const STORIES = {
         show: "bar",
         frames: (c) => intoBins(inRow(byMedium(c), atDiagram(c)), atDiagram(c)),
         within: within(atDiagram),
-        overall: overall(atDiagram, assessmentTypeSilhouette),
+        overall: overall(atDiagram),
       },
       unfold: {
         show: "bar grade",
@@ -210,7 +206,7 @@ const STORIES = {
         show: "bar",
         frames: (c) => intoBins(inRow(byPurpose(c), coDiagram(c), CO_VIEW, CO_SPAN), coDiagram(c)),
         within: within(coDiagram),
-        overall: overall(coDiagram, (c, options) => coSilhouette(c, { ...options, layout: CO_LAYOUT })),
+        overall: overall(coDiagram),
       },
       multiplied: { show: "bar", frames: (c) => multipliedFrame(c) },
       // Back to the plain diagram; the button plays the semester, ending there too.

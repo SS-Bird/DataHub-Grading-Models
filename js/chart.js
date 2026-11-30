@@ -2,7 +2,7 @@
 // animates between frames, matching elements by `key`.
 //
 // Tokens are score markers: a rounded square that is a circle when `round` and a cube otherwise
-// (`w`/`h` stretch a cube so it can join its neighbours; `rx` sets its corners). Outlines are paths drawn above the tokens.
+// (`w`/`h` stretch a cube so it can join its neighbours; `rx` sets its corners; `fill` blends it to that colour). Outlines are paths drawn above the tokens.
 // Rects and paths with `fill` blend to that colour; `hatch` fills them with diagonal hatching; `start` ({ x, y, w, h },
 // or a path's `d`) is where a new one grows from. Paths may set `opacity`.
 // Links join two tokens (by key) and follow them as they move.
@@ -143,6 +143,12 @@ export function createChart(svg, view) {
         .attr("x", (d) => -(d.w ?? d.size) / 2).attr("y", (d) => -(d.h ?? d.size) / 2)
         .attr("width", (d) => d.w ?? d.size).attr("height", (d) => d.h ?? d.size)
         .attr("rx", (d) => d.rx ?? (d.round ? d.size / 2 : d.size * 0.14)))
+      .call((g) => {
+        // A token with `fill` blends its colour to it, as rects do.
+        const rect = g.select("rect");
+        rect.filter((d) => !d.fill).interrupt("fill").style("fill", null);
+        rect.filter((d) => d.fill).transition("fill").duration(duration).delay(delay).style("fill", (d) => d.fill);
+      })
       .transition(t).delay(delay)
       .attr("opacity", (d) => d.opacity ?? 1)
       .attr("transform", translate);
