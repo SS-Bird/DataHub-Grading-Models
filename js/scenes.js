@@ -31,10 +31,8 @@ const BOXES = { y: 112, h: 210 };
 const BOXES_BELOW_TIMELINE = { y: 380, h: 200 };
 const SMALL = { top: 392, bottom: 744 };
 const BIG = { top: 84, bottom: 744 };
-const SANDBOX = { top: 170, bottom: 744 };
-const SANDBOX_SIZED = { ...SANDBOX, x: X0 - 20, w: W + 40 };
-/** Where the sized sandbox's bins run across the panel (viewBox units), so controls can line up beneath them. */
-export const SANDBOX_BINS = { x: SANDBOX_SIZED.x, w: SANDBOX_SIZED.w };
+/** Try It Yourself's diagrams: a shorter panel (`view`), its bins filling it (`area`), unlabelled. */
+export const TRY = { view: { w: 640, h: 440 }, area: { x: 10, w: 620, top: -14, bottom: 440 } };
 const BIN_HEIGHT = 0.85; // an empty bin's height, as a share of the room it can grow into
 const CUBE_GAP = 0.11; // share of a cell left empty on each free side of a cube
 const BIN_PAD = 8;
@@ -547,17 +545,11 @@ const ALONE = { x: 20, w: 600, top: 64, bottom: 664 };
 /**
  * How the Understanding page lays out a diagram on its own: the panel's viewBox (`view`), where the bins sit (`alone`),
  * and where the trajectory staircase sits (`stairs`: its left, width, top of the whole grade, and floor).
- * TALL is the usual panel; SQUAT is a much wider, shorter one (used for the CO Model).
  */
 export const TALL = { view: VIEW, alone: ALONE, stairs: { x: X0, w: W, top: 110, base: 700 } };
-export const SQUAT = {
-  view: { w: 1040, h: 420 },
-  alone: { x: 20, w: 1000, top: 56, bottom: 320 },
-  stairs: { x: 60, w: 920, top: 70, base: 360 },
-};
 
 /** Where a layout's sized bins sit in its panel: across, the top of their walls, and their floor. */
-export const spanOf = ({ alone }) => ({ x: alone.x, w: alone.w, top: alone.top + LABELS.above - 12, base: alone.bottom - UNLABELLED_FLOOR });
+const spanOf = ({ alone }) => ({ x: alone.x, w: alone.w, top: alone.top + LABELS.above - 12, base: alone.bottom - UNLABELLED_FLOOR });
 export const ALONE_SPAN = spanOf(TALL);
 
 /** An area ({ x, w, top, bottom }) whose bins keep the full-size diagram's shape, centred across the panel. */
@@ -569,7 +561,8 @@ const BENEATH_TIMELINE = sizedArea(372);
 const FULL_SIZE = sizedArea(184);
 const CALC_Y = { beneathTimeline: 318, fullSize: 132 }; // the calculation's middle line, above each size of diagram
 
-const BIN_GAP = 26;
+const BIN_GAP = 10;
+const WALL = 1.5; // half a bin wall's width: the scores stop here, so they never cover the walls
 
 /** Room for the bins: their floor and the top of their walls. */
 function binSpace(area, below = LABELS.below) {
@@ -664,7 +657,11 @@ function sizedBins(cats, final, stage, area, complete, { keepEmpty = false, kind
     const box = { x: placed[0].box.x, w: sum(placed.map((p) => p.box.w)) };
     f.paths.push({ key: "whole-area", cls: "bin", d: `M${box.x},${top}H${box.x + box.w}V${base}H${box.x}Z` });
     if (final !== null) {
-      placed.forEach(({ item: c, box: b }) => f.tokens.push(...stackOf(c.entries, b, top, base, mellowFill(final))));
+      placed.forEach(({ item: c, box: b }, i) => {
+        // Inside the closed box's walls: at its top and floor, and at its two ends.
+        const inner = { x: b.x + (i ? 0 : WALL), w: b.w - (i ? 0 : WALL) - (i === placed.length - 1 ? WALL : 0) };
+        f.tokens.push(...stackOf(c.entries, inner, top + WALL, base - WALL, mellowFill(final)));
+      });
       f.texts.push(...finalText(final, { x: box.x, w: box.w, y: top, h: base - top }, complete).map((t) => ({ ...t, after: true })));
       f.texts.at(-1).cls += " on-fill";
     }
@@ -693,7 +690,7 @@ function sizedBins(cats, final, stage, area, complete, { keepEmpty = false, kind
     }
 
     if (L === sizedIndex("fill") || melted) {
-      const bands = stackOf(c.entries, box, top, base, melted ? mellowFill(c.average) : null);
+      const bands = stackOf(c.entries, { x: box.x + WALL, w: box.w - 2 * WALL }, top, base - WALL, melted ? mellowFill(c.average) : null);
       f.tokens.push(...bands);
       if (multipliers && !melted) f.texts.push(...multiplierLabels(bands));
     }
@@ -841,33 +838,13 @@ function sizedDemo(stage, name, ex, bins, cats, final) {
 
 const isComplete = (course) => course.sessions.every((session) => course.scores.some((s) => s.session === session.id));
 
-/** The grade so far, written above a diagram that is filled with scores but not yet averaged. */
-function gradeHeader(final, complete) {
-  if (final === null) return {};
-  return {
-    texts: [
-      { key: "sandbox-lbl", x: VIEW.w / 2, y: 78, text: complete ? "Final grade" : "Present grade", size: 16, anchor: "middle", cls: "label label--strong" },
-      { key: "sandbox-grade", x: VIEW.w / 2, y: 120, text: format(final), size: 48, anchor: "middle", cls: "average" },
-    ],
-  };
-}
-
 /**
- * Options: `sandbox`, the filled diagram under its grade; `sized`, sized bins (stages from SIZED_STAGES);
+ * Options: `sandbox`, the filled diagram alone, filling Try It Yourself's panel (TRY); `sized`, sized bins (stages from SIZED_STAGES);
  * `alone`, the sized diagram on its own with every bin kept, for the Understanding page, laid out by `layout`.
  */
 function build(stage, { name, example: ex, cats, groups, grade, sizedCats, kind, final, complete }, { sandbox = false, sized = false, alone = false, layout = TALL, running = false } = {}) {
   const bins = (at, area, opts) => sizedBins(sizedCats, final, at, area, complete, { ...opts, kind });
-  if (sandbox) {
-    const frame = merge(title(name), gradeHeader(final, complete), sized ? bins("fill", SANDBOX_SIZED, { keepEmpty: true }) : grade("fill", SANDBOX));
-    // Every square or section can be clicked to remove its score (copies remove the whole score).
-    frame.targets.push(...frame.tokens.map((t) => {
-      const w = t.w ?? t.size;
-      const h = Math.max(t.h ?? t.size, 10); // a sized 0 has no height, but can still be clicked
-      return { kind: "score", id: t.copyOf ?? t.key, score: t.score, x: t.x - w / 2, y: t.y - h / 2, w, h };
-    }));
-    return { ...frame, ...SANDBOX_TIMING };
-  }
+  if (sandbox) return { ...bins("fill", TRY.area, { keepEmpty: true, labels: false }), ...SANDBOX_TIMING };
   if (sized && alone) return { ...merge(title(name, layout.view), bins(stage, layout.alone, { keepEmpty: true, labels: false, running })), ...SIZED_TIMING[stage] };
   if (sized) return sizedDemo(stage, name, ex, bins, sizedCats, final);
   const L = stageIndex(stage);

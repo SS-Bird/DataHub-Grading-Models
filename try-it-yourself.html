@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Try It Yourself</title>
-  <meta name="description" content="Drag scores into both grading models and watch the grade to date change.">
+  <meta name="description" content="Edit an example course on its timeline and watch both grading models change.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/styles.css">
   <script type="module" src="js/try.js"></script>
@@ -46,21 +46,22 @@
 
   <main class="page" data-mode="split">
 
-    <!-- Both models' diagrams, filled with the example's scores; scores can be dragged in or clicked to remove -->
+    <!-- Both models' diagrams of an example course, above its timeline, where everything about the course is edited -->
     <section class="sandbox" aria-labelledby="page-title">
       <h1 id="page-title" class="visually-hidden">Try It Yourself</h1>
-      <div class="mode-switch" role="group" aria-label="Show model">
-        <button type="button" data-mode-choice="at" aria-pressed="false">Assessment Type Model</button>
-        <button type="button" data-mode-choice="split" aria-pressed="true">Compare</button>
-        <button type="button" data-mode-choice="co" aria-pressed="false">CO Model</button>
+      <div class="sandbox__controls">
+        <div class="mode-switch" role="group" aria-label="Show model">
+          <button type="button" data-mode-choice="at" aria-pressed="false">Assessment Type Model</button>
+          <button type="button" data-mode-choice="split" aria-pressed="true">Compare</button>
+          <button type="button" data-mode-choice="co" aria-pressed="false">CO Model</button>
+        </div>
+        <div class="switch" role="group" aria-label="Diagram style">
+          <button type="button" class="switch__option" data-style="bins" aria-pressed="true">Bins</button>
+          <button type="button" class="switch__option" data-style="pie" aria-pressed="false">Alternate style: pie</button>
+        </div>
       </div>
 
-      <!-- Toggles: preset score examples, the timeline, and editing the class structure in the list beside the diagrams -->
-      <div class="sandbox__toggles">
-        <button type="button" class="disclosure" data-toggle="presets" aria-expanded="false" aria-controls="sandbox-presets">Preset score examples</button>
-        <button type="button" class="disclosure" data-toggle="timeline" aria-expanded="false" aria-controls="sandbox-timeline">Edit scores with timeline</button>
-        <button type="button" class="disclosure" data-toggle="structure" aria-expanded="false">Edit class structure</button>
-      </div>
+      <button type="button" class="disclosure" data-toggle="presets" aria-expanded="false" aria-controls="sandbox-presets">Use preset score examples</button>
       <div id="sandbox-presets" class="presets sandbox__presets" role="group" aria-label="Preset score examples" hidden>
         <button type="button" class="button-quiet" data-preset="part-way" aria-pressed="false">Typical Scores Mid-Semester</button>
         <button type="button" class="button-quiet" data-preset="finished" aria-pressed="false">Typical Finished Class</button>
@@ -68,32 +69,43 @@
         <button type="button" class="button-quiet" data-preset="empty" aria-pressed="false">Empty</button>
         <button type="button" class="button-quiet button-quiet--reset" data-action="sandbox-reset" aria-label="Undo your changes">↺</button>
       </div>
-      <figure id="sandbox-timeline" class="sandbox__timeline" hidden>
-        <svg class="timeline" role="group" aria-label="Semester timeline: classes above the line, assignments below. Grey sessions are still to come."></svg>
-      </figure>
 
-      <div class="sandbox__body">
-        <!-- Hovering an assessment or LO lights up its scores in both diagrams; edited with "Edit class structure" -->
-        <div class="score-key" aria-label="Assessments and learning outcomes"></div>
-        <div class="panels">
-          <!-- Each diagram has its shares beneath it, lined up with its bins -->
-          <div class="panel at-only" data-model="at">
-            <svg role="img" preserveAspectRatio="xMidYMax meet" aria-label="The Assessment Type Model filled with the example's scores, under its grade"></svg>
+      <!-- Each diagram has its name and grade beside it, and its shares beneath it, lined up with its bins -->
+      <div class="panels">
+        <div class="panel at-only" data-model="at">
+          <div class="panel__side">
+            <p class="panel__name">Assessment Type Model</p>
+            <p class="side__title panel__grade-label">Present grade</p>
+            <p class="panel__grade">–</p>
+          </div>
+          <div class="panel__diagram">
+            <svg class="panel__bins" role="img" preserveAspectRatio="xMidYMax meet" aria-label="The Assessment Type Model filled with the example's scores"></svg>
+            <svg class="panel__pie" role="img" aria-label="The Assessment Type Model drawn as a pie" hidden></svg>
             <div class="shares">
-              <p class="side__title">Assessment Type Shares</p>
               <div class="weights__bar" data-list="assessmentTypes" role="group" aria-label="Assessment Type shares"></div>
             </div>
           </div>
-          <div class="panel co-only" data-model="co">
-            <svg role="img" preserveAspectRatio="xMidYMax meet" aria-label="The CO Model filled with the example's scores, under its grade"></svg>
+        </div>
+        <div class="panel co-only" data-model="co">
+          <div class="panel__side">
+            <p class="panel__name">CO Model</p>
+            <p class="side__title panel__grade-label">Present grade</p>
+            <p class="panel__grade">–</p>
+          </div>
+          <div class="panel__diagram">
+            <svg class="panel__bins" role="img" preserveAspectRatio="xMidYMax meet" aria-label="The CO Model filled with the example's scores"></svg>
+            <svg class="panel__pie" role="img" aria-label="The CO Model drawn as a pie" hidden></svg>
             <div class="shares">
-              <p class="side__title">CO Shares</p>
+              <div class="weights__bar" data-list="los" role="group" aria-label="LO shares"></div>
               <div class="weights__bar" data-list="outcomes" role="group" aria-label="CO shares"></div>
             </div>
           </div>
         </div>
-        <div class="palette" role="group" aria-label="Scores to add"></div>
       </div>
+
+      <figure class="sandbox__timeline">
+        <svg class="timeline timeline--editable" role="group" aria-label="Semester timeline: classes above the line, assignments below. Grey sessions are still to come. Each session's handle on the line opens its menu."></svg>
+      </figure>
     </section>
 
   </main>

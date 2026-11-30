@@ -12,7 +12,7 @@
 import { createStore } from "./store.js";
 import { createChart } from "./chart.js";
 import { createWeightBar } from "./weights.js";
-import { VIEW, DIAGRAM_SPAN, ALONE_SPAN, TALL, SQUAT, spanOf, assessmentTypeFrame, coFrame, assessmentTypeTrajectory } from "./scenes.js";
+import { VIEW, DIAGRAM_SPAN, ALONE_SPAN, assessmentTypeFrame, coFrame, assessmentTypeTrajectory } from "./scenes.js";
 import { scatterFrame, groupFrame, rowFrame, networkFrame } from "./pool.js";
 import { assessmentTypeModel, coModel, format } from "./grading.js";
 import { pastelFill } from "./palette.js";
@@ -22,10 +22,6 @@ const POOL_VIEW = { w: 640, h: 600 }; // narrow, leaving the text beside it room
 // The sized-scores page draws both models as bins of bars sized by score.
 const sized = document.body.dataset.variant === "sized";
 const SPAN = sized ? ALONE_SPAN : DIAGRAM_SPAN; // where the diagram's bins run across the panel
-// The CO diagram is much wider and shorter (squat) on the sized page.
-const CO_LAYOUT = sized ? SQUAT : TALL;
-const CO_VIEW = CO_LAYOUT.view;
-const CO_SPAN = sized ? spanOf(CO_LAYOUT) : DIAGRAM_SPAN;
 const PAUSE = 1600; // between frames of a sequence, unless a frame sets its own `hold`
 const NOTHING = { rects: [], paths: [], lines: [], tokens: [], texts: [] };
 const MIN_SHARE = 0.1; // no category can be dragged below this share of the grade
@@ -79,7 +75,7 @@ function withMultipliers(course, frame, only = () => true) {
   return { ...frame, texts: [...frame.texts, ...badges] };
 }
 
-const coDiagram = (c, stage = "fill", extra = {}) => coFrame(c, stage, { fixedBins: true, sized, alone: true, layout: CO_LAYOUT, ...extra });
+const coDiagram = (c, stage = "fill", extra = {}) => coFrame(c, stage, { fixedBins: true, sized, alone: true, ...extra });
 /** The CO diagram with the scores counted once faded, and the multiplied ones labelled. */
 const multipliedFrame = (c) => ({ ...withMultipliers(c, multipliedOnly(c, coDiagram(c))), duration: 600, stagger: 0 });
 const atDiagram = (c, stage = "fill", extra = {}) => assessmentTypeFrame(c, stage, { sized, alone: true, ...extra });
@@ -192,19 +188,18 @@ const STORIES = {
     },
   },
   co: {
-    view: CO_VIEW,
-    span: spanOf(CO_LAYOUT), // where the weight bars and the hover line up
+    view: VIEW,
     scenes: {
       photo: { show: "photo", frames: () => NOTHING },
       // From the assessments' circles to the COs', where each score is joined to its LO, like a network.
       circles: {
         float: true,
-        frames: (c) => [groupFrame(byMedium(c), CO_VIEW, { labels: true, weighted: true }), networkFrame(byPurpose(c), CO_VIEW)],
+        frames: (c) => [groupFrame(byMedium(c), VIEW, { labels: true, weighted: true }), networkFrame(byPurpose(c), VIEW)],
       },
-      fixed: { show: "bar", float: true, frames: (c) => inRow(byPurpose(c), coDiagram(c), CO_VIEW, CO_SPAN) },
+      fixed: { show: "bar", float: true, frames: (c) => inRow(byPurpose(c), coDiagram(c), VIEW) },
       diagram: {
         show: "bar",
-        frames: (c) => intoBins(inRow(byPurpose(c), coDiagram(c), CO_VIEW, CO_SPAN), coDiagram(c)),
+        frames: (c) => intoBins(inRow(byPurpose(c), coDiagram(c), VIEW), coDiagram(c)),
         within: within(coDiagram),
         overall: overall(coDiagram),
       },
@@ -333,5 +328,4 @@ function createStory(section, { view, span = ALONE_SPAN, scenes }) {
   enter(steps[0].dataset.scene);
 }
 
-document.querySelector('[data-story="co"]')?.classList.toggle("story--squat", CO_LAYOUT === SQUAT);
 document.querySelectorAll("[data-story]").forEach((section) => createStory(section, STORIES[section.dataset.story]));

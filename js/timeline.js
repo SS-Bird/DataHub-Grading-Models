@@ -1,9 +1,15 @@
 // Interactive semester timeline. Classes jut up as single scores; assignments hang below as groups of scores.
-// Sessions still to come are greyed out and packed closer together; only the next one can be filled in.
+// The semester so far, and the next session, sit on a darker box; sessions still to come are greyed out and packed
+// closer together. Only the next session (or one left empty before it) can be filled in.
 // Everything is edited in place: click a score to change or remove it, a "+" slot to choose a score and add it.
+// With `{ editable: true }`, each session also has a handle on the line that opens its own menu: move it earlier or
+// later, add a class or an assignment after it, remove it, and, for an assignment, rename it and set how many times
+// its scores count in the CO model. A score's menu can then also add an LO to a CO.
 
 import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm";
 import { openPopover, closePopover } from "./popover.js";
+import { MAX_ASSIGNMENTS, MAX_LOS } from "./store.js";
+import { NUMBER_WORDS } from "./data.js";
 
 const VIEW = { w: 1000, h: 300 };
 const AXIS_Y = 130;
@@ -14,6 +20,8 @@ const MAX_ROWS = 3;
 const FUTURE = 0.4; // a future session takes this share of a past session's space
 const SCORES = [0, 1, 2, 3, 4, 5];
 const DEFAULT_SCORE = 3; // a new score starts here until another is picked
+const MULTIPLIERS = [1, 2, 3, 4, 5]; // how many times an assignment's scores can count in the CO model
+const escape = (text) => text.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
 
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
 
@@ -33,9 +41,9 @@ function asButton(g, label, onActivate) {
   return g;
 }
 
-export function createTimeline(svg, store) {
+export function createTimeline(svg, store, { editable = false } = {}) {
   const root = d3.select(svg).attr("viewBox", `0 0 ${VIEW.w} ${VIEW.h}`);
-  const future = root.append("rect").attr("class", "tl-future").attr("rx", 18);
+  const past = root.append("rect").attr("class", "tl-past").attr("rx", 18);
   root.append("line").attr("class", "tl-axis").attr("x1", 20).attr("x2", VIEW.w - 20).attr("y1", AXIS_Y).attr("y2", AXIS_Y);
   const layer = root.append("g");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -58,7 +66,19 @@ export function createTimeline(svg, store) {
         <div class="popover__group" role="group" aria-label="${co.name} learning outcomes">
           <span class="popover__co">${co.name}</span>
           ${co.los.map((name) => `<button type="button" class="chip" data-lo="${name}" aria-pressed="${name === lo}">${name}</button>`).join("")}
+          ${editable ? `<button type="button" class="chip chip--add" data-add-lo="${co.id}" ${allLOs().length >= MAX_LOS ? "disabled" : ""}>+ LO</button>` : ""}
         </div>`).join("")}`;
+  }
+
+  const allLOs = () => course().outcomes.flatMap((o) => o.los);
+
+  /** Add a new LO ("LO Five", …) to a CO; returns its name, or null if there's no room. */
+  function newLO(outcomeId) {
+    const taken = allLOs();
+    let n = taken.length + 1;
+    const name = (k) => `LO ${NUMBER_WORDS[k - 1] ?? k}`;
+    while (taken.includes(name(n))) n += 1;
+    return store.addLO(outcomeId, name(n)) ? name(n) : null;
   }
 
   /** Keep focus on the button just pressed after the popover is redrawn. */
@@ -81,6 +101,10 @@ export function createTimeline(svg, store) {
         if (!button || button.disabled) return;
         if (button.dataset.value) store.editScore(id, { score: Number(button.dataset.value) });
         else if (button.dataset.lo) store.editScore(id, { lo: button.dataset.lo });
+        else if (button.dataset.addLo) {
+          const lo = newLO(button.dataset.addLo);
+          if (lo) store.editScore(id, { lo });
+        }
         else if ("remove" in button.dataset) return void (store.removeScore(id), closePopover());
         fill(pop);
         refocus(pop, button);
@@ -99,9 +123,10 @@ export function createTimeline(svg, store) {
         <button type="button" class="popover__add" data-add>Add score</button>`;
       pop.onclick = (e) => {
         const button = e.target.closest("button");
-        if (!button) return;
+        if (!button || button.disabled) return;
         if (button.dataset.value) draft.score = Number(button.dataset.value);
         else if (button.dataset.lo) draft.lo = button.dataset.lo;
+        else if (button.dataset.addLo) draft.lo = newLO(button.dataset.addLo) ?? draft.lo;
         else if ("add" in button.dataset) {
           const id = store.addScore(sessionId);
           if (id) store.editScore(id, draft);
@@ -111,6 +136,66 @@ export function createTimeline(svg, store) {
         refocus(pop, button);
       };
     });
+  }
+
+  /** A session's own menu: move it, add a session after it, remove it, and (an assignment) rename it and set its ×N. */
+  function editSession(id, anchor) {
+    openPopover(anchor, "Edit session", function fill(pop) {
+      const c = course();
+      const i = c.sessions.findIndex((s) => s.id === id);
+      if (i < 0) return closePopover();
+      const session = c.sessions[i];
+      const type = typeOf(session.type);
+      const isClass = session.type === "class";
+      const full = c.assessmentTypes.filter((t) => t.id !== "class").length >= MAX_ASSIGNMENTS;
+      pop.innerHTML = `
+        ${isClass ? `<p class="popover__title">${escape(session.name)}</p>` : `
+          <input class="popover__name" value="${escape(type.name)}" aria-label="Assignment name">
+          <div class="popover__group" role="group" aria-label="How many times its scores count in the CO model">
+            <span class="popover__co">Counts in the CO model</span>
+            ${MULTIPLIERS.map((n) => `<button type="button" class="chip" data-multiplier="${n}" aria-pressed="${n === type.multiplier}">×${n}</button>`).join("")}
+          </div>`}
+        <div class="popover__group" role="group" aria-label="Move">
+          <span class="popover__co">Move</span>
+          <button type="button" class="chip" data-move="-1" ${i === 0 ? "disabled" : ""}>← Earlier</button>
+          <button type="button" class="chip" data-move="1" ${i === c.sessions.length - 1 ? "disabled" : ""}>Later →</button>
+        </div>
+        <div class="popover__group" role="group" aria-label="Add after this">
+          <span class="popover__co">Add after</span>
+          <button type="button" class="chip" data-insert="class">+ Class</button>
+          <button type="button" class="chip" data-insert="assignment" ${full ? "disabled" : ""}>+ Assignment</button>
+        </div>
+        <button type="button" class="popover__remove" data-remove>Remove ${isClass ? "class" : "assignment"}${store.scoresIn(id).length ? " and its scores" : ""}</button>`;
+      const name = pop.querySelector(".popover__name");
+      name?.addEventListener("change", () => (name.value.trim() ? store.renameAssignment(type.id, name.value.trim()) : (name.value = type.name)));
+      name?.addEventListener("keydown", (e) => e.key === "Enter" && name.blur());
+      pop.onclick = (e) => {
+        const button = e.target.closest("button");
+        if (!button || button.disabled) return;
+        if (button.dataset.multiplier) store.setMultiplier(type.id, Number(button.dataset.multiplier));
+        else if (button.dataset.move) store.moveSession(id, Number(button.dataset.move));
+        else if (button.dataset.insert === "class") return void (store.insertClass(i), closePopover());
+        else if (button.dataset.insert === "assignment") return void (store.addAssignment(freshAssignment(), i), closePopover());
+        else if ("remove" in button.dataset) return void (store.removeSession(id), closePopover());
+        fill(pop);
+        pop.querySelector(`[data-move="${button.dataset.move}"]:not(:disabled), [data-multiplier="${button.dataset.multiplier}"]`)?.focus();
+      };
+    });
+  }
+
+  /** A name not used yet: "Assignment 4", … */
+  function freshAssignment() {
+    const taken = course().assessmentTypes.map((t) => t.name);
+    let n = taken.length;
+    while (taken.includes(`Assignment ${n}`)) n += 1;
+    return `Assignment ${n}`;
+  }
+
+  /** The handle on the line that opens a session's menu. */
+  function sessionHandle(g, session) {
+    const handle = g.append("g").attr("class", "tl-handle").attr("transform", `translate(0,${AXIS_Y})`);
+    asButton(handle, `Edit ${session.name}: move, add after, or remove`, (el) => editSession(session.id, el));
+    handle.append("circle").attr("r", 7);
   }
 
   function shake(el) {
@@ -148,7 +233,7 @@ export function createTimeline(svg, store) {
       return;
     }
     g.append("line").attr("class", "tl-stem").attr("y1", AXIS_Y).attr("y2", top);
-    if (state === "next") return addSlot(g, 0, top - R, R, `Add a score for ${session.name}`, session.id);
+    if (state === "next" || !score) return addSlot(g, 0, top - R, R, `Add a score for ${session.name}`, session.id);
     scoreToken(g, score, 0, top - R, R, session.name);
     g.append("text").attr("class", "tl-lo").attr("y", top - 2 * R - 12).text(course().loShort[score.lo] ?? score.lo);
   }
@@ -186,14 +271,15 @@ export function createTimeline(svg, store) {
   function render() {
     const { sessions } = course();
     const now = store.nowIndex();
-    const units = sessions.map((_, i) => (i < now ? 1 : FUTURE));
+    const units = sessions.map((_, i) => (i <= now ? 1 : FUTURE));
     const unit = (VIEW.w - 80) / sum(units);
     const xs = units.map((u, i) => 40 + (sum(units.slice(0, i)) + u / 2) * unit);
     const state = (i) => (i < now ? "past" : i === now ? "next" : "future");
     const t = d3.transition().duration(drawn && !reduceMotion.matches ? 600 : 0).ease(d3.easeCubicInOut);
 
-    const futureX = now < sessions.length ? 40 + sum(units.slice(0, now)) * unit - 6 : VIEW.w - 20;
-    future.transition(t).attr("x", futureX).attr("y", 14).attr("width", Math.max(0, VIEW.w - 14 - futureX)).attr("height", VIEW.h - 28);
+    // Behind the semester so far and the next session.
+    const pastEnd = 40 + sum(units.slice(0, now + 1)) * unit + 6;
+    past.transition(t).attr("x", 14).attr("y", 14).attr("width", Math.max(0, Math.min(VIEW.w - 14, pastEnd) - 14)).attr("height", VIEW.h - 28);
 
     layer.selectAll("g.session")
       .data(sessions, (d) => d.id)
@@ -204,8 +290,9 @@ export function createTimeline(svg, store) {
         g.selectAll("*").remove();
         if (session.type === "class") drawClass(g, session, state(i));
         else drawAssignment(g, session, state(i));
-        if (state(i) === "future") asButton(g, `${session.name} hasn't happened yet`, shake).attr("aria-disabled", "true");
-        else g.attr("tabindex", null).attr("role", null).attr("aria-label", null).on("click", null).on("keydown", null);
+        if (editable) sessionHandle(g, session);
+        else if (state(i) === "future") asButton(g, `${session.name} hasn't happened yet`, shake).attr("aria-disabled", "true");
+        if (editable || state(i) !== "future") g.attr("tabindex", null).attr("role", null).attr("aria-label", null).on("click", null).on("keydown", null);
       })
       .transition(t)
       .attr("transform", (d, i) => `translate(${xs[i]},0)`);
@@ -214,5 +301,5 @@ export function createTimeline(svg, store) {
     drawn = true;
   }
 
-  return { render };
+  return { render, editScore };
 }

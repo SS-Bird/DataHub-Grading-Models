@@ -47,7 +47,7 @@ const COLOURS = {
 };
 
 const VIEW = { w: 1000, h: 620 };
-const M = { top: 60, right: 70, bottom: 40, left: 80 };
+const M = { top: 60, right: 70, bottom: 40, left: 200 };
 const MIN_LABEL = 18; // a band this thick (px) or more is named inside itself
 
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
@@ -113,22 +113,17 @@ for (const model of MODELS) {
     .attr("text-anchor", "middle").attr("dominant-baseline", "central")
     .text((_, j) => semesterTotal(model, j));
 
-  // Which side is which, along the left edge: a bracket spanning the side, named beside it. The text runs upwards,
-  // so → points up the page and ← down it.
-  const far = yOf(model, most);
-  const bracketX = 50;
-  svg.append("path")
-    .attr("class", "college-chart__bracket")
-    .attr("d", `M${bracketX + 8},${mid + model.side * 6}H${bracketX}V${far}H${bracketX + 8}`);
-  svg.append("text")
+  // Which side is which, written level along the left edge, halfway out from the line: an arrow points the way the side grows.
+  const label = svg.append("text")
     .attr("class", "college-chart__side")
-    .attr("transform", `translate(${bracketX - 18}, ${(mid + far) / 2}) rotate(-90)`)
-    .attr("text-anchor", "middle").attr("dominant-baseline", "central")
-    .text(model.side < 0 ? `${model.name} Model →` : `← ${model.name} Model`);
+    .attr("x", M.left - 24).attr("y", (mid + yOf(model, most)) / 2)
+    .attr("text-anchor", "end").attr("dominant-baseline", "central");
+  const lines = [model.name, `Model ${model.side < 0 ? "↑" : "↓"}`];
+  lines.forEach((line, i) => label.append("tspan").attr("x", M.left - 24).attr("dy", i ? "1.2em" : "-0.6em").text(line));
 }
 
 svg.append("line").attr("class", "college-chart__divide")
-  .attr("x1", 44).attr("x2", VIEW.w - M.right + 10).attr("y1", mid).attr("y2", mid);
+  .attr("x1", M.left - 16).attr("x2", VIEW.w - M.right + 10).attr("y1", mid).attr("y2", mid);
 
 /* ---------- Hover: a semester's counts, and the band under the pointer picked out ---------- */
 

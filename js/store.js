@@ -27,18 +27,37 @@ export function createStore(starts = presets) {
   const sessionIndex = (id) => course.sessions.findIndex((s) => s.id === id);
   const scoresIn = (sessionId) => course.scores.filter((s) => s.session === sessionId);
 
-  /** Index of the first session still to come (sessions are filled in order). */
+  /** Index of the next session: the one after the last that has scores (sessions are usually filled in order). */
   function nowIndex() {
-    const i = course.sessions.findIndex((s) => !scoresIn(s.id).length);
-    return i === -1 ? course.sessions.length : i;
+    const last = course.sessions.findLastIndex((s) => scoresIn(s.id).length);
+    return last + 1;
   }
 
-  /** The next session can be started; assignments already under way can take more scores. */
+  /**
+   * The next session can be started, and any before it: assignments can take more scores, and a class left empty
+   * (one added or moved into the semester so far) can take its one.
+   */
   function canAdd(sessionId) {
     const i = sessionIndex(sessionId);
-    const now = nowIndex();
-    return i === now || (i < now && course.sessions[i].type !== "class");
+    return i <= nowIndex() && (course.sessions[i].type !== "class" || !scoresIn(sessionId).length);
   }
+
+  /** Scores in the order of their sessions (the order they count in), keeping their order within a session. */
+  const sortScores = (c) => {
+    const at = new Map(c.sessions.map((s, i) => [s.id, i]));
+    c.scores = c.scores.map((s, i) => [s, i]).sort((a, b) => at.get(a[0].session) - at.get(b[0].session) || a[1] - b[1]).map(([s]) => s);
+  };
+
+  /** Assessment types follow the semester's order (in-class scores first), so the bins and bars do too. */
+  const orderTypes = (c) => {
+    const at = new Map(c.sessions.map((s, i) => [s.type, i]));
+    const place = (t) => (t.id === "class" ? -1 : at.get(t.id));
+    c.assessmentTypes.sort((a, b) => place(a) - place(b));
+    c.groups.forEach((g) => g.types.sort((a, b) => (at.get(a) ?? -1) - (at.get(b) ?? -1)));
+  };
+
+  /** Classes are numbered in the order they come. */
+  const renumberClasses = (c) => c.sessions.filter((s) => s.type === "class").forEach((s, i) => (s.name = `Class ${i + 1}`));
 
   /** Only the most recent session can be emptied; assignments can always lose a score while others remain. */
   function canRemove(scoreId) {
@@ -70,7 +89,10 @@ export function createStore(starts = presets) {
       if (!canAdd(sessionId)) return null;
       const id = `u${nextId++}`;
       const previous = course.scores.at(-1);
-      change((c) => c.scores.push({ id, session: sessionId, lo: previous?.lo ?? c.outcomes[0].los[0], score: DEFAULT_SCORE }));
+      change((c) => {
+        c.scores.push({ id, session: sessionId, lo: previous?.lo ?? c.outcomes[0].los[0], score: DEFAULT_SCORE });
+        sortScores(c);
+      });
       return id;
     },
 
@@ -85,13 +107,6 @@ export function createStore(starts = presets) {
       });
     },
 
-    /** Remove any score, ignoring the timeline's order rules (for Try It Yourself). */
-    discardScore(id) {
-      change((c) => {
-        c.scores = c.scores.filter((s) => s.id !== id);
-      });
-    },
-
     /** Set the weights of "assessmentTypes" or "outcomes" (same order as the list). */
     setWeights(list, weights) {
       change((c) => c[list].forEach((item, i) => (item.weight = weights[i])));
@@ -101,24 +116,6 @@ export function createStore(starts = presets) {
     set(next) {
       course = structuredClone(next);
       emit();
-    },
-
-    /**
-     * Add a score to an assessment type without the timeline's order rules:
-     * an assignment takes it directly; a class score fills the next empty class, or an extra class if none are left.
-     */
-    dropScore(typeId, lo, score) {
-      change((c) => {
-        let session = typeId === "class"
-          ? c.sessions.find((s) => s.type === "class" && !c.scores.some((x) => x.session === s.id))
-          : c.sessions.find((s) => s.type === typeId);
-        if (!session) {
-          const extra = c.sessions.filter((s) => s.type === "class").length + 1;
-          session = { id: `c${extra}`, type: "class", name: `Class ${extra}` };
-          c.sessions.push(session);
-        }
-        c.scores.push({ id: `u${nextId++}`, session: session.id, lo, score });
-      });
     },
 
     /** Set each assessment-type group's total weight, scaling its types to keep their proportions. */
@@ -136,8 +133,48 @@ export function createStore(starts = presets) {
 
     /* ---------- Class structure (Try It Yourself) ---------- */
 
-    /** Add an assignment at the end of the semester, with an equal share of the weight taken from the others. */
-    addAssignment(name) {
+    /* ---------- Sessions (Try It Yourself's timeline) ---------- */
+
+    /** Add a class after session `index` (-1 for the start). */
+    insertClass(index) {
+      const id = `c${nextId++}-new`;
+      change((c) => {
+        c.sessions.splice(index + 1, 0, { id, type: "class", name: "" });
+        renumberClasses(c);
+      });
+      return id;
+    },
+
+    /** Move a session one place earlier (-1) or later (1); its scores move with it. */
+    moveSession(id, by) {
+      const i = sessionIndex(id);
+      const j = i + by;
+      if (i < 0 || j < 0 || j >= course.sessions.length) return;
+      change((c) => {
+        [c.sessions[i], c.sessions[j]] = [c.sessions[j], c.sessions[i]];
+        renumberClasses(c);
+        sortScores(c);
+        orderTypes(c);
+      });
+    },
+
+    /** Remove a session and its scores: a class, or an assignment (its weight shared out among the rest). */
+    removeSession(id) {
+      const session = course.sessions.find((s) => s.id === id);
+      if (!session) return;
+      if (session.type !== "class") return this.removeAssignment(session.type);
+      change((c) => {
+        c.sessions = c.sessions.filter((s) => s.id !== id);
+        c.scores = c.scores.filter((s) => s.session !== id);
+        renumberClasses(c);
+      });
+    },
+
+    /**
+     * Add an assignment, with an equal share of the weight taken from the others: after session `index`, or at the
+     * end of the semester.
+     */
+    addAssignment(name, index = course.sessions.length - 1) {
       if (course.assessmentTypes.filter((t) => t.id !== "class").length >= MAX_ASSIGNMENTS) return null;
       const id = `x${nextId++}`;
       change((c) => {
@@ -145,7 +182,8 @@ export function createStore(starts = presets) {
         const share = 1 / (c.assessmentTypes.length + 1);
         c.assessmentTypes.forEach((t) => (t.weight *= 1 - share));
         c.assessmentTypes.push({ id, name, shortName: name, weight: share * total, multiplier: 2 });
-        c.sessions.push({ id, type: id, name });
+        c.sessions.splice(index + 1, 0, { id, type: id, name });
+        orderTypes(c);
         c.groups.find((g) => g.id === "assignments")?.types.push(id);
       });
       return id;

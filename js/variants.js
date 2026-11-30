@@ -20,6 +20,7 @@
 //              The always-full stacked bars are always light (`theme`), and the pie always takes the mellow colours.
 //   grow:      { ids, times }: a badge ("4×") on the scores with these ids, as they grow to their weight.
 // Score elements coloured or marked by origin get the class `from-N` (N in originsOf order), so the page can pick them out.
+// A pie's slices name their score's id (`score`), so a page can light up or edit the score a slice shows.
 // Every variant also names where its weight control sits (`control`, in viewBox units): a bar beneath the bins, or a
 // ring around the pie; and the height its diagram spans (`control.span`: top and base), for a key beside it, or, for
 // a key beneath it, its width (`span.across`: left and right).
@@ -435,7 +436,7 @@ function rose(model, course, mode, { colouring = "rubric", grow = null, hole = 0
       // Melting keeps the score's colour class, so its colour blends straight into the average's (not through black).
       const colour = `slice ${colourOf(model, colouring, "light", s.score, index.get(originId(model, s)))}`;
       const cls = mode === "fill" ? colour : `${colour} slice--melted`;
-      f.paths.push({ key: `slice-${s.key}`, cls, d: piece(slice, radius(value), b0, b1, hole), ...(mode === "fill" ? {} : { fill: scoreFill(value, "light") }) });
+      f.paths.push({ key: `slice-${s.key}`, score: s.copyOf ?? s.key, cls, d: piece(slice, radius(value), b0, b1, hole), ...(mode === "fill" ? {} : { fill: scoreFill(value, "light") }) });
       if (grow?.ids.has(s.copyOf ?? s.key)) {
         const [x, y] = polar(hole ? (hole + radius(value)) / 2 : Math.max(radius(value) * 0.7, slice.apexD + 20), (b0 + b1) / 2);
         f.texts.push(growBadge(s.copyOf ?? s.key, x, y, grow.times));

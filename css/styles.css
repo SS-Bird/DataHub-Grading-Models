@@ -40,7 +40,7 @@
   --color-on-panel: var(--mu-cream);
   --color-accent: var(--mu-gold);
   --color-box: #e6e1d9;
-  --color-future: #ece6dc;
+  --color-done: #ece6dc;
 
   /* Type: brand fonts first (if installed/licensed), then close fallbacks */
   --font-display: "Chronicle Display", "Chronicle Text G1", Georgia, "Times New Roman", serif;
@@ -436,8 +436,9 @@ button {
   font-family: var(--font-body);
 }
 
-.tl-future {
-  fill: var(--color-future);
+/* Behind the part of the semester done so far, and the next session */
+.tl-past {
+  fill: var(--color-done);
 }
 
 .tl-axis {
@@ -469,6 +470,33 @@ button {
 
 .session.is-future text {
   fill: var(--mu-light-grey);
+}
+
+/* Editable timelines (Try It Yourself): every session, still to come or not, has a handle on the line for its menu */
+.timeline--editable .session.is-future {
+  cursor: default;
+}
+
+.tl-handle {
+  cursor: pointer;
+  outline: none;
+}
+
+.tl-handle circle {
+  fill: var(--mu-white);
+  stroke: var(--color-ink);
+  stroke-width: 2.5;
+  transition: fill 150ms, r 150ms var(--bounce);
+}
+
+.session.is-future .tl-handle circle {
+  stroke: var(--mu-light-grey);
+}
+
+.tl-handle:hover circle,
+.tl-handle:focus-visible circle {
+  fill: var(--color-accent);
+  r: 9;
 }
 
 .session.is-shaking {
@@ -669,9 +697,11 @@ button {
   color: var(--mu-white);
 }
 
+/* A category without scores yet: light and hatched, its text dark so it stays readable */
 .weights__segment.is-empty {
-  background-image: repeating-linear-gradient(45deg, transparent 0 6px, rgb(255 255 255 / 0.5) 6px 9px);
-  opacity: 0.4;
+  background-color: var(--color-box);
+  background-image: repeating-linear-gradient(45deg, transparent 0 6px, rgb(0 0 0 / 0.07) 6px 9px);
+  color: var(--color-ink);
 }
 
 .weights__percent {
@@ -880,6 +910,33 @@ button {
   border-color: var(--color-ink);
   background: var(--color-ink);
   color: var(--mu-white);
+}
+
+.chip:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Adds an LO to a CO, from a score's menu */
+.chip--add {
+  border-style: dashed;
+  background: none;
+}
+
+/* An assignment's name, edited at the top of its menu */
+.popover__name {
+  width: 100%;
+  margin-bottom: 0.5rem;
+  padding: 0.2rem 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+}
+
+.popover__name:focus {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 .chip--round {
@@ -1526,7 +1583,7 @@ button {
 .sandbox {
   max-width: 80rem;
   margin: 0 auto;
-  padding: 3rem var(--gutter) 4rem;
+  padding: 1rem var(--gutter) 3rem;
 }
 
 /* Read out by screen readers, but not shown */
@@ -1558,18 +1615,25 @@ button {
   display: none;
 }
 
-/* Quiet toggles: faint text with an arrow that turns when it opens */
-.sandbox__toggles {
+/* The model switch and the diagram style, side by side */
+.sandbox__controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 2rem;
-  margin-top: 1rem;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem 2rem;
 }
 
+.sandbox__controls .mode-switch {
+  margin: 0;
+}
+
+/* Quiet toggle: faint text with an arrow that turns when it opens */
 .disclosure {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
+  margin-top: 0.25rem;
   padding: 0;
   border: 0;
   background: none;
@@ -1592,74 +1656,99 @@ button {
   color: var(--color-ink);
 }
 
-.sandbox__timeline {
-  margin: 1rem 0 0;
+/* Each diagram, with its name and grade on its left and its shares just beneath it (lined up with its bins by
+   js/try.js); short enough that the timeline fits on screen beneath them */
+.sandbox .panels {
+  margin-top: 1rem;
+  gap: 2rem;
 }
 
-/* Each diagram with its shares bar beneath it (lined up with the bins by js/try.js) */
 .sandbox .panel {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start; /* both diagrams start level, whatever is beneath them */
+}
+
+.panel__side {
+  align-self: center;
+  text-align: center;
+}
+
+.panel__name {
+  margin: 0 0 0.75rem;
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+
+.panel__side .side__title {
+  margin: 0;
+  font-size: 0.75rem;
+}
+
+.panel__grade {
+  margin: 0.3rem 0 0;
+  padding: 0.3rem 0.2rem;
+  border-radius: 6px;
+  font-size: 1.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition: background 600ms;
+}
+
+.panel__diagram {
+  min-width: 0;
 }
 
 .sandbox .panel svg {
-  flex: 1;
-  min-height: 0;
-  height: auto;
+  height: min(33vh, 22rem);
+}
+
+.sandbox .panel svg[hidden] {
+  display: none;
+}
+
+.sandbox .panel svg.is-dragging {
+  cursor: grabbing;
 }
 
 .shares {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  flex: none;
-  height: 4.5rem; /* the same in both panels, so the two diagrams are drawn at one size */
-  margin-top: 0.5rem;
+  gap: 0.2rem;
+  margin-top: 0.25rem;
 }
 
-
-/* Palette, the diagrams (each with its shares beneath), then the key */
-.sandbox__body {
-  display: flex;
-  gap: 1.5rem;
-  margin-top: 1.5rem;
+.shares .weights__bar--horizontal {
+  height: 2.2rem;
 }
 
-.score-key {
-  flex: none;
-  width: 13rem;
+/* Pointing at a score lights it up, on the timeline and in the diagrams; the rest fade */
+.is-lighting .token,
+.is-lighting .slice,
+.timeline .tl-token {
+  transition: opacity 150ms;
 }
 
-.sandbox .panels {
-  height: min(80vh, 50rem);
+.is-lighting .token:not(.is-lit),
+.is-lighting .slice:not(.is-lit),
+.timeline.is-lighting .tl-token:not(.is-lit) {
+  opacity: 0.15;
 }
 
-.palette {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.6rem;
+.sandbox .panel .token,
+.sandbox .panel .slice {
+  cursor: pointer;
 }
 
-.palette .swatch {
-  width: 3rem;
-  height: 3rem;
-  font-size: 1.1rem;
-  cursor: grab;
-  touch-action: none;
-  box-shadow: 0 2px 6px rgb(0 0 0 / 0.15);
+/* The timeline, beneath the diagrams */
+.sandbox__timeline {
+  margin: 1rem 0 0;
 }
 
-.sandbox.is-holding .panels {
-  cursor: copy;
-}
-
-/* The grade to date, as a line across the bins */
-.grade-line {
-  fill: none;
-  stroke: var(--color-ink);
-  stroke-width: 2;
-  stroke-dasharray: 8 5;
+.sandbox__timeline svg {
+  height: min(28vh, 17rem);
 }
 
 /* The grade lines (1 to 4) across the hovered area; 0 and 5 are its floor and top */
@@ -1671,192 +1760,9 @@ button {
   stroke-dasharray: 3 4;
 }
 
-/* Key of assessments and LOs: hovering one lights up its scores in the diagrams */
-.score-key {
-  align-self: center;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.score-key .side__title {
-  margin-top: 0.75rem;
-}
-
-.score-key__group {
-  margin: 0.25rem 0 0;
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
-.score-key__list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.score-key__item {
-  width: 100%;
-  padding: 0.3rem 0.6rem;
-  border: 1px solid var(--mu-light-grey);
-  border-radius: 6px;
-  background: none;
-  font: inherit;
-  font-size: 0.85rem;
-  text-align: left;
-  cursor: default;
-}
-
-/* An assessment's name, with its weight (×N, how many times its scores count in the CO model) at the end */
-.score-key__head,
-button.score-key__item {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.score-key__mult {
-  flex: none;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.score-key__mult input {
-  width: 2.6rem;
-  margin-left: 0.1rem;
-  padding: 0.1rem 0.2rem;
-  border: none;
-  border-bottom: 1px dashed var(--mu-light-grey);
-  background: none;
-  font: inherit;
-}
-
-.score-key__item.is-active {
-  border-color: var(--color-ink);
-  background: var(--color-accent);
-}
-
-/* Editing the class structure: each name is a field, with a button to remove it */
-.score-key__item--edit {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.15rem 0.25rem 0.15rem 0.4rem;
-}
-
-.score-key__name {
-  flex: 1;
-  min-width: 0;
-  padding: 0.15rem 0.2rem;
-  border: none;
-  border-bottom: 1px dashed var(--mu-light-grey);
-  background: none;
-  font: inherit;
-}
-
-/* A CO's name keeps its heading style while being edited */
-.score-key__name.score-key__group {
-  flex: none;
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
-.score-key__remove {
-  flex: none;
-  width: 1.4rem;
-  height: 1.4rem;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: none;
-  font-size: 1rem;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.score-key__remove:hover {
-  background: var(--rubric-1);
-  color: var(--mu-white);
-}
-
-.score-key__add {
-  align-self: flex-start;
-  padding: 0.2rem 0.5rem;
-  border: 1px dashed var(--color-muted);
-  border-radius: 6px;
-  background: none;
-  font: inherit;
-  font-size: 0.8rem;
-  cursor: pointer;
-}
-
-.score-key__add:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.is-lighting .token {
-  transition: opacity 150ms;
-}
-
-.is-lighting .token:not(.is-lit) {
-  opacity: 0.15;
-}
-
-.drag-ghost {
-  position: absolute;
-  z-index: 30;
-  width: 3rem;
-  height: 3rem;
-  margin: -1.5rem 0 0 -1.5rem;
-  pointer-events: none;
-  transform: scale(1.15) rotate(-6deg);
-  box-shadow: 0 8px 20px rgb(0 0 0 / 0.25);
-}
-
-.drop-highlight {
-  position: absolute;
-  z-index: 25;
-  pointer-events: none;
-  border: 3px dashed var(--color-accent);
-  border-radius: 8px;
-  background: rgb(239 184 30 / 0.15);
-}
-
-.drop-highlight--remove {
-  border-color: var(--rubric-1);
-  background: rgb(223 47 38 / 0.1);
-  cursor: pointer;
-}
-
-.drop-anchor {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  pointer-events: none;
-}
-
 @media (max-width: 50rem) {
-  .sandbox__body {
-    flex-direction: column;
-  }
-
-  .score-key {
-    width: auto;
-  }
-
-  .palette,
-  .score-key {
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  .sandbox .panels {
-    height: 70vh;
+  .sandbox .panel {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1950,18 +1856,6 @@ button.score-key__item {
   position: relative;
   z-index: 1;
   background: linear-gradient(transparent 45vh, var(--color-panel) 45vh);
-}
-
-/* The squat CO diagram takes the grade's column too; the grade sits in its top corner. */
-.story--squat .story__figure {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "chart";
-}
-
-.story--squat .story__grade {
-  grid-area: chart;
-  justify-self: end;
-  align-self: start;
 }
 
 /* Short, so the right-hand photo leaves soon after the section starts */
@@ -2077,14 +1971,6 @@ button.score-key__item {
 
 .play-buttons .play-button {
   margin-top: 0;
-}
-
-/* Each bin's average so far, as a semester unfolds */
-.avg-line {
-  fill: none;
-  stroke: var(--color-accent);
-  stroke-width: 2.5;
-  stroke-dasharray: 7 4;
 }
 
 /* The old version's figure (understanding-original.html): its weight bars stand upright in a column of their own */
@@ -2466,7 +2352,6 @@ img.story__photo {
 .college-chart__label--on-dark { fill: var(--mu-cream); }
 .college-chart__total { fill: var(--color-ink); font-size: 14px; font-variant-numeric: tabular-nums; }
 .college-chart__side { fill: var(--color-ink); font-size: 19px; font-weight: 700; }
-.college-chart__bracket { fill: none; stroke: var(--color-ink); stroke-width: 2; }
 
 .college-chart__tooltip {
   position: absolute;
