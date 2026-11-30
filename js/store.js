@@ -147,11 +147,16 @@ export function createStore(starts = presets) {
 
     /** Move a session one place earlier (-1) or later (1); its scores move with it. */
     moveSession(id, by) {
+      this.moveSessionTo(id, sessionIndex(id) + by);
+    },
+
+    /** Move a session to place `index` in the semester; its scores move with it. */
+    moveSessionTo(id, index) {
       const i = sessionIndex(id);
-      const j = i + by;
-      if (i < 0 || j < 0 || j >= course.sessions.length) return;
+      if (i < 0 || index < 0 || index >= course.sessions.length || index === i) return;
       change((c) => {
-        [c.sessions[i], c.sessions[j]] = [c.sessions[j], c.sessions[i]];
+        const [session] = c.sessions.splice(i, 1);
+        c.sessions.splice(index, 0, session);
         renumberClasses(c);
         sortScores(c);
         orderTypes(c);

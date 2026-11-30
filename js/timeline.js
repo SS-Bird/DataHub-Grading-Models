@@ -2,9 +2,10 @@
 // The semester so far, and the next session, sit on a darker box; sessions still to come are greyed out and packed
 // closer together. Only the next session (or one left empty before it) can be filled in.
 // Everything is edited in place: click a score to change or remove it, a "+" slot to choose a score and add it.
-// With `{ editable: true }`, each session also has a handle on the line that opens its own menu: move it earlier or
-// later, add a class or an assignment after it, remove it, and, for an assignment, rename it and set how many times
-// its scores count in the CO model. A score's menu can then also add an LO to a CO.
+// With `{ editable: true }`, the sessions themselves can be edited on the line: drag a session's handle along it to move
+// the session, click a "+" between sessions to add a class or an assignment there, and click a session's "×" (shown
+// when pointing at it) to remove it. Clicking the handle opens the session's menu: the same, from the keyboard, and for
+// an assignment how many times its scores count in the CO model. A score's menu can then also add an LO to a CO.
 
 import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm";
 import { openPopover, closePopover } from "./popover.js";
@@ -46,6 +47,8 @@ export function createTimeline(svg, store, { editable = false } = {}) {
   const past = root.append("rect").attr("class", "tl-past").attr("rx", 18);
   root.append("line").attr("class", "tl-axis").attr("x1", 20).attr("x2", VIEW.w - 20).attr("y1", AXIS_Y).attr("y2", AXIS_Y);
   const layer = root.append("g");
+  const inserts = root.append("g").attr("class", "tl-inserts");
+  let xs = []; // each session's place along the line, as last drawn
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const seen = new Set(); // scores already drawn, so only new ones pop in
@@ -149,8 +152,8 @@ export function createTimeline(svg, store, { editable = false } = {}) {
       const isClass = session.type === "class";
       const full = c.assessmentTypes.filter((t) => t.id !== "class").length >= MAX_ASSIGNMENTS;
       pop.innerHTML = `
-        ${isClass ? `<p class="popover__title">${escape(session.name)}</p>` : `
-          <input class="popover__name" value="${escape(type.name)}" aria-label="Assignment name">
+        <p class="popover__title">${escape(isClass ? session.name : type.name)}</p>
+        ${isClass ? "" : `
           <div class="popover__group" role="group" aria-label="How many times its scores count in the CO model">
             <span class="popover__co">Counts in the CO model</span>
             ${MULTIPLIERS.map((n) => `<button type="button" class="chip" data-multiplier="${n}" aria-pressed="${n === type.multiplier}">×${n}</button>`).join("")}
@@ -166,9 +169,6 @@ export function createTimeline(svg, store, { editable = false } = {}) {
           <button type="button" class="chip" data-insert="assignment" ${full ? "disabled" : ""}>+ Assignment</button>
         </div>
         <button type="button" class="popover__remove" data-remove>Remove ${isClass ? "class" : "assignment"}${store.scoresIn(id).length ? " and its scores" : ""}</button>`;
-      const name = pop.querySelector(".popover__name");
-      name?.addEventListener("change", () => (name.value.trim() ? store.renameAssignment(type.id, name.value.trim()) : (name.value = type.name)));
-      name?.addEventListener("keydown", (e) => e.key === "Enter" && name.blur());
       pop.onclick = (e) => {
         const button = e.target.closest("button");
         if (!button || button.disabled) return;
@@ -191,11 +191,92 @@ export function createTimeline(svg, store, { editable = false } = {}) {
     return `Assignment ${n}`;
   }
 
-  /** The handle on the line that opens a session's menu. */
+  /** Add a class or an assignment at place `index` in the semester. */
+  function insertAt(index, anchor) {
+    openPopover(anchor, "Add a session here", (pop) => {
+      const full = course().assessmentTypes.filter((t) => t.id !== "class").length >= MAX_ASSIGNMENTS;
+      pop.innerHTML = `
+        <p class="popover__title">Add here</p>
+        <div class="popover__group">
+          <button type="button" class="chip" data-insert="class">+ Class</button>
+          <button type="button" class="chip" data-insert="assignment" ${full ? "disabled" : ""}>+ Assignment</button>
+        </div>`;
+      pop.onclick = (e) => {
+        const button = e.target.closest("[data-insert]");
+        if (!button || button.disabled) return;
+        if (button.dataset.insert === "class") store.insertClass(index - 1);
+        else store.addAssignment(freshAssignment(), index - 1);
+        closePopover();
+      };
+    });
+  }
+
+  /**
+   * The handle on the line: drag it along the line to move the session, or click it (or press Enter) for its menu.
+   * While dragged, the session follows the pointer; let go, and it takes the place nearest where it was dropped.
+   */
   function sessionHandle(g, session) {
     const handle = g.append("g").attr("class", "tl-handle").attr("transform", `translate(0,${AXIS_Y})`);
-    asButton(handle, `Edit ${session.name}: move, add after, or remove`, (el) => editSession(session.id, el));
+    let dragged = false;
+    asButton(handle, `${session.name}: drag along the line to move it, or open its menu`, (el) => {
+      if (dragged) return void (dragged = false);
+      editSession(session.id, el);
+    });
     handle.append("circle").attr("r", 7);
+    const node = g.node();
+    const toView = (e) => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()).x;
+    handle.on("pointerdown", (e) => {
+      const start = toView(e);
+      const i = course().sessions.findIndex((s) => s.id === session.id);
+      const from = xs[i];
+      handle.node().setPointerCapture(e.pointerId);
+      const move = (ev) => {
+        const dx = toView(ev) - start;
+        if (!dragged && Math.abs(dx) < 5) return;
+        dragged = true;
+        node.classList.add("is-dragging");
+        node.setAttribute("transform", `translate(${from + dx},0)`);
+      };
+      const up = (ev) => {
+        handle.node().removeEventListener("pointermove", move);
+        handle.node().removeEventListener("pointerup", up);
+        node.classList.remove("is-dragging");
+        if (!dragged) return;
+        const x = from + toView(ev) - start;
+        const to = d3.minIndex(xs, (sx) => Math.abs(sx - x));
+        if (to === i) render();
+        else store.moveSessionTo(session.id, to);
+      };
+      handle.node().addEventListener("pointermove", move);
+      handle.node().addEventListener("pointerup", up);
+    });
+  }
+
+  /** A "×" on a session (shown when pointing at it) that removes it, with its scores. */
+  function removeButton(g, session, x, y) {
+    const isClass = session.type === "class";
+    const b = g.append("g").attr("class", "tl-remove").attr("transform", `translate(${x},${y})`);
+    asButton(b, `Remove ${isClass ? session.name : typeOf(session.type).name}${store.scoresIn(session.id).length ? " and its scores" : ""}`, () => store.removeSession(session.id));
+    b.append("circle").attr("r", 8);
+    b.append("text").text("×");
+  }
+
+  /** "+" buttons on the line, before, between and after the sessions, to add a class or an assignment there. */
+  function drawInserts(t) {
+    const gaps = xs.length ? [xs[0] - 16, ...xs.slice(1).map((x, i) => (x + xs[i]) / 2), xs.at(-1) + 16] : [VIEW.w / 2];
+    inserts.selectAll("g.tl-insert")
+      .data(gaps)
+      .join((enter) => {
+        const g = enter.append("g").attr("class", "tl-insert").attr("transform", (x) => `translate(${x},${AXIS_Y})`);
+        g.append("circle").attr("r", 7);
+        g.append("text").text("+");
+        return g;
+      })
+      .each(function (_, index) {
+        asButton(d3.select(this), `Add a class or an assignment here (place ${index + 1})`, (el) => insertAt(index, el));
+      })
+      .transition(t)
+      .attr("transform", (x) => `translate(${x},${AXIS_Y})`);
   }
 
   function shake(el) {
@@ -247,7 +328,7 @@ export function createTimeline(svg, store, { editable = false } = {}) {
     if (state === "future") {
       g.append("rect").attr("class", "tl-card").attr("x", -18).attr("y", cardY).attr("width", 36).attr("height", 36).attr("rx", 8);
       g.append("text").attr("class", "tl-name").attr("y", cardY + 18).text(type.shortName);
-      return;
+      return 18;
     }
 
     const cells = scores.length + 1; // the last cell adds a score
@@ -266,6 +347,7 @@ export function createTimeline(svg, store, { editable = false } = {}) {
     });
     const { x, y } = cell(scores.length);
     addSlot(g, x, y, R - 2, `Add a score to ${session.name}`, session.id);
+    return w / 2;
   }
 
   function render() {
@@ -273,7 +355,7 @@ export function createTimeline(svg, store, { editable = false } = {}) {
     const now = store.nowIndex();
     const units = sessions.map((_, i) => (i <= now ? 1 : FUTURE));
     const unit = (VIEW.w - 80) / sum(units);
-    const xs = units.map((u, i) => 40 + (sum(units.slice(0, i)) + u / 2) * unit);
+    xs = units.map((u, i) => 40 + (sum(units.slice(0, i)) + u / 2) * unit);
     const state = (i) => (i < now ? "past" : i === now ? "next" : "future");
     const t = d3.transition().duration(drawn && !reduceMotion.matches ? 600 : 0).ease(d3.easeCubicInOut);
 
@@ -289,14 +371,19 @@ export function createTimeline(svg, store, { editable = false } = {}) {
         const g = d3.select(this);
         g.selectAll("*").remove();
         if (session.type === "class") drawClass(g, session, state(i));
-        else drawAssignment(g, session, state(i));
-        if (editable) sessionHandle(g, session);
+        const half = session.type === "class" ? null : drawAssignment(g, session, state(i));
+        if (editable) {
+          // The "×" sits just under the line for a class, and on the card's corner for an assignment.
+          removeButton(g, session, half ?? 0, half === null ? AXIS_Y + 20 : AXIS_Y + 22);
+          sessionHandle(g, session);
+        }
         else if (state(i) === "future") asButton(g, `${session.name} hasn't happened yet`, shake).attr("aria-disabled", "true");
         if (editable || state(i) !== "future") g.attr("tabindex", null).attr("role", null).attr("aria-label", null).on("click", null).on("keydown", null);
       })
       .transition(t)
       .attr("transform", (d, i) => `translate(${xs[i]},0)`);
 
+    if (editable) drawInserts(t);
     course().scores.forEach((s) => seen.add(s.id));
     drawn = true;
   }

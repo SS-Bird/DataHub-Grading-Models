@@ -61,16 +61,7 @@
         </div>
       </div>
 
-      <button type="button" class="disclosure" data-toggle="presets" aria-expanded="false" aria-controls="sandbox-presets">Use preset score examples</button>
-      <div id="sandbox-presets" class="presets sandbox__presets" role="group" aria-label="Preset score examples" hidden>
-        <button type="button" class="button-quiet" data-preset="part-way" aria-pressed="false">Typical Scores Mid-Semester</button>
-        <button type="button" class="button-quiet" data-preset="finished" aria-pressed="false">Typical Finished Class</button>
-        <button type="button" class="button-quiet split-only" data-preset="big-difference" aria-pressed="false">Large Final Grade Difference Between Models</button>
-        <button type="button" class="button-quiet" data-preset="empty" aria-pressed="false">Empty</button>
-        <button type="button" class="button-quiet button-quiet--reset" data-action="sandbox-reset" aria-label="Undo your changes">↺</button>
-      </div>
-
-      <!-- Each diagram has its name and grade beside it, and its shares beneath it, lined up with its bins -->
+      <!-- Each diagram has its name and grade on the outside, and its shares beneath it, lined up with its bins -->
       <div class="panels">
         <div class="panel at-only" data-model="at">
           <div class="panel__side">
@@ -104,8 +95,23 @@
       </div>
 
       <figure class="sandbox__timeline">
-        <svg class="timeline timeline--editable" role="group" aria-label="Semester timeline: classes above the line, assignments below. Grey sessions are still to come. Each session's handle on the line opens its menu."></svg>
+        <svg class="timeline timeline--editable" role="group" aria-label="Semester timeline: classes above the line, assignments below. Grey sessions are still to come. Drag a session's handle on the line to move it; a plus between sessions adds one; a session's cross removes it."></svg>
       </figure>
+
+      <!-- Beneath the timeline: preset examples, and renaming the assignments, LOs and COs (filled in by js/try.js) -->
+      <div class="sandbox__more">
+        <button type="button" class="disclosure" data-toggle="presets" aria-expanded="false" aria-controls="sandbox-presets">Use preset score examples</button>
+        <button type="button" class="disclosure" data-toggle="renames" aria-expanded="false" aria-controls="sandbox-renames">Rename assignments, LOs, and COs</button>
+      </div>
+      <div id="sandbox-presets" class="presets sandbox__presets" role="group" aria-label="Preset score examples" hidden>
+        <button type="button" class="button-quiet" data-preset="part-way" aria-pressed="false">Typical Scores Mid-Semester</button>
+        <button type="button" class="button-quiet" data-preset="finished" aria-pressed="false">Typical Finished Class</button>
+        <button type="button" class="button-quiet split-only" data-preset="big-difference" aria-pressed="false">Large Final Grade Difference Between Models</button>
+        <button type="button" class="button-quiet" data-preset="empty" aria-pressed="false">Empty</button>
+        <button type="button" class="button-quiet button-quiet--reset" data-action="sandbox-reset" aria-label="Undo your changes">↺</button>
+      </div>
+
+      <div id="sandbox-renames" class="renames" role="group" aria-label="Rename assignments, LOs and COs" hidden></div>
     </section>
 
   </main>

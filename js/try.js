@@ -1,6 +1,8 @@
 // Entry point for the Try It Yourself page: both models' diagrams of an example course, above its timeline.
-// Everything about the course is edited on the timeline: scores (click one, or a "+"), and each session's handle opens
-// its menu (move it, add a class or assignment after it, remove it, rename an assignment, set how many times it counts).
+// The course is edited on the timeline: scores (click one, or a "+" slot), and the sessions themselves (drag one along
+// the line to move it, a "+" between sessions adds a class or an assignment, a session's "×" removes it, and its
+// handle opens its menu, which also sets how many times an assignment counts). Beneath the timeline, toggles open the
+// preset examples and a panel for renaming the assignments, LOs and COs.
 // Shares are dragged in the bars beneath each diagram (the CO model also shows each LO's share, which follows from its
 // scores). Pointing at a score on the timeline lights it up wherever it lands in the diagrams, and the other way round;
 // clicking a score in a diagram opens it on the timeline. Either model can be shown alone or both side by side, drawn as
@@ -16,6 +18,8 @@ import { ringControl } from "./ring.js";
 import { assessmentTypeModel, coModel, format } from "./grading.js";
 import { mellowFill } from "./palette.js";
 import { plainPresets } from "./data.js";
+
+const escape = (text) => text.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
 
 const page = document.querySelector(".page");
 const section = document.querySelector(".sandbox");
@@ -139,6 +143,44 @@ diagrams.addEventListener("click", (e) => {
   if (id) timeline.editScore(id, e.target.closest("g.token, path.slice"));
 });
 
+/* ---------- Renaming the assignments, LOs and COs ---------- */
+
+const renames = section.querySelector(".renames");
+
+/** A field for one name; `kind` and `id` say what it renames. */
+const field = (kind, id, name, label, cls = "") => `<input class="${cls}" value="${escape(name)}" data-rename="${kind}" data-id="${escape(id)}" aria-label="${escape(label)}">`;
+
+function renderRenames() {
+  // Redrawn after every change, so keep the place of whichever field has focus (Tab may have just moved it on).
+  const focused = renames.contains(document.activeElement) ? document.activeElement.dataset : null;
+  const course = store.get();
+  renames.innerHTML = `
+    <div class="renames__group">
+      <p class="side__title">Assignments</p>
+      ${course.assessmentTypes.filter((t) => t.id !== "class").map((t) => field("assignment", t.id, t.name, `Name of ${t.name}`)).join("")}
+    </div>
+    ${course.outcomes.map((co) => `
+      <div class="renames__group">
+        <p class="side__title">CO and its LOs</p>
+        ${field("outcome", co.id, co.name, `Name of ${co.name}`, "renames__co")}
+        ${co.los.map((lo) => field("lo", lo, lo, `Name of ${lo}`)).join("")}
+      </div>`).join("")}`;
+  if (focused) renames.querySelector(`[data-rename="${focused.rename}"][data-id="${CSS.escape(focused.id)}"]`)?.focus();
+}
+
+// A name changes when its field is left (or Enter is pressed); an empty name, or an LO name already in use, is refused.
+renames.addEventListener("change", (e) => {
+  const { rename, id } = e.target.dataset;
+  const name = e.target.value.trim();
+  const done = name && (rename === "assignment" ? (store.renameAssignment(id, name), true)
+    : rename === "outcome" ? (store.renameOutcome(id, name), true)
+    : name === id || store.renameLO(id, name));
+  if (!done) renderRenames();
+});
+renames.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && e.target.matches("input")) e.target.blur();
+});
+
 /* ---------- Controls: model shown, diagram style, presets ---------- */
 
 function setMode(mode) {
@@ -184,6 +226,7 @@ store.subscribe(() => {
   timeline.render();
   render();
   renderPresets();
+  renderRenames();
 });
 
 setMode(page.dataset.mode);
@@ -192,3 +235,4 @@ renderWeights();
 timeline.render();
 render();
 renderPresets();
+renderRenames();
