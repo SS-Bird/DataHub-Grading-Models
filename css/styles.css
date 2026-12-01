@@ -3146,7 +3146,8 @@ img.story__photo {
 .college-chart__label { fill: var(--color-ink); font-size: 14px; stroke-width: 4px; stroke-linejoin: round; paint-order: stroke; pointer-events: none; }
 .college-chart__label--on-dark { fill: var(--mu-cream); }
 .college-chart__total { fill: var(--color-ink); font-size: 14px; font-variant-numeric: tabular-nums; }
-.college-chart__side { fill: var(--color-ink); font-size: 19px; font-weight: 700; }
+/* The models' names, above and below the river, edged in the page colour where they cross the semester lines */
+.college-chart__side { fill: var(--color-ink); font-size: 19px; font-weight: 700; stroke: var(--color-bg); stroke-width: 6px; stroke-linejoin: round; paint-order: stroke; }
 
 .college-chart__tooltip {
   position: absolute;

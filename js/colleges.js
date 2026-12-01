@@ -47,7 +47,8 @@ const COLOURS = {
 };
 
 const VIEW = { w: 1000, h: 620 };
-const M = { top: 60, right: 70, bottom: 40, left: 200 };
+const M = { top: 60, right: 70, bottom: 40, left: 70 };
+const NAME_ROOM = 44; // between the plot's edge and the tallest stack: the model's name, then the totals
 const MIN_LABEL = 18; // a band this thick (px) or more is named inside itself
 
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
@@ -62,7 +63,7 @@ const tooltip = figure.querySelector(".college-chart__tooltip");
 const x = d3.scalePoint(SEMESTERS, [M.left, VIEW.w - M.right]);
 const mid = M.top + (VIEW.h - M.top - M.bottom) / 2;
 const most = d3.max(MODELS, (m) => d3.max(SEMESTERS, (_, j) => semesterTotal(m, j)));
-const perCourse = (mid - M.top) / (most * 1.18); // px per course, leaving room for the totals
+const perCourse = (mid - M.top - NAME_ROOM) / most; // px per course, leaving room for the name and totals
 const yOf = (model, courses) => mid + model.side * courses * perCourse;
 
 /* ---------- Frame: semesters, the dividing line, which side is which ---------- */
@@ -82,6 +83,7 @@ const area = (model) => d3.area()
   .curve(d3.curveMonotoneX);
 
 const bands = [];
+const sideNames = [];
 const labels = []; // drawn after every band, so no band covers another's name
 for (const model of MODELS) {
   const g = svg.append("g").attr("class", "college-chart__model");
@@ -113,13 +115,8 @@ for (const model of MODELS) {
     .attr("text-anchor", "middle").attr("dominant-baseline", "central")
     .text((_, j) => semesterTotal(model, j));
 
-  // Which side is which, written level along the left edge, halfway out from the line: an arrow points the way the side grows.
-  const label = svg.append("text")
-    .attr("class", "college-chart__side")
-    .attr("x", M.left - 24).attr("y", (mid + yOf(model, most)) / 2)
-    .attr("text-anchor", "end").attr("dominant-baseline", "central");
-  const lines = [model.name, `Model ${model.side < 0 ? "↑" : "↓"}`];
-  lines.forEach((line, i) => label.append("tspan").attr("x", M.left - 24).attr("dy", i ? "1.2em" : "-0.6em").text(line));
+  // Which side is which: the model's name, level, across the middle beyond the tallest stack (above or below the river).
+  sideNames.push({ text: `${model.name} Model`, y: model.side < 0 ? M.top + 14 : VIEW.h - M.bottom - 14 });
 }
 
 svg.append("line").attr("class", "college-chart__divide")
@@ -172,6 +169,12 @@ svg.append("g").selectAll("text").data(labels).join("text")
   .attr("stroke", (d) => COLOURS[d.college])
   .attr("text-anchor", "middle").attr("dominant-baseline", "central")
   .text((d) => SHORT[d.college] ?? d.college);
+
+svg.append("g").selectAll("text").data(sideNames).join("text")
+  .attr("class", "college-chart__side")
+  .attr("x", (M.left + VIEW.w - M.right) / 2).attr("y", (d) => d.y)
+  .attr("text-anchor", "middle").attr("dominant-baseline", "central")
+  .text((d) => d.text);
 
 /* ---------- Legend and table ---------- */
 
