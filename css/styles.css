@@ -1180,7 +1180,10 @@ button {
   grid-template-areas: "steps figure";
 }
 
-.scrolly__steps--shared { grid-area: steps; }
+.scrolly__steps--shared {
+  grid-area: steps;
+  padding-top: 3.5rem; /* the first step's text starts at the top of the sidebar, level with the figure */
+}
 
 /* A note for one model, beneath the text for both; named only when both models are on screen */
 .step__note {
@@ -1932,14 +1935,53 @@ button {
   position: relative; /* for the key's hover label */
 }
 
-/* The diagram (bins or ring diagram) with its key to the scores' origins beside it */
+/* The diagram (bins or ring diagram) with its key to the scores' origins on its outer side: so the Assessment Type
+   Model's comes first, on the left */
 .panel__figure {
   display: flex;
   gap: 0.5rem;
 }
 
+.panel[data-model="at"] .panel__key {
+  order: -1;
+}
+
+.sandbox--pie .panel[data-model="at"] .panel__key {
+  order: 0; /* beneath its ring, like the other */
+}
+
+/* Each LO/HC's share of the grade, beneath it: names cut off where they run out of room */
+.panel__side .panel__los-title {
+  margin-top: 1rem;
+}
+
+.panel__los {
+  margin: 0.3rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.panel__los li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.panel__lo-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.panel__los .is-zero {
+  color: var(--color-muted);
+}
+
 .sandbox .panel svg {
-  --bins-height: min(33vh, 22rem);
+  --bins-height: min(40vh, 26rem);
   flex: 1;
   min-width: 0;
   height: var(--bins-height);
@@ -1968,7 +2010,7 @@ button {
 
 .sandbox .panel svg.panel__pie {
   flex: none; /* in a column, a flexible height would override the height given */
-  height: calc(var(--bins-height) + 4.85rem - 6.4rem - 0.5rem);
+  height: calc(var(--bins-height) + 2.45rem - 6.4rem - 0.5rem); /* + the share bar, - the key and the gap above it */
 }
 
 .origin-key .key__name {
@@ -3036,6 +3078,8 @@ img.story__photo {
 .key__cut { stroke: var(--mu-white); stroke-width: 0.8; }
 /* Without the origin colours (origin on hover): each origin in its average score's colour (set in js/diagram-options.js) */
 .key__plain { stroke: none; }
+/* An origin carrying none of the grade (no scores yet): named in grey */
+.is-zero .key__name { fill: var(--color-muted); font-weight: 400; }
 .key__name { font-size: 17px; font-weight: 700; fill: var(--color-ink); }
 .key__share { font-weight: 400; }
 

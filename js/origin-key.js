@@ -46,12 +46,15 @@ const LABEL = { char: 8.6, pad: 14, row: 40 }; // a key label's width per charac
  * Beside, the first origin is at the bottom, as in the diagram's stacks; beneath, it is on the left, and the names
  * take two rows when they don't fit in one, each with its share beneath it. `plain` colours each origin by its average
  * score instead of its origin colour, for when the scores keep their rubric colours. Origins are parted by small gaps.
- * Each origin is a `g` with `data-origin` (its place in originsOf), for pointing at. Names longer than `nameChars` are
+ * `mirror` puts a key beside a diagram's left: the bar on its right, the names to its left. An origin carrying none of
+ * the grade gets the class `is-zero`. Each origin is a `g` with `data-origin` (its place in originsOf), for pointing at. Names longer than `nameChars` are
  * cut off (their whole name is in the label given on hover).
  */
-export function drawOriginKey(svg, model, course, { from, to, below = false, height, plain = false, nameChars = Infinity }) {
+export function drawOriginKey(svg, model, course, { from, to, below = false, height, plain = false, nameChars = Infinity, mirror = false }) {
   const keyBox = svg.getBoundingClientRect();
   if (!keyBox.width) return;
+  // Mirrored (beside, on a diagram's left), the bar runs down the key's right edge with the names to its left.
+  const barX = mirror ? keyBox.width - KEY.bar : 0;
   const origins = contributions(model, course);
   // Origins are parted by gaps; the bar, gaps and all, spans the diagram.
   const gaps = KEY.gap * Math.max(0, origins.filter((o) => o.share > 0).length - 1);
@@ -74,12 +77,12 @@ export function drawOriginKey(svg, model, course, { from, to, below = false, hei
       cut += dir * room * a.share;
       return below
         ? `<line class="key__cut" x1="${cut}" x2="${cut}" y1="0" y2="${KEY.bar}"/>`
-        : `<line class="key__cut" x1="0" x2="${KEY.bar}" y1="${cut}" y2="${cut}"/>`;
+        : `<line class="key__cut" x1="${barX}" x2="${barX + KEY.bar}" y1="${cut}" y2="${cut}"/>`;
     }).join("");
     const fill = plain ? `class="key__plain" style="fill: ${o.average === null ? "none" : mellowFill(o.average)}"` : `class="origin-${model}--${i}"`;
     const rect = below
       ? `<rect ${fill} x="${start}" y="0" width="${len}" height="${KEY.bar}"/>`
-      : `<rect ${fill} x="0" y="${start}" width="${KEY.bar}" height="${len}"/>`;
+      : `<rect ${fill} x="${barX}" y="${start}" width="${KEY.bar}" height="${len}"/>`;
     return rect + cuts;
   };
 
@@ -106,9 +109,11 @@ export function drawOriginKey(svg, model, course, { from, to, below = false, hei
     const order = parts.map((_, n) => n).reverse();
     const ys = spread(order.map((n) => parts[n].start + parts[n].len / 2), order.map(() => KEY.line), height);
     const centre = new Map(order.map((n, k) => [n, ys[k]]));
-    labels = (p, n) => `<text class="key__name" x="${KEY.labelX}" y="${centre.get(n)}" dominant-baseline="middle">${p.said.name} <tspan class="key__share">${p.said.share}</tspan></text>`;
+    const nameX = mirror ? keyBox.width - KEY.labelX : KEY.labelX;
+    labels = (p, n) => `<text class="key__name" x="${nameX}" y="${centre.get(n)}" dominant-baseline="middle" text-anchor="${mirror ? "end" : "start"}">${p.said.name} <tspan class="key__share">${p.said.share}</tspan></text>`;
   }
-  svg.innerHTML = parts.map((p, n) => `<g class="from-${p.i}" data-origin="${p.i}" tabindex="0" aria-label="${p.said.full} ${p.said.share}">${segment(p)}${labels(p, n)}</g>`).join("");
+  // An origin carrying none of the grade (no scores yet) is named in grey.
+  svg.innerHTML = parts.map((p, n) => `<g class="from-${p.i}${p.o.share > 0 ? "" : " is-zero"}" data-origin="${p.i}" tabindex="0" aria-label="${p.said.full} ${p.said.share}">${segment(p)}${labels(p, n)}</g>`).join("");
 }
 
 /** Show the hover label (`tip`, in `holder`) by the pointer, with what is said of an origin. */

@@ -15,12 +15,12 @@ import { MAX_ASSIGNMENTS, MAX_LOS } from "./store.js";
 import { NUMBER_WORDS } from "./data.js";
 
 const VIEW = { w: 1000, h: 300 }; // h: the tallest the timeline gets (its fullest assignment cards)
-const NEW = { x: 950, w: 40 }; // where the hollow sessions to drag in sit, right of the line (editable only)
+const NEW = { x: 962, w: 40 }; // where the hollow sessions to drag in sit, right of the line (editable only)
 const AXIS_Y = 130;
 const STEM = 46;
 const R = 15;
 const CELL = 38;
-const MAX_ROWS = 3;
+const MAX_ROWS = 2; // an assignment's scores stack two deep, then spread sideways
 const FUTURE = 0.4; // a future session takes this share of a past session's space
 const SCORES = [0, 1, 2, 3, 4, 5];
 const DEFAULT_SCORE = 3; // a new score starts here until another is picked
@@ -253,7 +253,8 @@ export function createTimeline(svg, store, { editable = false } = {}) {
    */
   function hollowSessions() {
     const shelf = root.append("g").attr("class", "tl-new");
-    shelf.append("text").attr("class", "tl-new__hint").attr("x", NEW.x).attr("y", AXIS_Y + 76).text("Drag onto the line");
+    const hint = shelf.append("text").attr("class", "tl-new__hint").attr("x", NEW.x).attr("y", AXIS_Y + 76);
+    ["Drag onto", "the line"].forEach((line, i) => hint.append("tspan").attr("x", NEW.x).attr("dy", i ? "1.2em" : 0).text(line));
     // A class is a bare hollow score on its stem; an assignment a hollow card marked "A".
     const kinds = [
       { kind: "class", y: AXIS_Y - STEM - R },
@@ -381,7 +382,8 @@ export function createTimeline(svg, store, { editable = false } = {}) {
     const { sessions } = course();
     const now = store.nowIndex();
     const units = sessions.map((_, i) => (i <= now ? 1 : FUTURE));
-    const unit = (right - 60) / sum(units);
+    // The last session sits far enough in from the end of the line for its assignment card to fit before the hollow sessions.
+    const unit = (right - (editable ? 110 : 60)) / sum(units);
     // Crowded, the LO/HC names over the class scores would run into each other: they show only when pointed at, when
     // there's room for more of the name (the rest are hidden). Otherwise each has its session's room.
     const crowded = unit < 64;
@@ -396,7 +398,7 @@ export function createTimeline(svg, store, { editable = false } = {}) {
     // Only as tall as the fullest assignment card needs (a card grows a row per score, up to MAX_ROWS).
     const rows = sessions.map((s, i) => (s.type === "class" || state(i) === "future" ? 0 : Math.min(MAX_ROWS, store.scoresIn(s.id).length + 1)));
     const cardBottom = Math.max(AXIS_Y + 22 + 36, ...rows.map((r) => AXIS_Y + 22 + 22 + r * CELL));
-    height = Math.min(VIEW.h, Math.max(editable ? AXIS_Y + 92 : 0, cardBottom + 16)); // editable: room for the hint
+    height = Math.min(VIEW.h, Math.max(editable ? AXIS_Y + 104 : 0, cardBottom + 16)); // editable: room for the hint
     root.transition(t).attr("viewBox", `0 0 ${VIEW.w} ${height}`);
     svg.style.setProperty("--tl-fill", height / VIEW.h);
 

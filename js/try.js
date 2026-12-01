@@ -3,8 +3,8 @@
 // the line to move it, drag a hollow class or assignment from its right onto it to add one, and click one for its menu:
 // its weight, or removing it). Beneath the timeline, toggles switch to the alternate style, open the preset examples,
 // and open a panel for renaming the assignments, LO/HCs and COs.
-// Shares are dragged in the bars beneath each diagram (the CO model also shows each LO/HC's share, which follows from
-// its scores). Beside each diagram, a key shows where its scores came from (js/origin-key.js): pointing at an origin
+// Shares are dragged in the bars beneath each diagram; beneath each grade, each LO/HC's share of it is listed. On each
+// diagram's outer side, a key shows where its scores came from (js/origin-key.js): pointing at an origin
 // there lights up all its scores, in both diagrams and on the timeline. Pointing at one score (on the timeline or in a
 // diagram) lights up just that score, everywhere it lands; clicking a score in a diagram opens it on the timeline.
 // Either model can be shown alone or both side by side, drawn as bins or, as the alternate style, as ring diagrams,
@@ -55,6 +55,7 @@ const panels = [...section.querySelectorAll(".panel[data-model]")].map((el) => {
     binsChart: createChart(bins, TRY.view),
     shares: el.querySelector(".shares"),
     label: el.querySelector(".panel__grade-label"),
+    los: el.querySelector(".panel__los"),
     grade: el.querySelector(".panel__grade"),
   };
 });
@@ -73,13 +74,27 @@ function render() {
     p.label.textContent = isComplete(course) ? "Final grade" : "Present grade";
     p.grade.textContent = format(grade);
     p.grade.style.background = grade === null ? "" : mellowFill(grade);
+    p.los.innerHTML = loShares(p.model, course).map(({ name, share }) => `
+      <li${share > 0 ? "" : ' class="is-zero"'}><span class="panel__lo-name" title="${escape(name)}">${escape(name)}</span><span>${Math.round(share * 100)}%</span></li>`).join("");
   });
   drawKeys();
   light();
 }
 
 /**
- * Each key: beside the bins and as tall as them, its bar running from their floor to their top (they're drawn at the
+ * How much of the grade each LO/HC is responsible for, given the scores so far ({ name, share }, in the course's order).
+ * In the Assessment Type Model, an LO/HC carries its scores' shares of their assessment types; in the CO Model, its
+ * share of its CO, by how many of the CO's (multiplied) scores are its own. COs without scores yet don't count.
+ */
+function loShares(model, course) {
+  if (model === "at") return contributions("at", course).map((o) => ({ name: o.name, share: o.share }));
+  const outcomes = coModel(course).outcomes;
+  const scored = outcomes.filter((o) => o.scores.length).reduce((sum, o) => sum + o.weight, 0) || 1;
+  return outcomes.flatMap((o) => o.los.map((lo) => ({ name: course.loShort[lo.id] ?? lo.id, share: lo.weight / scored })));
+}
+
+/**
+ * Each key: beside the bins, on their outer side (the Assessment Type Model's mirrored, on their left) and as tall as them, its bar running from their floor to their top (they're drawn at the
  * foot of their svg, keeping their shape); or beneath the ring diagram, its bar as wide as the ring (centred in its svg),
  * so the ring can take the whole width.
  */
@@ -91,7 +106,7 @@ function drawKeys() {
     if (style === "bins") {
       const scale = Math.min(box.width / TRY.view.w, box.height / TRY.view.h);
       const top = box.height - TRY.view.h * scale;
-      drawOriginKey(p.key, p.model, course, { from: top + TRY.span.base * scale, to: top + TRY.span.top * scale, height: box.height, plain: true, nameChars: 9 });
+      drawOriginKey(p.key, p.model, course, { from: top + TRY.span.base * scale, to: top + TRY.span.top * scale, height: box.height, plain: true, nameChars: 9, mirror: p.model === "at" });
     } else {
       const h = VARIANT_VIEW.h - RING_CROP;
       const scale = Math.min(box.width / VARIANT_VIEW.w, box.height / h);
@@ -127,9 +142,10 @@ function alignShares() {
       Object.assign(p.shares.style, { marginLeft: "", width: "" });
       return;
     }
-    // The bins keep their shape, centred across the svg: work out their scale and where their left edge falls.
+    // The bins keep their shape, centred across the svg (wherever it sits beside its key): work out their scale and
+    // where their left edge falls.
     const scale = Math.min(box.width / TRY.view.w, box.height / TRY.view.h);
-    const left = (box.width - TRY.view.w * scale) / 2;
+    const left = box.left - p.shares.parentElement.getBoundingClientRect().left + (box.width - TRY.view.w * scale) / 2;
     p.shares.style.marginLeft = `${left + TRY.area.x * scale}px`;
     p.shares.style.width = `${TRY.area.w * scale}px`;
   });

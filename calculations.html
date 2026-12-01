@@ -50,15 +50,6 @@
       <h1 id="page-title">Calculations with Grading Models</h1>
     </section>
 
-    <!-- Choose which model(s) to follow; everything below adapts to the choice -->
-    <section class="choose" aria-label="Choose a model">
-      <div class="mode-switch" role="group" aria-label="Show model">
-        <button type="button" data-mode-choice="at" data-scroll aria-pressed="false">Assessment Type Model</button>
-        <button type="button" data-mode-choice="split" data-scroll aria-pressed="false">Compare</button>
-        <button type="button" data-mode-choice="co" data-scroll aria-pressed="false">CO Model</button>
-      </div>
-    </section>
-
     <!-- The demonstration: each model's explanation sidebar beside the animated figure -->
     <!-- One sidebar for both models, on the left: text for both, then notes for each model, shown when that model is. -->
     <section class="scrolly scrolly--shared demo" aria-label="How the example becomes a grade">
@@ -74,6 +65,10 @@
           <div class="step__note co-only">
             <p class="step__note-label">CO Model</p>
             <p>Assignment scores are multiplied according to the associated assignment weight. An application of an LO/HC in a 1× class poll will have half as much impact as an application in a 2× assignment.</p>
+          </div>
+          <!-- Plays the copying; scrolling on without it plays it anyway (js/main.js) -->
+          <div class="play-buttons">
+            <button type="button" class="play-button" data-action="apply-weights"><span aria-hidden="true">▶</span> Apply weights</button>
           </div>
         </article>
         <article class="step" data-stage="frame">

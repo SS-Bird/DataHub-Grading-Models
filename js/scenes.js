@@ -713,6 +713,7 @@ function sizedBins(cats, final, stage, area, complete, { keepEmpty = false, kind
    a bar; the grade appears last. Pieces keep their keys from stage to stage, so they slide as the brackets fill. */
 
 const CALC_SIZE = 20;
+const BRACKET_TALL = 2.2; // brackets around a fraction, as a multiple of the text size
 // Characters' widths as a share of the font size (digits are tabular; brackets and points are narrow).
 const charWidth = (ch) => ({ "(": 0.34, ")": 0.34, ".": 0.28 })[ch] ?? 0.58;
 const textWidth = (text) => [...text].reduce((w, ch) => w + charWidth(ch), 0);
@@ -746,7 +747,9 @@ function calculation(cats, final, stage, y) {
     if (i) put(`calc-op-${c.id}`, "+", { pad: 0.35 });
     const start = at;
     put(`calc-w-${c.id}`, decimal(c.weight));
-    put(`calc-open-${c.id}`, "(", { pad: 0.04 });
+    // Around a fraction (scores over their count), the brackets stand tall enough to hold it.
+    const bracket = show === "scores" ? BRACKET_TALL : 1;
+    put(`calc-open-${c.id}`, "(", { pad: 0.04, scale: bracket });
     const scores = c.entries.filter(Boolean);
     if (show === "empty") {
       at += 2;
@@ -761,7 +764,7 @@ function calculation(cats, final, stage, y) {
       pieces.push({ key: `calc-den-${c.id}`, text: String(scores.length), at: (left + at) / 2, row: "den", scale: 0.8, order: 0 });
       bars.push({ key: `calc-bar-${c.id}`, from: left, to: at });
     }
-    put(`calc-close-${c.id}`, ")", { pad: 0.04 });
+    put(`calc-close-${c.id}`, ")", { pad: 0.04, scale: bracket });
     spans.push({ id: c.id, from: start, to: at, deep: show === "scores" });
   });
   const sumEnd = at;

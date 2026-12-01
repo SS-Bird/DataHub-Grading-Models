@@ -6,7 +6,7 @@ import { createTimeline } from "./timeline.js";
 import { createWeightBar } from "./weights.js";
 import { createMultipliers } from "./multipliers.js";
 import { createChart } from "./chart.js";
-import { VIEW, STAGES, assessmentTypeFrame, coFrame } from "./scenes.js";
+import { VIEW, STAGES, SIZED_STAGES, assessmentTypeFrame, coFrame } from "./scenes.js";
 import { calculation } from "./formula.js";
 
 const page = document.querySelector(".page");
@@ -39,13 +39,24 @@ let stage = STAGES[0];
 // The section knows its stage, so the figure can show the example to edit during the first step (Calculations page).
 demo.dataset.stage = stage;
 
+// With an "Apply weights" button, the copying step waits for it: the figure keeps showing the example until it's
+// clicked, or until the reader scrolls on, when the copying plays first, then the step scrolled to.
+const applyButton = demo.querySelector("[data-action='apply-weights']");
+const order = sized ? SIZED_STAGES : STAGES;
+const at = (name) => order.indexOf(name);
+let applied = !applyButton;
+let pendingStage = null; // a step to show once the copying has played
+
+/** The stage the figure shows: the example, while the weights wait to be applied. */
+const shown = () => (stage === "replicate" && !applied ? "example" : stage);
+
 function drawDemo() {
   const course = store.get();
   panels.forEach((p) => {
-    p.chart.render(p.frame(course, stage, { sized }));
+    p.chart.render(p.frame(course, shown(), { sized }));
     // The sized page writes its calculation into the diagram itself.
     if (!p.calc) return;
-    const html = calculation(course, p.model, stage, sized);
+    const html = calculation(course, p.model, shown(), sized);
     if (p.calc.innerHTML !== html) p.calc.innerHTML = html;
   });
 }
@@ -69,14 +80,43 @@ const narrow = window.matchMedia("(max-width: 50rem)").matches;
 const observer = new IntersectionObserver(
   (entries) => entries.forEach((e) => {
     if (!e.isIntersecting) return;
-    stage = e.target.dataset.stage;
-    demo.dataset.stage = stage;
-    steps.forEach((s) => s.classList.toggle("is-active", s.dataset.stage === stage));
+    const next = e.target.dataset.stage;
+    steps.forEach((s) => s.classList.toggle("is-active", s.dataset.stage === next));
+    demo.dataset.stage = next;
+    clearTimeout(pendingStage);
+    if (applyButton && at(next) < at("replicate")) applied = false; // back above it: the weights wait again
+    if (!applied && at(next) > at("replicate") && page.dataset.mode !== "at") {
+      // Scrolled on without applying the weights: the copying plays, then the step scrolled to.
+      applied = true;
+      stage = "replicate";
+      drawDemo();
+      pendingStage = setTimeout(() => {
+        stage = next;
+        drawDemo();
+      }, 1100);
+      return;
+    }
+    stage = next;
     drawDemo();
   }),
   { rootMargin: narrow ? "-75% 0px -24% 0px" : "-50% 0px -49% 0px" },
 );
 steps.forEach((step) => observer.observe(step));
+steps[0].classList.add("is-active"); // the first step is read first, before it reaches the middle of the screen
+
+applyButton?.addEventListener("click", () => {
+  if (!applied) {
+    applied = true;
+    return drawDemo();
+  }
+  // Applied already: play it again, from the example.
+  stage = "example";
+  drawDemo();
+  pendingStage = setTimeout(() => {
+    stage = "replicate";
+    drawDemo();
+  }, 500);
+});
 
 /* ---------- Controls ---------- */
 

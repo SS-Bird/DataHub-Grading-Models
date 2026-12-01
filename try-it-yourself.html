@@ -57,14 +57,16 @@
         </div>
       </div>
 
-      <!-- Each diagram has its name and grade on the outside, a key to where its scores came from beside it, and its shares
-           beneath it, lined up with its bins -->
+      <!-- Each diagram has its name and grade (and each LO/HC's share of it) on the outside, a key to where its scores
+           came from on its outer side, and its shares beneath it, lined up with its bins -->
       <div class="panels">
         <div class="panel at-only" data-model="at">
           <div class="panel__side">
             <p class="panel__name">Assessment Type Model</p>
             <p class="side__title panel__grade-label">Present grade</p>
             <p class="panel__grade">–</p>
+            <p class="side__title panel__los-title">Share of the grade from each LO/HC</p>
+            <ul class="panel__los"></ul>
           </div>
           <div class="panel__diagram">
             <div class="panel__figure">
@@ -83,6 +85,8 @@
             <p class="panel__name">CO Model</p>
             <p class="side__title panel__grade-label">Present grade</p>
             <p class="panel__grade">–</p>
+            <p class="side__title panel__los-title">Share of the grade from each LO/HC</p>
+            <ul class="panel__los"></ul>
           </div>
           <div class="panel__diagram">
             <div class="panel__figure">
@@ -91,7 +95,6 @@
               <div class="panel__key"><svg class="origin-key" role="img" aria-label="Each assessment's share of the grade: point at one to light up its scores"></svg></div>
             </div>
             <div class="shares">
-              <div class="weights__bar" data-list="los" role="group" aria-label="LO/HC shares"></div>
               <div class="weights__bar" data-list="outcomes" role="group" aria-label="CO shares"></div>
             </div>
           </div>
