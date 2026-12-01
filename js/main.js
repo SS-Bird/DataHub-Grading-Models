@@ -36,6 +36,8 @@ const panels = ["at", "co"].map((model) => {
   };
 });
 let stage = STAGES[0];
+// The section knows its stage, so the figure can show the example to edit during the first step (Calculations page).
+demo.dataset.stage = stage;
 
 function drawDemo() {
   const course = store.get();
@@ -68,6 +70,7 @@ const observer = new IntersectionObserver(
   (entries) => entries.forEach((e) => {
     if (!e.isIntersecting) return;
     stage = e.target.dataset.stage;
+    demo.dataset.stage = stage;
     steps.forEach((s) => s.classList.toggle("is-active", s.dataset.stage === stage));
     drawDemo();
   }),
@@ -80,11 +83,14 @@ steps.forEach((step) => observer.observe(step));
 // The header's Calculations menu links here with a hash naming the model to show.
 const HASH_MODES = { "#assessment-type-model": "at", "#co-based-model": "co", "#side-by-side": "split" };
 
+/** Where the example is edited: its own section (original page), or the first step, beside it in the figure. */
+const exampleTarget = () => document.querySelector(".example, .step[data-stage='example']");
+
 function followHash(hash) {
   const mode = HASH_MODES[hash];
   if (!mode) return;
   setMode(mode);
-  document.querySelector(".example").scrollIntoView({ behavior: "smooth" });
+  exampleTarget().scrollIntoView({ behavior: "smooth" });
 }
 
 function setMode(mode) {
@@ -102,7 +108,7 @@ document.addEventListener("click", (e) => {
   const choice = e.target.closest("[data-mode-choice]");
   if (choice) {
     setMode(choice.dataset.modeChoice);
-    if ("scroll" in choice.dataset) document.querySelector(".example").scrollIntoView({ behavior: "smooth" });
+    if ("scroll" in choice.dataset) exampleTarget().scrollIntoView({ behavior: "smooth" });
   }
   const preset = e.target.closest("[data-preset]");
   if (preset) store.load(preset.dataset.preset);

@@ -46,9 +46,10 @@ const LABEL = { char: 8.6, pad: 14, row: 40 }; // a key label's width per charac
  * Beside, the first origin is at the bottom, as in the diagram's stacks; beneath, it is on the left, and the names
  * take two rows when they don't fit in one, each with its share beneath it. `plain` colours each origin by its average
  * score instead of its origin colour, for when the scores keep their rubric colours. Origins are parted by small gaps.
- * Each origin is a `g` with `data-origin` (its place in originsOf), for pointing at.
+ * Each origin is a `g` with `data-origin` (its place in originsOf), for pointing at. Names longer than `nameChars` are
+ * cut off (their whole name is in the label given on hover).
  */
-export function drawOriginKey(svg, model, course, { from, to, below = false, height, plain = false }) {
+export function drawOriginKey(svg, model, course, { from, to, below = false, height, plain = false, nameChars = Infinity }) {
   const keyBox = svg.getBoundingClientRect();
   if (!keyBox.width) return;
   const origins = contributions(model, course);
@@ -62,7 +63,9 @@ export function drawOriginKey(svg, model, course, { from, to, below = false, hei
     if (len > 0) at += dir * KEY.gap;
     const start = dir > 0 ? at : at - len;
     at += dir * len;
-    return { o, i, start, len, said: describe(o) };
+    // Long names (an LO/HC's) are cut off after `nameChars` characters; the whole name is given on hover.
+    const said = describe(o);
+    return { o, i, start, len, said: { ...said, name: said.name.slice(0, nameChars), full: said.name } };
   });
   const segment = ({ o, i, start, len }) => {
     // Cuts between applications, from the first origin's end of the segment.
@@ -105,7 +108,7 @@ export function drawOriginKey(svg, model, course, { from, to, below = false, hei
     const centre = new Map(order.map((n, k) => [n, ys[k]]));
     labels = (p, n) => `<text class="key__name" x="${KEY.labelX}" y="${centre.get(n)}" dominant-baseline="middle">${p.said.name} <tspan class="key__share">${p.said.share}</tspan></text>`;
   }
-  svg.innerHTML = parts.map((p, n) => `<g class="from-${p.i}" data-origin="${p.i}" tabindex="0">${segment(p)}${labels(p, n)}</g>`).join("");
+  svg.innerHTML = parts.map((p, n) => `<g class="from-${p.i}" data-origin="${p.i}" tabindex="0" aria-label="${p.said.full} ${p.said.share}">${segment(p)}${labels(p, n)}</g>`).join("");
 }
 
 /** Show the hover label (`tip`, in `holder`) by the pointer, with what is said of an origin. */

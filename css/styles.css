@@ -224,7 +224,7 @@ button {
 .site-nav .site-nav__button {
   display: inline-block;
   padding: 0.35rem 0.95rem;
-  border: 1.5px solid var(--color-accent);
+  border: 1.5px solid currentColor;
   border-radius: 999px;
   font-weight: 700;
   text-decoration: none;
@@ -234,7 +234,7 @@ button {
 .site-header .site-nav__button:hover,
 .site-header .site-nav__button:focus-visible,
 .site-header .site-nav__button[aria-current="page"] {
-  background: var(--color-accent);
+  background: var(--mu-white);
   color: var(--color-ink);
   text-decoration: none;
 }
@@ -426,6 +426,17 @@ button {
 
 .example__timeline {
   margin: 1.5rem 0 1rem;
+}
+
+/* Dragging on a timeline mustn't select its text, and a click shouldn't leave a focus ring (keyboard focus still shows) */
+.timeline {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.timeline :focus:not(:focus-visible) {
+  outline: none;
 }
 
 .timeline {
@@ -710,6 +721,22 @@ button {
 /* Shown only while both models are compared */
 .page:not([data-mode="split"]) .split-only {
   display: none !important;
+}
+
+/* Calculations page: the example course, edited in the figure while the first step is read; the diagrams take over after */
+.figure-example {
+  flex: 1;
+  align-self: center;
+  min-width: 0;
+}
+
+.figure-example .presets {
+  justify-content: flex-start;
+}
+
+.demo:not([data-stage="example"]) .figure-example,
+.demo[data-stage="example"] .scrolly__figure .panels {
+  display: none;
 }
 
 .example__body {
@@ -1976,7 +2003,7 @@ button {
   height: 2.2rem;
 }
 
-/* Narrow segments keep to one line, cutting their name short */
+/* Narrow segments keep to one line, their name cut off where it runs out of room */
 .shares .weights__segment {
   font-size: 0.72rem;
 }
@@ -1986,7 +2013,7 @@ button {
   max-width: 100%;
   overflow: hidden;
   white-space: nowrap;
-  text-overflow: ellipsis;
+  text-overflow: clip;
 }
 
 /* Pointing at a score lights it up, on the timeline and in the diagrams; the rest fade */

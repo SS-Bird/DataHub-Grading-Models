@@ -36,7 +36,7 @@ Then open http://localhost:8001
 | `js/popover.js` | Small edit panels |
 | `js/ring.js` | Dragging the weights around a ring diagram's ring |
 | `js/origin-key.js` | The key to where a diagram's scores came from (shared by Try It Yourself and Diagram Options) |
-| `js/suggest.js`, `js/catalog.js` | Suggestions while typing; Minerva's LOs and HCs (from `LOs.csv`, `course,name` per row) |
+| `js/suggest.js`, `js/catalog.js`, `LOs.csv` | Suggestions while typing; Minerva's LOs and HCs (`course,lo,title` per row, names camel-cased) |
 | `js/main.js` | Calculations pages: wires scroll steps, charts and controls to the store |
 | `js/understanding.js` | Understanding pages: which scene each scroll step shows |
 | `js/try.js` | Try It Yourself page |

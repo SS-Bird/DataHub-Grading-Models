@@ -59,38 +59,6 @@
       </div>
     </section>
 
-    <!-- The example course: edited directly on the timeline, weight bars and multipliers -->
-    <section class="example example--boxed" aria-labelledby="example-heading">
-      <div class="example__head">
-        <h2 id="example-heading">An Example Course</h2>
-      </div>
-      <p>You can change the example here, or pick from a few preset examples. Add scores in order, and change the assignment and category weights.</p>
-      <div class="presets" role="group" aria-label="Start from">
-        <button type="button" class="button-quiet" data-preset="part-way" aria-pressed="false">Typical Scores Mid-Semester</button>
-        <button type="button" class="button-quiet" data-preset="finished" aria-pressed="false">Typical Finished Class</button>
-        <button type="button" class="button-quiet split-only" data-preset="big-difference" aria-pressed="false">Large Final Grade Difference Between Models</button>
-        <button type="button" class="button-quiet button-quiet--reset" data-action="reset" aria-label="Reset to the selected starting point">↺</button>
-      </div>
-
-      <div class="example__body">
-        <div class="side side--at at-only">
-          <h3 class="side__title">Assessment Type Weights</h3>
-          <div class="weights__bar" data-list="assessmentTypes" role="group" aria-label="Assessment Type Model weights"></div>
-        </div>
-
-        <figure class="example__timeline">
-          <svg class="timeline" role="group" aria-label="Semester timeline: classes above the line, assignments below. Grey sessions are still to come."></svg>
-        </figure>
-
-        <div class="side side--co co-only">
-          <h3 class="side__title">CO Weights</h3>
-          <div class="weights__bar" data-list="outcomes" role="group" aria-label="CO Model weights"></div>
-          <h3 class="side__title">Weights</h3>
-          <ul class="multipliers" aria-label="How many times each assessment type's scores count in the CO model"></ul>
-        </div>
-      </div>
-    </section>
-
     <!-- The demonstration: each model's explanation sidebar beside the animated figure -->
     <!-- One sidebar for both models, on the left: text for both, then notes for each model, shown when that model is. -->
     <section class="scrolly scrolly--shared demo" aria-label="How the example becomes a grade">
@@ -98,6 +66,7 @@
         <article class="step" data-stage="example">
           <h3>The Example</h3>
           <p>You receive scores in the same way, regardless of the course model.</p>
+          <p>You can change the example here, or pick from a few preset examples. Add scores in order, and change the assignment and category weights.</p>
         </article>
         <!-- Only the CO Model copies scores, so this step shows only when the CO Model does -->
         <article class="step co-only" data-stage="replicate">
@@ -144,6 +113,32 @@
           <button type="button" data-mode-choice="at" aria-pressed="false">AT</button>
           <button type="button" data-mode-choice="split" aria-pressed="false">Compare</button>
           <button type="button" data-mode-choice="co" aria-pressed="false">CO</button>
+        </div>
+        <!-- The example course, edited directly on the timeline, weight bars and multipliers: shown during the first step -->
+        <div class="figure-example" role="group" aria-label="The example course">
+          <div class="presets" role="group" aria-label="Start from">
+            <button type="button" class="button-quiet" data-preset="part-way" aria-pressed="false">Typical Scores Mid-Semester</button>
+            <button type="button" class="button-quiet" data-preset="finished" aria-pressed="false">Typical Finished Class</button>
+            <button type="button" class="button-quiet split-only" data-preset="big-difference" aria-pressed="false">Large Final Grade Difference Between Models</button>
+            <button type="button" class="button-quiet button-quiet--reset" data-action="reset" aria-label="Reset to the selected starting point">↺</button>
+          </div>
+          <div class="example__body">
+            <div class="side side--at at-only">
+              <h3 class="side__title">Assessment Type Weights</h3>
+              <div class="weights__bar" data-list="assessmentTypes" role="group" aria-label="Assessment Type Model weights"></div>
+            </div>
+
+            <figure class="example__timeline">
+              <svg class="timeline" role="group" aria-label="Semester timeline: classes above the line, assignments below. Grey sessions are still to come."></svg>
+            </figure>
+
+            <div class="side side--co co-only">
+              <h3 class="side__title">CO Weights</h3>
+              <div class="weights__bar" data-list="outcomes" role="group" aria-label="CO Model weights"></div>
+              <h3 class="side__title">Weights</h3>
+              <ul class="multipliers" aria-label="How many times each assessment type's scores count in the CO model"></ul>
+            </div>
+          </div>
         </div>
         <div class="panels">
           <div class="panel at-only" data-model="at">

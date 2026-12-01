@@ -28,6 +28,16 @@ const MULTIPLIERS = [1, 2, 3, 4, 5]; // how many times an assignment's scores ca
 const escape = (text) => text.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
 
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
+const CHAR = 0.6; // a character's width, as a share of its font size
+
+/** An LO/HC's name, cut off after as many characters as fit in `room` at `size` (its whole name is given on hover). */
+function loLabel(g, name, room, size, attrs) {
+  const chars = Math.max(3, Math.floor(room / (size * CHAR)));
+  const text = g.append("text").text(name.length > chars ? name.slice(0, chars) : name);
+  Object.entries(attrs).forEach(([k, v]) => text.attr(k, v));
+  text.append("title").text(name);
+  return text;
+}
 
 /** Make an SVG group behave like a button. */
 function asButton(g, label, onActivate) {
@@ -54,6 +64,7 @@ export function createTimeline(svg, store, { editable = false } = {}) {
   const dropMark = root.append("line").attr("class", "tl-drop").attr("y1", 20).attr("y2", AXIS_Y + 60).attr("visibility", "hidden");
   let xs = []; // each session's place along the line, as last drawn
   let height = VIEW.h;
+  let classRoom = 60; // how wide an LO/HC name over a class score can be, as last drawn
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const seen = new Set(); // scores already drawn, so only new ones pop in
@@ -206,6 +217,7 @@ export function createTimeline(svg, store, { editable = false } = {}) {
     const node = g.node();
     const toView = (e) => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()).x;
     handle.on("pointerdown", (e) => {
+      e.preventDefault(); // no text selected while dragging
       const start = toView(e);
       const i = course().sessions.findIndex((s) => s.id === session.id);
       const from = xs[i];
@@ -241,7 +253,7 @@ export function createTimeline(svg, store, { editable = false } = {}) {
    */
   function hollowSessions() {
     const shelf = root.append("g").attr("class", "tl-new");
-    shelf.append("text").attr("class", "tl-new__hint").attr("x", NEW.x).attr("y", 10).text("Drag onto the line");
+    shelf.append("text").attr("class", "tl-new__hint").attr("x", NEW.x).attr("y", AXIS_Y + 76).text("Drag onto the line");
     // A class is a bare hollow score on its stem; an assignment a hollow card marked "A".
     const kinds = [
       { kind: "class", y: AXIS_Y - STEM - R },
@@ -331,7 +343,7 @@ export function createTimeline(svg, store, { editable = false } = {}) {
     g.append("line").attr("class", "tl-stem").attr("y1", AXIS_Y).attr("y2", top);
     if (state === "next" || !score) return addSlot(g, 0, top - R, R, `Add a score for ${session.name}`, session.id);
     scoreToken(g, score, 0, top - R, R, session.name);
-    g.append("text").attr("class", "tl-lo").attr("y", top - 2 * R - 12).text(course().loShort[score.lo] ?? score.lo);
+    loLabel(g, course().loShort[score.lo] ?? score.lo, classRoom, 12, { class: "tl-lo", y: top - 2 * R - 12 });
   }
 
   function drawAssignment(g, session, state) {
@@ -358,7 +370,7 @@ export function createTimeline(svg, store, { editable = false } = {}) {
     scores.forEach((score, j) => {
       const { x, y } = cell(j);
       scoreToken(g, score, x, y, R - 2, session.name);
-      g.append("text").attr("class", "tl-lo tl-lo--small").attr("x", x).attr("y", y + R + 4).text(course().loShort[score.lo] ?? score.lo);
+      loLabel(g, course().loShort[score.lo] ?? score.lo, CELL - 2, 9, { class: "tl-lo tl-lo--small", x, y: y + R + 4 });
     });
     const { x, y } = cell(scores.length);
     addSlot(g, x, y, R - 2, `Add a score to ${session.name}`, session.id);
@@ -370,8 +382,11 @@ export function createTimeline(svg, store, { editable = false } = {}) {
     const now = store.nowIndex();
     const units = sessions.map((_, i) => (i <= now ? 1 : FUTURE));
     const unit = (right - 60) / sum(units);
-    // Crowded, the LO/HC names over the class scores would run into each other: they show only when pointed at.
-    svg.classList.toggle("is-crowded", unit < 64);
+    // Crowded, the LO/HC names over the class scores would run into each other: they show only when pointed at, when
+    // there's room for more of the name (the rest are hidden). Otherwise each has its session's room.
+    const crowded = unit < 64;
+    svg.classList.toggle("is-crowded", crowded);
+    classRoom = crowded ? 120 : unit - 6;
     xs = units.map((u, i) => 40 + (sum(units.slice(0, i)) + u / 2) * unit);
     const state = (i) => (i < now ? "past" : i === now ? "next" : "future");
     const t = d3.transition().duration(drawn && !reduceMotion.matches ? 600 : 0).ease(d3.easeCubicInOut);
@@ -381,7 +396,7 @@ export function createTimeline(svg, store, { editable = false } = {}) {
     // Only as tall as the fullest assignment card needs (a card grows a row per score, up to MAX_ROWS).
     const rows = sessions.map((s, i) => (s.type === "class" || state(i) === "future" ? 0 : Math.min(MAX_ROWS, store.scoresIn(s.id).length + 1)));
     const cardBottom = Math.max(AXIS_Y + 22 + 36, ...rows.map((r) => AXIS_Y + 22 + 22 + r * CELL));
-    height = Math.min(VIEW.h, Math.max(editable ? AXIS_Y + 80 : 0, cardBottom + 16));
+    height = Math.min(VIEW.h, Math.max(editable ? AXIS_Y + 92 : 0, cardBottom + 16)); // editable: room for the hint
     root.transition(t).attr("viewBox", `0 0 ${VIEW.w} ${height}`);
     svg.style.setProperty("--tl-fill", height / VIEW.h);
 

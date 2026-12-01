@@ -91,12 +91,12 @@ function drawKeys() {
     if (style === "bins") {
       const scale = Math.min(box.width / TRY.view.w, box.height / TRY.view.h);
       const top = box.height - TRY.view.h * scale;
-      drawOriginKey(p.key, p.model, course, { from: top + TRY.span.base * scale, to: top + TRY.span.top * scale, height: box.height, plain: true });
+      drawOriginKey(p.key, p.model, course, { from: top + TRY.span.base * scale, to: top + TRY.span.top * scale, height: box.height, plain: true, nameChars: 9 });
     } else {
       const h = VARIANT_VIEW.h - RING_CROP;
       const scale = Math.min(box.width / VARIANT_VIEW.w, box.height / h);
       const left = (box.width - VARIANT_VIEW.w * scale) / 2 + box.left - p.key.getBoundingClientRect().left;
-      drawOriginKey(p.key, p.model, course, { from: left + (PIE.cx - PIE.r) * scale, to: left + (PIE.cx + PIE.r) * scale, below: true, plain: true });
+      drawOriginKey(p.key, p.model, course, { from: left + (PIE.cx - PIE.r) * scale, to: left + (PIE.cx + PIE.r) * scale, below: true, plain: true, nameChars: 12 });
     }
   });
 }
