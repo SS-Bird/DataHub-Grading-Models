@@ -115,7 +115,7 @@
         </article>
         <article class="step" data-scene="circles">
           <p>The basis for the Assessment Type Model's <a class="hc" target="_blank" rel="noopener" href="https://my.minerva.edu/academics/hc-resources/hc-handbook/systemmapping/">#SystemMapping</a> is the <a class="hc" target="_blank" rel="noopener" href="https://my.minerva.edu/academics/hc-resources/hc-handbook/medium/">#Medium</a> of an HC/LO application.</p>
-          <p>It groups all polls together because they share the same medium, with the same constraints and affordances.</p>
+          <p>For example, it groups all polls together because they share the same medium (plain text, word limit, time limit), with the same constraints and affordances.</p>
           <p>Each assessment type has a fixed, preset contribution to the final grade, but within each category, how that share is put together isn't completely fixed.</p>
         </article>
         <article class="step" data-scene="diagram">
@@ -128,14 +128,17 @@
         </article>
         <article class="step" data-scene="unfold">
           <p>The more scores in a bin, the less any individual score is worth.</p>
-          <p>The Assessment Type Model makes it easy for the student to see the importance of each assignment, because assignments have a set share of the final grade and that bin remains completely unchanged after receiving the assignment scores.</p>
+          <p>The Assessment Type Model makes it:</p>
+          <ol class="step__list" type="a">
+            <li>easy for the student to see the importance of each assignment, because assignments have a set share of the final grade and that bin remains completely unchanged after receiving the assignment scores.</li>
+            <li>easy to understand a growth trajectory, because assignments are almost always assigned an increasing share of the final grade.</li>
+          </ol>
           <button type="button" class="play-button" data-action="unfold"><span aria-hidden="true">▶</span> Watch a semester unfold</button>
-        </article>
-        <article class="step" data-scene="staircase">
-          <p>The Assessment Type Model shows a clear, linear trajectory: assignments are almost always assigned an increasing share of the final grade over the course of the semester as expectations for the students' learning rise.</p>
         </article>
         <article class="step" data-scene="early">
           <p>Sometimes students can be misled early in the semester when they've only received a couple of in-class scores, which account for most of the total grade. Even after the first assignment is returned, in-class scores are likely to account for most of the student's grade. Don't worry! Early in the semester, it's important to try your best and trust the process.</p>
+          <!-- The scores and shares are worked out from the example (js/understanding.js) -->
+          <p class="callout" data-callout="early">In this example, the time the student got a <span data-fill="low-score">1</span> in class accounts for <span data-fill="low-now"></span> of the grade so far, while the <span data-fill="high-score">5</span> on <span data-fill="high-name"></span> accounts for only <span data-fill="high-now"></span>. That absolutely won't be the case by the end of the semester, when they'll be <span data-fill="low-end"></span> and <span data-fill="high-end"></span>. <span class="hc">#TrustTheProcess</span></p>
         </article>
       </div>
     </section>

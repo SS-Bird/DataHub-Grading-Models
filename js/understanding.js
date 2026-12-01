@@ -7,12 +7,14 @@
 // `overall` (then the categories close up into one, in the colour of the overall grade) and `unfold`
 // (the semester from its start). A frame may carry the `grade` and `course` it shows, which the grade beside the diagram
 // and the weight bars then follow, and `note` to show the note on what the area means.
+// A scene with `waiting` (-1: left, 1: right) holds its scores just off-screen on that side; they slide into view in step
+// with the scroll, arriving as the next step reaches the reading line.
 // The weight bars sit beneath the diagram, lined up with its bins so they name them.
 
 import { createStore } from "./store.js";
 import { createChart } from "./chart.js";
 import { createWeightBar } from "./weights.js";
-import { VIEW, DIAGRAM_SPAN, ALONE_SPAN, assessmentTypeFrame, coFrame, assessmentTypeTrajectory } from "./scenes.js";
+import { VIEW, DIAGRAM_SPAN, ALONE_SPAN, assessmentTypeFrame, coFrame } from "./scenes.js";
 import { scatterFrame, groupFrame, rowFrame, networkFrame } from "./pool.js";
 import { assessmentTypeModel, coModel, format } from "./grading.js";
 import { pastelFill } from "./palette.js";
@@ -26,12 +28,6 @@ const SPAN = sized ? ALONE_SPAN : DIAGRAM_SPAN; // where the diagram's bins run 
 const PAUSE = 1600; // between frames of a sequence, unless a frame sets its own `hold`
 const NOTHING = { rects: [], paths: [], lines: [], tokens: [], texts: [] };
 const MIN_SHARE = 0.1; // no category can be dragged below this share of the grade
-
-/**
- * The scores, already whole, slide in from just off-screen on the figure's outer side (`side` -1: left, 1: right),
- * quickly: this entrance is seen again each time a model's story starts.
- */
-const slideIn = (frame, side) => ({ ...frame, slide: { dx: side * VIEW.w, dy: 0 }, ease: "smooth", duration: 900, stagger: 3, hold: 1300 });
 
 /** The diagram's own timing bounces scores into place; here they glide. */
 const calm = (frame) => ({ ...frame, ease: "smooth", duration: 1200, stagger: 10 });
@@ -142,13 +138,32 @@ function coSemester(course) {
   return frames;
 }
 
-/** The semester from its start: the diagram with each session's scores arriving in turn, and the grade so far. */
-function semester(course, diagram, model) {
-  return [{ sessions: [] }, ...course.sessions.map((_, i) => ({ sessions: course.sessions.slice(0, i + 1) }))].map(({ sessions }) => {
+/** The assessment types that are assignments. */
+const assignmentTypes = (course) => new Set(course.groups.find((g) => g.id === "assignments")?.types ?? []);
+
+/** Lock each of these types' bins: a dark veil and a small lock over it. */
+const lockBins = (frame, typeIds) => ({
+  ...frame,
+  locks: typeIds.map((id) => frame.rects.find((r) => r.key === `bin-${id}`)).filter(Boolean)
+    .map((r) => ({ key: `lock-${r.key}`, x: r.x, y: r.y, w: r.w, h: r.h })),
+});
+
+/**
+ * The Assessment Type Model's semester from its start: the diagram with each session's scores arriving in turn, and the
+ * grade so far. Once an assignment's scores are in, its bin locks: its share of the grade won't change again.
+ * At the end the locks fade, leaving the plain diagram.
+ */
+function atSemester(course) {
+  const assignments = assignmentTypes(course);
+  const frames = [{ sessions: [] }, ...course.sessions.map((_, i) => ({ sessions: course.sessions.slice(0, i + 1) }))].map(({ sessions }) => {
     const held = new Set(sessions.map((s) => s.id));
     const sofar = { ...course, scores: course.scores.filter((s) => held.has(s.session)) };
-    return { ...diagram(sofar, "fill", { running: true }), ease: "smooth", duration: 450, stagger: 0, hold: 650, course: sofar, grade: model(sofar).final };
+    const locked = sessions.filter((s) => assignments.has(s.type) && sofar.scores.some((x) => x.session === s.id)).map((s) => s.type);
+    const frame = lockBins(atDiagram(sofar, "fill", { running: true }), locked);
+    return { ...frame, ease: "smooth", duration: 450, stagger: 0, hold: 650, course: sofar, grade: assessmentTypeModel(sofar).final };
   });
+  frames.at(-1).hold = 1800;
+  return [...frames, { ...calm(atDiagram(course)), duration: 900 }];
 }
 
 /** The course's scores grouped by assessment type (medium) or by course outcome (purpose). */
@@ -171,12 +186,10 @@ const STORIES = {
     view: VIEW,
     scenes: {
       photos: { show: "photo photo-right", frames: () => NOTHING },
-      photo: { show: "photo", frames: () => NOTHING },
-      // The circles, sized by their weights, then laid out in a row in their bins' order, ready to grow into the diagram.
-      circles: {
-        float: true,
-        frames: (c) => [slideIn(groupFrame(byMedium(c), VIEW, { labels: true, weighted: true }), -1), inRow(byMedium(c), atDiagram(c))],
-      },
+      // The circles wait off-screen, already in a row in their bins' order, and slide in with the scroll,
+      // ready to grow into the diagram.
+      photo: { show: "photo", float: true, waiting: -1, frames: (c) => inRow(byMedium(c), atDiagram(c)) },
+      circles: { float: true, frames: (c) => inRow(byMedium(c), atDiagram(c)) },
       diagram: {
         show: "bar",
         frames: (c) => intoBins(inRow(byMedium(c), atDiagram(c)), atDiagram(c)),
@@ -187,13 +200,11 @@ const STORIES = {
         show: "bar grade",
         frames: (c) => calm(atDiagram(c)),
         grade: (c) => assessmentTypeModel(c).final,
-        unfold: (c) => semester(c, atDiagram, assessmentTypeModel),
+        unfold: atSemester,
       },
-      // From here on the example is back at its default weights and can't be edited.
-      staircase: { reset: true, frames: (c) => assessmentTypeTrajectory(c) },
-      // Early in the semester: the assignments still to come are hatched out, empty.
+      // Early in the semester, back at the default weights: the assignments still to come are hatched out, empty.
       early: {
-        show: "bar grade",
+        show: "bar grade", reset: true,
         frames: (c) => ({ ...calm(atDiagram(early(c))), course: early(c) }),
         grade: (c) => assessmentTypeModel(early(c)).final,
       },
@@ -202,11 +213,12 @@ const STORIES = {
   co: {
     view: VIEW,
     scenes: {
-      photo: { show: "photo", frames: () => NOTHING },
+      // The assessments' circles wait off-screen and slide in with the scroll.
+      photo: { show: "photo", float: true, waiting: 1, frames: (c) => groupFrame(byMedium(c), VIEW, { labels: true, weighted: true }) },
       // From the assessments' circles to the COs', where each score is joined to its LO, like a network.
       circles: {
         float: true,
-        frames: (c) => [slideIn(groupFrame(byMedium(c), VIEW, { labels: true, weighted: true }), 1), networkFrame(byPurpose(c), VIEW)],
+        frames: (c) => [groupFrame(byMedium(c), VIEW, { labels: true, weighted: true }), networkFrame(byPurpose(c), VIEW)],
       },
       fixed: { show: "bar", float: true, frames: (c) => inRow(byPurpose(c), coDiagram(c), VIEW) },
       diagram: {
@@ -338,7 +350,69 @@ function createStory(section, { view, span = ALONE_SPAN, scenes }) {
   );
   steps.forEach((step) => observer.observe(step));
   enter(steps[0].dataset.scene);
+
+  /* ---------- Scores waiting off-screen slide in with the scroll ---------- */
+
+  // The step after a waiting scene: as it rises from the bottom of the screen to the reading line, the diagram slides
+  // in from the waiting side, and the photo it replaces fades.
+  const waitingAt = steps.findIndex((s) => scenes[s.dataset.scene].waiting);
+  if (waitingAt < 0 || !steps[waitingAt + 1]) return;
+  const side = scenes[steps[waitingAt].dataset.scene].waiting;
+  const next = steps[waitingAt + 1];
+  const photo = figure.querySelector(".photo--left, .story__photo");
+  const reading = stacked ? 0.75 : 0.5;
+  function slide() {
+    const vh = window.innerHeight;
+    const p = Math.min(1, Math.max(0, (vh - next.getBoundingClientRect().top) / (vh * (1 - reading))));
+    svg.style.translate = p >= 1 ? "" : `${(1 - p) * side * 100}vw 0`;
+    if (photo) photo.style.opacity = p > 0 && p < 1 ? 1 - p : "";
+  }
+  let queued = false;
+  const onScroll = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; slide(); });
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  slide();
+}
+
+/* ---------- The early-semester callout: one class score against one assignment score ---------- */
+
+/** Each of a type's scores' share of the grade: the type's weight among the types scored so far, split among its scores. */
+function shareEach(course, typeId) {
+  const scored = assessmentTypeModel(course).types.filter((t) => t.scores.length);
+  const type = scored.find((t) => t.id === typeId);
+  return type.weight / scored.reduce((a, t) => a + t.weight, 0) / type.scores.length;
+}
+
+const asPercent = (share) => `${+(share * 100).toFixed(share < 0.1 ? 1 : 0)}%`;
+
+/**
+ * The lowest in-class score and the highest assignment score in the early example: what share of the grade so far
+ * each accounts for, and what share they will at the end of the semester (the page's full example).
+ */
+function fillEarlyCallout() {
+  const callout = document.querySelector("[data-callout='early']");
+  if (!callout) return;
+  const course = early();
+  const { scores } = assessmentTypeModel(course);
+  const assignments = assignmentTypes(course);
+  const low = scores.filter((s) => !assignments.has(s.source)).reduce((a, s) => (s.score < a.score ? s : a));
+  const high = scores.filter((s) => assignments.has(s.source)).reduce((a, s) => (s.score > a.score ? s : a));
+  const values = {
+    "low-score": low.score,
+    "low-now": asPercent(shareEach(course, low.source)),
+    "low-end": asPercent(shareEach(ORIGINAL, low.source)),
+    "high-score": high.score,
+    "high-name": course.assessmentTypes.find((t) => t.id === high.source).name,
+    "high-now": asPercent(shareEach(course, high.source)),
+    "high-end": asPercent(shareEach(ORIGINAL, high.source)),
+  };
+  callout.querySelectorAll("[data-fill]").forEach((el) => { el.textContent = values[el.dataset.fill]; });
 }
 
 document.querySelectorAll("[data-story]").forEach((section) => createStory(section, STORIES[section.dataset.story]));
 showSavedBanner();
+fillEarlyCallout();

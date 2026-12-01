@@ -1590,10 +1590,10 @@ button {
 .calc-text--result { font-weight: 700; }
 .calc-bar { stroke: var(--color-ink); stroke-width: 1; }
 
-/* The trajectory staircase: blocks of score (pastel), with lines marking each type's share of the grade */
-.stair { stroke: var(--mu-white); stroke-width: 1; }
-.share-line { stroke: var(--color-ink); stroke-width: 3; }
-.share-line--class { stroke: var(--color-muted); }
+/* A locked bin: a dark veil with a small, translucent padlock */
+.lock__veil { fill: rgb(0 0 0 / 0.45); }
+.lock__icon rect { fill: rgb(255 255 255 / 0.6); }
+.lock__shackle { fill: none; stroke: rgb(255 255 255 / 0.6); stroke-width: 2.5; }
 
 .pastel--0, .pastel--0 rect { fill: var(--pastel-0); }
 .pastel--1, .pastel--1 rect { fill: var(--pastel-1); }
@@ -2524,7 +2524,11 @@ button.structure__remove:focus-visible {
   margin-bottom: 0;
 }
 
-/* Links to an HC's page in the HC handbook. */
+/* Links to an HC's page in the HC handbook (or, on a span, a hashtag that isn't an HC). */
+span.hc {
+  text-decoration-line: underline;
+}
+
 .hc {
   color: inherit;
   font-weight: 700;
@@ -2717,11 +2721,10 @@ button.structure__remove:focus-visible {
   margin-top: 0;
 }
 
-/* A story's pair of buttons: the same width and height, side by side */
+/* A story's buttons: one above the other, each as wide and as tall as the largest */
 .story .play-buttons {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
+  display: inline-grid;
+  grid-auto-rows: 1fr;
 }
 
 .story .play-buttons .play-button {
@@ -3519,4 +3522,21 @@ img.story__photo {
 
 @media (max-width: 60rem) {
   .option__pair { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* A short aside within a step, set off by a rule on its left */
+.callout {
+  margin-top: 1rem;
+  padding: 0.6rem 0.9rem;
+  border-left: 3px solid var(--color-accent);
+  font-size: 0.95rem;
+}
+
+.step__list {
+  margin: 0 0 1rem;
+  padding-left: 1.5rem;
+}
+
+.step__list li + li {
+  margin-top: 0.4rem;
 }

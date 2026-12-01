@@ -7,11 +7,10 @@
 // or a path's `d`) is where a new one grows from. Paths may set `opacity`.
 // Links join two tokens (by key) and follow them as they move.
 // A frame may set `ease`, `duration` and `stagger` (delay per unit of an element's `order`).
-// A frame's `slide` ({ dx, dy }) brings its new tokens in already whole, from that far off their places (just off-screen),
-// instead of growing them in.
 // The ease applies to tokens only; the diagram itself (areas, lines, outlines, text) always moves smoothly.
 // Texts may `rotate` (degrees, about their own position).
 // Lines with `draw` trace themselves from start to end; `width` overrides their stroke width; `opacity` fades them.
+// Locks ({ key, x, y, w, h }) cover an area with a dark veil and a small lock, above everything but the text.
 // Elements with `after` wait until the rest of their transition has finished.
 // Rects are drawn in the order they are listed.
 
@@ -42,7 +41,7 @@ export function createChart(svg, view) {
   const layer = (name) => root.append("g").attr("class", `layer layer--${name}`);
   const layers = {
     rects: layer("rects"), paths: layer("paths"), lines: layer("lines"),
-    tokens: layer("tokens"), outlines: layer("outlines"), texts: layer("texts"),
+    tokens: layer("tokens"), outlines: layer("outlines"), locks: layer("locks"), texts: layer("texts"),
   };
 
   // Last drawn position of every token and text, so new elements can grow out of an existing one (`from`).
@@ -130,18 +129,9 @@ export function createChart(svg, view) {
       .data(frame.tokens, byKey)
       .join(
         (enter) => {
-          const { slide } = frame;
-          const g = enter.append("g")
-            .attr("opacity", (d) => (slide ? d.opacity ?? 1 : 0))
-            .attr("transform", (d) => translate(slide ? { x: d.x + slide.dx, y: d.y + slide.dy } : origin(d)));
-          const rect = g.append("rect").attr("width", 0).attr("height", 0);
-          const text = g.append("text");
-          if (slide) {
-            rect.attr("x", (d) => -(d.w ?? d.size) / 2).attr("y", (d) => -(d.h ?? d.size) / 2)
-              .attr("width", (d) => d.w ?? d.size).attr("height", (d) => d.h ?? d.size)
-              .attr("rx", (d) => d.rx ?? (d.round ? d.size / 2 : d.size * 0.14));
-            text.attr("font-size", (d) => d.size * 0.55);
-          }
+          const g = enter.append("g").attr("opacity", 0).attr("transform", (d) => translate(origin(d)));
+          g.append("rect").attr("width", 0).attr("height", 0);
+          g.append("text");
           return g;
         },
         (update) => update,
@@ -175,6 +165,29 @@ export function createChart(svg, view) {
       .attr("d", (d) => d.d)
       .transition().duration(motion ? 300 : 0).delay(delay)
       .attr("opacity", 1);
+
+    const locks = layers.locks.selectAll("g.lock")
+      .data(frame.locks ?? [], byKey)
+      .join(
+        (enter) => {
+          const g = enter.append("g").attr("class", "lock").attr("opacity", 0);
+          g.append("rect").attr("class", "lock__veil")
+            .attr("x", (d) => d.x).attr("y", (d) => d.y).attr("width", (d) => d.w).attr("height", (d) => d.h);
+          // A padlock about 16 units across, centred on the origin: its shackle, then its body.
+          const icon = g.append("g").attr("class", "lock__icon")
+            .attr("transform", (d) => `translate(${d.x + d.w / 2},${d.y + d.h / 2}) scale(${Math.min(1.3, d.w / 28)})`);
+          icon.append("path").attr("class", "lock__shackle").attr("d", "M-5,-1V-6A5,5 0 0 1 5,-6V-1");
+          icon.append("rect").attr("x", -8).attr("y", -1).attr("width", 16).attr("height", 12).attr("rx", 2);
+          return g;
+        },
+        (update) => update,
+        fadeOut,
+      );
+    locks.transition(t).ease(SHAPE_EASE).delay(delay).attr("opacity", 1);
+    locks.select(".lock__veil").transition(t).ease(SHAPE_EASE).delay(delay)
+      .attr("x", (d) => d.x).attr("y", (d) => d.y).attr("width", (d) => d.w).attr("height", (d) => d.h);
+    locks.select(".lock__icon").transition(t).ease(SHAPE_EASE).delay(delay)
+      .attr("transform", (d) => `translate(${d.x + d.w / 2},${d.y + d.h / 2}) scale(${Math.min(1.3, d.w / 28)})`);
 
     layers.texts.selectAll("text")
       .data(frame.texts, byKey)

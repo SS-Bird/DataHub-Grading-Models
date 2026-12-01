@@ -545,10 +545,9 @@ TRY.span = { top: TRY.area.top + LABELS.above, base: TRY.area.bottom - UNLABELLE
 const ALONE = { x: 20, w: 600, top: 64, bottom: 664 };
 
 /**
- * How the Understanding page lays out a diagram on its own: the panel's viewBox (`view`), where the bins sit (`alone`),
- * and where the trajectory staircase sits (`stairs`: its left, width, top of the whole grade, and floor).
+ * How the Understanding page lays out a diagram on its own: the panel's viewBox (`view`) and where the bins sit (`alone`).
  */
-export const TALL = { view: VIEW, alone: ALONE, stairs: { x: X0, w: W, top: 110, base: 700 } };
+export const TALL = { view: VIEW, alone: ALONE };
 
 /** Where a layout's sized bins sit in its panel: across, the top of their walls, and their floor. */
 const spanOf = ({ alone }) => ({ x: alone.x, w: alone.w, top: alone.top + LABELS.above - 12, base: alone.bottom - UNLABELLED_FLOOR });
@@ -901,71 +900,4 @@ export function coFrame(course, stage, options = {}) {
     final: result.final,
     complete,
   }, options);
-}
-
-/**
- * The Assessment Type Model's trajectory: a staircase in timeline order, rising from bottom left to top right.
- * Each score is a block as tall as its share of the grade so far (its type's weight, shared equally among that type's
- * scores), so blocks within a type are all one height and the staircase reaches 100%; colour shows the score.
- * Each class steps one column to the right; an assignment's scores stack directly on top of one another in a single
- * column. On the right, lines mark each type's share: the assignments' on one line, and beside it the in-class
- * scores' broken line, whose pieces add up to their share.
- * Blocks rise into place in timeline order, rather than growing out of whatever was shown before.
- */
-export function assessmentTypeTrajectory(course, { stairs, view } = TALL) {
-  const result = assessmentTypeModel(course);
-  const f = blank();
-  const scored = result.types.filter((t) => t.scores.length);
-  const total = sum(scored.map((t) => t.weight)) || 1;
-  const share = new Map(scored.map((t) => [t.id, t.weight / total / t.scores.length]));
-  const typeName = new Map(result.types.map((t) => [t.id, t.name]));
-  const inClass = new Set(course.groups.find((g) => g.id === "in-class")?.types ?? []);
-  const sessions = course.sessions.filter((session) => result.scores.some((s) => s.session === session.id));
-  const { x: x0, base } = stairs;
-  const full = base - stairs.top; // the height of the whole grade so far
-  const width = stairs.w - 130; // leaves room on the right for the shares
-  const col = width / Math.max(1, sessions.length);
-
-  let y = base;
-  const spans = []; // each session's stretch of the grade: { type, top, bottom, order }
-  sessions.forEach((session, i) => {
-    const x = x0 + i * col;
-    const own = result.scores.filter((s) => s.session === session.id);
-    const bottom = y;
-    own.forEach((s) => {
-      const h = share.get(s.source) * full;
-      y -= h;
-      f.rects.push({ key: `stair-${s.key}`, cls: `stair pastel--${s.score}`, x, y, w: col, h, order: s.order, start: { x, y: y + 260, w: col, h } });
-    });
-    const type = own[0].source;
-    spans.push({ type, top: y, bottom, order: own[0].order });
-    // Name each assignment just to the left of where it steps up, and the in-class scores just above the first.
-    if (i === 0) {
-      f.texts.push({ key: `stair-lbl-${session.id}`, x, y: y - 14, text: "In-class scores", size: 11, anchor: "start", cls: "label label--small", order: own[0].order });
-    } else if (!inClass.has(type)) {
-      f.texts.push({ key: `stair-lbl-${session.id}`, x: x - 6, y: (y + bottom) / 2, text: typeName.get(type), size: 11, anchor: "end", cls: "label label--small", order: own[0].order });
-    }
-  });
-  f.lines.push({ key: "stair-floor", cls: "axis", x1: x0, y1: base, x2: x0 + width, y2: base });
-  f.texts.push({ key: "stair-time", x: x0 + width / 2, y: base + 28, text: "Time →", size: 14, anchor: "middle", cls: "label label--strong" });
-
-  // The shares, on the right: one line for the assignments, and a broken line for the in-class scores beside it.
-  const assignmentLine = x0 + width + 22;
-  const classLine = assignmentLine + 18;
-  const labelX = classLine + 12;
-  spans.forEach((span, i) => {
-    const isClass = inClass.has(span.type);
-    const x = isClass ? classLine : assignmentLine;
-    f.lines.push({ key: `share-${i}`, cls: `share-line${isClass ? " share-line--class" : ""}`, x1: x, y1: span.bottom - 1.5, x2: x, y2: span.top + 1.5, order: span.order });
-    if (!isClass) {
-      const t = scored.find((type) => type.id === span.type);
-      f.texts.push({ key: `share-lbl-${i}`, x: labelX, y: (span.top + span.bottom) / 2, text: percent(t.weight / total), size: 12, anchor: "start", cls: "label label--strong", order: span.order });
-    }
-  });
-  const classShare = sum(scored.filter((t) => inClass.has(t.id)).map((t) => t.weight)) / total;
-  const firstClass = spans.find((span) => inClass.has(span.type));
-  if (firstClass) {
-    f.texts.push({ key: "share-lbl-class", x: labelX, y: (firstClass.top + firstClass.bottom) / 2, text: `${percent(classShare)} in class`, size: 12, anchor: "start", cls: "label label--small", order: firstClass.order });
-  }
-  return { ...merge(title("Assessment Type Model", view), f), ease: "smooth", duration: 900, stagger: 50 };
 }
