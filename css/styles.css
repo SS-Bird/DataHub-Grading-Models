@@ -2541,7 +2541,6 @@ span.hc {
    to give way (e.g. in split screen) */
 .story {
   display: grid;
-  overflow-x: clip; /* scores waiting off-screen to slide in don't widen the page */
   --steps-w: clamp(17rem, 30vw, 26rem);
   --grade-w: clamp(5.5rem, 10vw, 9rem);
 }

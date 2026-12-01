@@ -7,8 +7,8 @@
 // `overall` (then the categories close up into one, in the colour of the overall grade) and `unfold`
 // (the semester from its start). A frame may carry the `grade` and `course` it shows, which the grade beside the diagram
 // and the weight bars then follow, and `note` to show the note on what the area means.
-// A scene with `waiting` (-1: left, 1: right) holds its scores just off-screen on that side; they slide into view in step
-// with the scroll, arriving as the next step reaches the reading line.
+// A scene marked `waiting` shows its diagram lower down, as if it sat on the page beneath the photo: it rises with the
+// scroll, reaching its place as the next step reaches the reading line.
 // The weight bars sit beneath the diagram, lined up with its bins so they name them.
 
 import { createStore } from "./store.js";
@@ -192,9 +192,9 @@ const STORIES = {
     view: VIEW,
     scenes: {
       photos: { show: "photo photo-right", frames: () => NOTHING },
-      // The circles wait off-screen, already in a row in their bins' order, and slide in with the scroll,
+      // The circles sit beneath the photo, already in a row in their bins' order, rising with the scroll,
       // ready to grow into the diagram.
-      photo: { show: "photo", float: true, waiting: -1, frames: (c) => inRow(byMedium(c), atDiagram(c)) },
+      photo: { show: "photo", float: true, waiting: true, frames: (c) => inRow(byMedium(c), atDiagram(c)) },
       circles: { float: true, frames: (c) => inRow(byMedium(c), atDiagram(c)) },
       diagram: {
         show: "bar",
@@ -219,13 +219,10 @@ const STORIES = {
   co: {
     view: VIEW,
     scenes: {
-      // The assessments' circles wait off-screen and slide in with the scroll.
-      photo: { show: "photo", float: true, waiting: 1, frames: (c) => groupFrame(byMedium(c), VIEW, { labels: true, weighted: true }) },
-      // From the assessments' circles to a network, anchored: each CO a hub over its bin, its LOs/HCs beneath it,
-      // and their scores beneath them.
-      circles: {
-        frames: (c) => [groupFrame(byMedium(c), VIEW, { labels: true, weighted: true }), network(c)],
-      },
+      // The network sits beneath the photo, rising with the scroll: each CO a hub over its bin, its LOs/HCs beneath
+      // it, and their scores beneath them.
+      photo: { show: "photo", waiting: true, frames: network },
+      circles: { frames: network },
       // The network grows straight into the diagram: the bins appear beneath it, then the scores drop into them.
       diagram: {
         show: "bar",
@@ -356,20 +353,20 @@ function createStory(section, { view, span = ALONE_SPAN, scenes }) {
   steps.forEach((step) => observer.observe(step));
   enter(steps[0].dataset.scene);
 
-  /* ---------- Scores waiting off-screen slide in with the scroll ---------- */
+  /* ---------- A waiting scene's diagram rises with the scroll ---------- */
 
-  // The step after a waiting scene: as it rises from the bottom of the screen to the reading line, the diagram slides
-  // in from the waiting side, and the photo it replaces fades.
+  // The diagram keeps pace with the step after the waiting scene, as if on the page with it, until that step reaches
+  // the reading line and the diagram is in place; meanwhile the photo it replaces fades.
   const waitingAt = steps.findIndex((s) => scenes[s.dataset.scene].waiting);
   if (waitingAt < 0 || !steps[waitingAt + 1]) return;
-  const side = scenes[steps[waitingAt].dataset.scene].waiting;
   const next = steps[waitingAt + 1];
   const photo = figure.querySelector(".photo--left, .story__photo");
   const reading = stacked ? 0.75 : 0.5;
   function slide() {
     const vh = window.innerHeight;
-    const p = Math.min(1, Math.max(0, (vh - next.getBoundingClientRect().top) / (vh * (1 - reading))));
-    svg.style.translate = p >= 1 ? "" : `${(1 - p) * side * 100}vw 0`;
+    const below = Math.max(0, next.getBoundingClientRect().top - reading * vh);
+    const p = Math.min(1, Math.max(0, 1 - below / (vh * (1 - reading))));
+    svg.style.translate = below ? `0 ${below}px` : "";
     if (photo) photo.style.opacity = p > 0 && p < 1 ? 1 - p : "";
   }
   let queued = false;
