@@ -726,12 +726,13 @@ button {
 /* Calculations page: the example course, edited in the figure while the first step is read; the diagrams take over after */
 .figure-example {
   flex: 1;
-  align-self: center;
+  align-self: flex-start; /* starts at the top, level with the first step's text */
   min-width: 0;
 }
 
 .figure-example .presets {
   justify-content: flex-start;
+  margin-top: 0;
 }
 
 .demo:not([data-stage="example"]) .figure-example,
@@ -1169,6 +1170,11 @@ button {
 
 .demo {
   margin-top: 8rem;
+}
+
+/* Calculations page: the narrative starts straight after the title */
+.demo.scrolly--shared {
+  margin-top: 0;
 }
 
 .scrolly__steps--at { grid-area: at; }
@@ -1818,6 +1824,12 @@ button {
   grid-template-areas: "diagram side";
 }
 
+/* One model alone: an empty column on the right balances its name and grade, so the diagram sits in the page's middle */
+.page:not([data-mode="split"]) .sandbox .panel {
+  grid-template-columns: 7.5rem minmax(0, 1fr) 7.5rem;
+  grid-template-areas: "side diagram .";
+}
+
 .panel__name {
   margin: 0 0 0.75rem;
   font-weight: 700;
@@ -1972,6 +1984,32 @@ button {
   margin-top: 1rem;
 }
 
+/* The LO/HC list's heading takes no room: it shows above the list, as a tooltip, only while the list is pointed at */
+.panel__worth {
+  position: relative;
+  margin-top: 1rem;
+}
+
+.panel__side .panel__worth .panel__los-title {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  margin: 0 0 0.3rem;
+  padding: 0.25rem 0.4rem;
+  border-radius: 6px;
+  background: var(--color-ink); /* a small tooltip, like the key's */
+  color: var(--color-bg);
+  line-height: 1.3;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms;
+}
+
+.panel__worth:hover .panel__los-title {
+  opacity: 1;
+}
+
 .panel__los {
   margin: 0.3rem 0 0;
   padding: 0;
@@ -1998,7 +2036,7 @@ button {
 }
 
 .sandbox .panel svg {
-  --bins-height: min(40vh, 26rem);
+  --bins-height: min(38vh, 25rem);
   flex: 1;
   min-width: 0;
   height: var(--bins-height);
@@ -2045,6 +2083,10 @@ button {
 .panel__figure {
   justify-content: center;
 }
+
+/* One model alone: room as wide as the key (and its gap) on the bins' other side, so the bins themselves are centred */
+.page[data-mode="at"] .sandbox:not(.sandbox--pie) .panel__figure { padding-right: 8rem; }
+.page[data-mode="co"] .sandbox:not(.sandbox--pie) .panel__figure { padding-left: 8rem; }
 
 /* What an assignment is worth in the Assessment Type Model is preset: said in italics, with a note */
 .panel__worths .is-preset {

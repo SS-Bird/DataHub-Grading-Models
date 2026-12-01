@@ -85,8 +85,10 @@ function render(course = shown ?? store.get(), timing = {}) {
     // What each LO/HC is worth, then each assignment: preset in the Assessment Type Model, so said in italics.
     const preset = p.model === "at";
     p.worths.innerHTML = `
-      <p class="side__title panel__los-title">Share of the grade from each LO/HC</p>
-      ${worthList(loShares(p.model, course))}
+      <div class="panel__worth">
+        <p class="side__title panel__los-title">Share of the grade from each LO/HC</p>
+        ${worthList(loShares(p.model, course))}
+      </div>
       <p class="side__title panel__los-title${preset ? " is-preset" : ""}">Share of the grade from each assignment</p>
       ${worthList(assignmentShares(p.model, course), preset ? " is-preset" : "")}
       ${preset ? '<p class="panel__fine">Assignment worth in AT model is preset.</p>' : ""}`;
