@@ -1,6 +1,6 @@
-// Minerva's COs and LOs, for suggestions when naming one: read from LOs.csv, one per row as `kind,code,name`
-// (a header row first): kind CO or LO, the course code (SS154), and the name — a CO's as written ("Econometrics and
-// Economic Systems", quoted when it holds a comma), an LO's camel-cased (TimeSeriesAnalysis). An LO is shown with a "#".
+// Minerva's LOs, for suggestions when naming one: read from LOs.csv, one per row as `kind,code,name` (a header row
+// first): the kind (LO for now; the format leaves room for COs once there's data for them), the course code (SS154),
+// and the name, camel-cased (TimeSeriesAnalysis; quoted when it holds a comma). An LO is shown with a "#".
 
 const SOURCE = "LOs.csv";
 

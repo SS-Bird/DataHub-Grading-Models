@@ -35,12 +35,10 @@ const section = document.querySelector(".sandbox");
 const store = createStore(plainPresets);
 const timelineSvg = section.querySelector(".sandbox__timeline svg");
 // Naming an LO/HC (renaming one, or adding one from a score's menu) suggests Minerva's LOs, found by name or course
-// code ("ss154"), and shown as "#TimeSeriesAnalysis"; naming a CO suggests Minerva's COs ("Econometrics and Economic Systems").
+// code ("ss154"), and shown as "#TimeSeriesAnalysis".
 let catalog = [];
 loadCatalog().then((entries) => (catalog = entries));
-const suggestions = (kind) => (query) => searchCatalog(catalog, kind, query).map((e) => ({ value: e.tag, label: escape(e.tag), note: e.code }));
-const searchLOs = suggestions("LO");
-const searchCOs = suggestions("CO");
+const searchLOs = (query) => searchCatalog(catalog, "LO", query).map((e) => ({ value: e.tag, label: escape(e.tag), note: e.code }));
 
 const timeline = createTimeline(timelineSvg, store, { editable: true, searchLOs });
 
@@ -316,7 +314,6 @@ const structure = section.querySelector(".structure");
 const MULTIPLIERS = [1, 2, 3, 4, 5];
 
 attachSuggestions(structure, "[data-rename='lo'], .structure__add-lo", searchLOs);
-attachSuggestions(structure, "[data-rename='outcome']", searchCOs);
 
 /** A field for one name; `kind` and `id` say what it renames. */
 const field = (kind, id, name, label, cls = "") => `<input class="${cls}" value="${escape(name)}" data-rename="${kind}" data-id="${escape(id)}" aria-label="${escape(label)}">`;
@@ -347,7 +344,7 @@ function renderStructure() {
     ${course.outcomes.map((co) => `
       <div class="structure__group" role="group" aria-label="${escape(co.name)} and its LO/HCs">
         <div class="structure__row">
-          ${field("outcome", co.id, co.name, `Name of ${co.name}: type to search Minerva's COs`, "structure__co")}
+          ${field("outcome", co.id, co.name, `Name of ${co.name}`, "structure__co")}
           ${course.outcomes.length > 1 ? removeButton("data-remove-outcome", co.id, co.name) : ""}
         </div>
         ${co.los.map((lo) => `
@@ -480,7 +477,7 @@ store.subscribe(() => {
 
 /* ---------- Guides ---------- */
 
-createGuide(section.querySelector(".guide-button"), [
+createGuide(document.querySelector(".guide-button"), [
   {
     title: "How to set up an example",
     steps: [
@@ -499,9 +496,9 @@ createGuide(section.querySelector(".guide-button"), [
       { target: ".panel__bins, .panel__pie", text: "Each bin is a category: an assessment type in the Assessment Type Model, a CO in the CO Model. Its width is its share of the grade." },
       { target: ".panel__bins, .panel__pie", text: "Each band is one score, coloured by its value. A bin is always full, so the more scores it holds, the less each one counts." },
       { target: ".panel__grade", text: "The grade so far: each bin's average, weighted by its share." },
-      { target: ".origin-key", text: "Where the scores came from. Point at one to light up its scores everywhere." },
+      { target: ".origin-key", text: "The vertical bar shows where your scores are coming from. Hover over one category to light up its scores everywhere." },
       { target: ".panel__worths", text: "How much of the grade each LO/HC and each assignment carries." },
-      { target: ".sandbox__play", text: "Melt each bin into its average, play the semester from its start, or switch to the ring diagram." },
+      { target: ".sandbox__play", text: "Melt each bin into its average, play the semester from its start, switch to a different visualisation style, or see the example you've customised in the explanatory pages." },
     ],
   },
 ]);

@@ -1777,34 +1777,38 @@ button {
   justify-content: flex-start;
 }
 
-/* Guides: a "?" in the page's top left opens a list of them; each step outlines a feature, with its note beside it */
-.sandbox {
+/* Guides: a quiet "?" in the page's very top-left corner opens a list of them; each step outlines a feature, with its
+   note beside it */
+.page:has(> .guide) {
   position: relative;
 }
 
 .guide {
   position: absolute;
   top: 1rem;
-  left: var(--gutter);
+  left: 1rem;
   z-index: 5;
 }
 
 .guide-button {
-  width: 2.2rem;
-  height: 2.2rem;
-  border: 1.5px solid var(--color-ink);
+  width: 2rem;
+  height: 2rem;
+  border: none;
   border-radius: 50%;
-  background: var(--mu-white);
+  background: var(--color-box);
+  color: var(--color-muted);
   font: inherit;
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: 1rem;
   cursor: pointer;
+  transition: background 150ms, color 150ms;
 }
 
 .guide-button:hover,
+.guide-button:focus-visible,
 .guide-button[aria-expanded="true"] {
-  background: var(--color-ink);
-  color: var(--color-bg);
+  background: var(--mu-light-grey);
+  color: var(--color-ink);
 }
 
 .guide-menu {

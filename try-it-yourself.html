@@ -41,13 +41,14 @@
 
   <main class="page" data-mode="split">
 
+    <!-- Guides to the page, stepping through the features they explain (js/guide.js): in the page's top-left corner -->
+    <div class="guide">
+      <button type="button" class="guide-button" aria-label="Guides: how to use this page">?</button>
+    </div>
+
     <!-- Both models' diagrams of an example course, above its timeline, where everything about the course is edited -->
     <section class="sandbox" aria-labelledby="page-title">
       <h1 id="page-title" class="visually-hidden">Try It Yourself</h1>
-      <!-- Guides to the page, stepping through the features they explain (js/guide.js) -->
-      <div class="guide">
-        <button type="button" class="guide-button" aria-label="Guides: how to use this page">?</button>
-      </div>
       <div class="sandbox__controls">
         <div class="mode-switch" role="group" aria-label="Show model">
           <button type="button" data-mode-choice="at" aria-pressed="false">Assessment Type Model</button>
@@ -119,6 +120,7 @@
             <button type="button" class="button-quiet" data-preset="empty" aria-pressed="false">Empty</button>
             <button type="button" class="button-quiet button-quiet--reset" data-action="sandbox-reset" aria-label="Undo your changes">↺</button>
           </div>
+          <p class="structure__fine">Choosing a preset will erase any changes you've made.</p>
         </div>
         <div class="sandbox__play">
           <button type="button" class="play-button" data-action="unfold"><span aria-hidden="true">▶</span> Animate semester</button>
