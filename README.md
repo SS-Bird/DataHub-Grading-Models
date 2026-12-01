@@ -19,7 +19,7 @@ Then open http://localhost:8001
 | `index.html` | About this Resource, the landing page (also opened from the logo): the team photo and credits |
 | `understanding.html` | Understanding Grading Models: scrolling stories for each model, drawn as stacked bins |
 | `calculations.html` | Calculations with Grading Models: an editable example course, worked through as bins |
-| `try-it-yourself.html` | Try It Yourself: both models' diagrams (bins, or pies) above a timeline where the whole course is edited |
+| `try-it-yourself.html` | Try It Yourself: both models' diagrams (bins, or ring diagrams) above a timeline where the whole course is edited |
 | `course-models-by-college.html` | Model Use at Minerva: a stream graph of each college's courses per model |
 | `diagram-options.html` | Diagram Options (under Old versions): the ways of drawing the grade diagram that were compared; Option 1 became the main diagram |
 | `understanding-original.html`, `calculations-original.html` | Earlier versions of the first two pages (areas instead of bins), under "Old versions" |
@@ -34,7 +34,8 @@ Then open http://localhost:8001
 | `js/timeline.js` | The editable semester timeline (and, on Try It Yourself, its sessions) |
 | `js/weights.js`, `js/multipliers.js` | Draggable weight bars and CO multipliers |
 | `js/popover.js` | Small edit panels |
-| `js/ring.js` | Dragging the weights around a pie's ring |
+| `js/ring.js` | Dragging the weights around a ring diagram's ring |
+| `js/origin-key.js` | The key to where a diagram's scores came from (shared by Try It Yourself and Diagram Options) |
 | `js/suggest.js`, `js/catalog.js` | Suggestions while typing; Minerva's LOs and HCs (from `LOs.csv`, `course,name` per row) |
 | `js/main.js` | Calculations pages: wires scroll steps, charts and controls to the store |
 | `js/understanding.js` | Understanding pages: which scene each scroll step shows |

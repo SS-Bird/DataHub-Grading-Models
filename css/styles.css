@@ -504,37 +504,18 @@ button {
   opacity: 0.8;
 }
 
-/* A session's "×", shown when pointing at (or tabbing to) the session */
-.tl-remove {
-  opacity: 0;
+/* Clicking a session (its card, or a class's stem) opens its menu */
+.timeline--editable .tl-card,
+.timeline--editable .tl-hit {
   cursor: pointer;
-  outline: none;
-  transition: opacity 150ms;
 }
 
-.session:hover .tl-remove,
-.tl-remove:focus-visible {
-  opacity: 1;
+.tl-hit {
+  fill: transparent;
 }
 
-.tl-remove circle {
-  fill: var(--mu-white);
-  stroke: var(--rubric-1);
-  stroke-width: 1.5;
-}
-
-.timeline .tl-remove text {
-  fill: var(--rubric-1);
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.tl-remove:hover circle {
-  fill: var(--rubric-1);
-}
-
-.timeline .tl-remove:hover text {
-  fill: var(--mu-white);
+.timeline--editable .session:hover .tl-card {
+  stroke: var(--color-ink);
 }
 
 /* The hollow class and assignment right of the line, to drag onto it; and the mark where one would go */
@@ -1052,6 +1033,13 @@ button {
 .popover__remove:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+/* Small print at the foot of a menu */
+.popover__fine {
+  margin: 0.6rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.75rem;
 }
 
 .popover__hint {
@@ -1913,8 +1901,60 @@ button {
   font-variant-numeric: tabular-nums;
 }
 
+.sandbox .panel {
+  position: relative; /* for the key's hover label */
+}
+
+/* The diagram (bins or ring diagram) with its key to the scores' origins beside it */
+.panel__figure {
+  display: flex;
+  gap: 0.5rem;
+}
+
 .sandbox .panel svg {
-  height: min(33vh, 22rem);
+  --bins-height: min(33vh, 22rem);
+  flex: 1;
+  min-width: 0;
+  height: var(--bins-height);
+}
+
+/* The key: beside the bins; beneath the ring diagram, in a fixed height (two rows of names) */
+.panel__key {
+  flex: none;
+  width: 7.5rem;
+}
+
+.sandbox .panel svg.origin-key {
+  width: 100%;
+  height: auto;
+}
+
+/* The ring diagram, with its key beneath it, takes the room the bins and their share bars take, so nothing below moves */
+.sandbox--pie .panel__figure {
+  flex-direction: column;
+}
+
+.sandbox--pie .panel__key {
+  width: auto;
+  height: 6.4rem;
+}
+
+.sandbox .panel svg.panel__pie {
+  flex: none; /* in a column, a flexible height would override the height given */
+  height: calc(var(--bins-height) + 4.85rem - 6.4rem - 0.5rem);
+}
+
+.origin-key .key__name {
+  font-size: 12px;
+}
+
+.origin-key g {
+  cursor: default;
+  outline: none;
+}
+
+.origin-key.is-lighting g:not(.is-lit) {
+  opacity: 0.3;
 }
 
 .sandbox .panel svg[hidden] {
@@ -1934,6 +1974,19 @@ button {
 
 .shares .weights__bar--horizontal {
   height: 2.2rem;
+}
+
+/* Narrow segments keep to one line, cutting their name short */
+.shares .weights__segment {
+  font-size: 0.72rem;
+}
+
+.shares .weights__name,
+.shares .weights__percent {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /* Pointing at a score lights it up, on the timeline and in the diagrams; the rest fade */
@@ -2844,7 +2897,7 @@ img.story__photo {
 }
 
 /* What is said of the origin pointed at (in the key, or in the diagram with origin on hover), by the pointer */
-.option__tip {
+.key-tip {
   position: absolute;
   z-index: 2;
   margin: 0;
@@ -2858,7 +2911,7 @@ img.story__photo {
   pointer-events: none;
 }
 
-.option__tip[hidden] { display: none; }
+.key-tip[hidden] { display: none; }
 
 /* Light mode: dark on light. Bins are outlines only, and scores take a mellow rubric colour:
    stronger than the pastels, softer than full strength (the same mix as mellowFill in js/palette.js). */

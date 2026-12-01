@@ -57,7 +57,8 @@
         </div>
       </div>
 
-      <!-- Each diagram has its name and grade on the outside, and its shares beneath it, lined up with its bins -->
+      <!-- Each diagram has its name and grade on the outside, a key to where its scores came from beside it, and its shares
+           beneath it, lined up with its bins -->
       <div class="panels">
         <div class="panel at-only" data-model="at">
           <div class="panel__side">
@@ -66,12 +67,16 @@
             <p class="panel__grade">–</p>
           </div>
           <div class="panel__diagram">
-            <svg class="panel__bins" role="img" preserveAspectRatio="xMidYMax meet" aria-label="The Assessment Type Model filled with the example's scores"></svg>
-            <svg class="panel__pie" role="img" aria-label="The Assessment Type Model drawn as a pie" hidden></svg>
+            <div class="panel__figure">
+              <svg class="panel__bins" role="img" preserveAspectRatio="xMidYMax meet" aria-label="The Assessment Type Model filled with the example's scores"></svg>
+              <svg class="panel__pie" role="img" aria-label="The Assessment Type Model as a ring diagram" hidden></svg>
+              <div class="panel__key"><svg class="origin-key" role="img" aria-label="Each LO/HC's share of the grade: point at one to light up its scores"></svg></div>
+            </div>
             <div class="shares">
               <div class="weights__bar" data-list="assessmentTypes" role="group" aria-label="Assessment Type shares"></div>
             </div>
           </div>
+          <p class="key-tip" hidden></p>
         </div>
         <div class="panel co-only" data-model="co">
           <div class="panel__side">
@@ -80,13 +85,17 @@
             <p class="panel__grade">–</p>
           </div>
           <div class="panel__diagram">
-            <svg class="panel__bins" role="img" preserveAspectRatio="xMidYMax meet" aria-label="The CO Model filled with the example's scores"></svg>
-            <svg class="panel__pie" role="img" aria-label="The CO Model drawn as a pie" hidden></svg>
+            <div class="panel__figure">
+              <svg class="panel__bins" role="img" preserveAspectRatio="xMidYMax meet" aria-label="The CO Model filled with the example's scores"></svg>
+              <svg class="panel__pie" role="img" aria-label="The CO Model as a ring diagram" hidden></svg>
+              <div class="panel__key"><svg class="origin-key" role="img" aria-label="Each assessment's share of the grade: point at one to light up its scores"></svg></div>
+            </div>
             <div class="shares">
               <div class="weights__bar" data-list="los" role="group" aria-label="LO/HC shares"></div>
               <div class="weights__bar" data-list="outcomes" role="group" aria-label="CO shares"></div>
             </div>
           </div>
+          <p class="key-tip" hidden></p>
         </div>
       </div>
 
@@ -94,10 +103,10 @@
         <svg class="timeline timeline--editable" role="group" aria-label="Semester timeline: classes above the line, assignments below. Grey sessions are still to come. Drag a session's handle on the line to move it; drag the hollow class or assignment on its right onto the line to add one; a session's cross removes it."></svg>
       </figure>
 
-      <!-- Beneath the timeline: the alternate (pie) style, preset examples, and renaming the assignments, LO/HCs and COs (filled in by js/try.js) -->
+      <!-- Beneath the timeline: the alternate style (ring diagrams), preset examples, and renaming the assignments, LO/HCs and COs (filled in by js/try.js) -->
       <div class="sandbox__more">
         <button type="button" class="disclosure" data-toggle="presets" aria-expanded="false" aria-controls="sandbox-presets">Use preset score examples</button>
-        <button type="button" class="disclosure disclosure--check" data-style-toggle aria-pressed="false">Alternate style: pie</button>
+        <button type="button" class="disclosure disclosure--check" data-style-toggle aria-pressed="false">Alternate style: ring diagram</button>
         <button type="button" class="disclosure" data-toggle="renames" aria-expanded="false" aria-controls="sandbox-renames">Rename assignments, LO/HCs, and COs</button>
       </div>
       <div id="sandbox-presets" class="presets sandbox__presets" role="group" aria-label="Preset score examples" hidden>

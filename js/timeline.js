@@ -4,9 +4,8 @@
 // Everything is edited in place: click a score to change or remove it, a "+" slot to choose a score and add it.
 // With `{ editable: true }`, the sessions themselves can be edited on the line: drag a session's handle along it to move
 // the session, drag a hollow "Class" or "Assignment" from the right of the line onto it to add one there, and click a
-// session's "×" (shown when pointing at it) to remove it. Clicking the handle opens the session's menu: much the same,
-// from the keyboard, and for an assignment how many times its scores count in the CO model. A score's menu can then
-// also add an LO to a CO.
+// session itself (or its handle) to open its menu: its weight (how many times its scores count in the CO model) and
+// removing it. From the keyboard, a handle's arrow keys move its session. A score's menu can then also add an LO/HC to a CO.
 // The timeline is only as tall as its fullest assignment needs: the svg's viewBox (and its `--tl-fill`, its height as a
 // share of the tallest it can be, for pages that set its height) follow the cards hanging below the line.
 
@@ -147,44 +146,31 @@ export function createTimeline(svg, store, { editable = false } = {}) {
     });
   }
 
-  /** A session's own menu: move it, add a session after it, remove it, and (an assignment) rename it and set its ×N. */
+  /**
+   * A session's own menu: its weight (how many times its scores count in the CO model; a class's is every class's)
+   * and removing it.
+   */
   function editSession(id, anchor) {
     openPopover(anchor, "Edit session", function fill(pop) {
-      const c = course();
-      const i = c.sessions.findIndex((s) => s.id === id);
-      if (i < 0) return closePopover();
-      const session = c.sessions[i];
+      const session = course().sessions.find((s) => s.id === id);
+      if (!session) return closePopover();
       const type = typeOf(session.type);
       const isClass = session.type === "class";
-      const full = c.assessmentTypes.filter((t) => t.id !== "class").length >= MAX_ASSIGNMENTS;
       pop.innerHTML = `
         <p class="popover__title">${escape(isClass ? session.name : type.name)}</p>
-        ${isClass ? "" : `
-          <div class="popover__group" role="group" aria-label="How many times its scores count in the CO model">
-            <span class="popover__co">Counts in the CO model</span>
-            ${MULTIPLIERS.map((n) => `<button type="button" class="chip" data-multiplier="${n}" aria-pressed="${n === type.multiplier}">×${n}</button>`).join("")}
-          </div>`}
-        <div class="popover__group" role="group" aria-label="Move">
-          <span class="popover__co">Move</span>
-          <button type="button" class="chip" data-move="-1" ${i === 0 ? "disabled" : ""}>← Earlier</button>
-          <button type="button" class="chip" data-move="1" ${i === c.sessions.length - 1 ? "disabled" : ""}>Later →</button>
+        <div class="popover__group" role="group" aria-label="Weight: how many times its scores count">
+          <span class="popover__co">Weight${isClass ? " of every class" : ""}</span>
+          ${MULTIPLIERS.map((n) => `<button type="button" class="chip" data-multiplier="${n}" aria-pressed="${n === type.multiplier}">×${n}</button>`).join("")}
         </div>
-        <div class="popover__group" role="group" aria-label="Add after this">
-          <span class="popover__co">Add after</span>
-          <button type="button" class="chip" data-insert="class">+ Class</button>
-          <button type="button" class="chip" data-insert="assignment" ${full ? "disabled" : ""}>+ Assignment</button>
-        </div>
-        <button type="button" class="popover__remove" data-remove>Remove ${isClass ? "class" : "assignment"}${store.scoresIn(id).length ? " and its scores" : ""}</button>`;
+        <button type="button" class="popover__remove" data-remove>Remove ${isClass ? "class" : "assignment"}${store.scoresIn(id).length ? " and its scores" : ""}</button>
+        <p class="popover__fine">Weights only influence the CO model.</p>`;
       pop.onclick = (e) => {
         const button = e.target.closest("button");
         if (!button || button.disabled) return;
         if (button.dataset.multiplier) store.setMultiplier(type.id, Number(button.dataset.multiplier));
-        else if (button.dataset.move) store.moveSession(id, Number(button.dataset.move));
-        else if (button.dataset.insert === "class") return void (store.insertClass(i), closePopover());
-        else if (button.dataset.insert === "assignment") return void (store.addAssignment(freshAssignment(), i), closePopover());
         else if ("remove" in button.dataset) return void (store.removeSession(id), closePopover());
         fill(pop);
-        pop.querySelector(`[data-move="${button.dataset.move}"]:not(:disabled), [data-multiplier="${button.dataset.multiplier}"]`)?.focus();
+        pop.querySelector(`[data-multiplier="${button.dataset.multiplier}"]`)?.focus();
       };
     });
   }
@@ -204,11 +190,19 @@ export function createTimeline(svg, store, { editable = false } = {}) {
   function sessionHandle(g, session) {
     const handle = g.append("g").attr("class", "tl-handle").attr("transform", `translate(0,${AXIS_Y})`);
     let dragged = false;
-    asButton(handle, `${session.name}: drag along the line to move it, or open its menu`, (el) => {
+    asButton(handle, `${session.name}: drag along the line (or use the arrow keys) to move it, or open its menu`, (el) => {
       if (dragged) return void (dragged = false);
       editSession(session.id, el);
     });
     handle.append("circle").attr("r", 7);
+    // From the keyboard, the arrow keys move it.
+    handle.on("keydown.move", (e) => {
+      const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (!by) return;
+      e.preventDefault();
+      store.moveSession(session.id, by);
+      layer.selectAll("g.session").filter((d) => d.id === session.id).select(".tl-handle").node()?.focus();
+    });
     const node = g.node();
     const toView = (e) => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()).x;
     handle.on("pointerdown", (e) => {
@@ -236,15 +230,6 @@ export function createTimeline(svg, store, { editable = false } = {}) {
       handle.node().addEventListener("pointermove", move);
       handle.node().addEventListener("pointerup", up);
     });
-  }
-
-  /** A "×" on a session (shown when pointing at it) that removes it, with its scores. */
-  function removeButton(g, session, x, y) {
-    const isClass = session.type === "class";
-    const b = g.append("g").attr("class", "tl-remove").attr("transform", `translate(${x},${y})`);
-    asButton(b, `Remove ${isClass ? session.name : typeOf(session.type).name}${store.scoresIn(session.id).length ? " and its scores" : ""}`, () => store.removeSession(session.id));
-    b.append("circle").attr("r", 8);
-    b.append("text").text("×");
   }
 
   /** Where a new session can go: before, between and after the sessions on the line. */
@@ -412,12 +397,16 @@ export function createTimeline(svg, store, { editable = false } = {}) {
         if (session.type === "class") drawClass(g, session, state(i));
         const half = session.type === "class" ? null : drawAssignment(g, session, state(i));
         if (editable) {
-          // The "×" sits just under the line for a class, and on the card's corner for an assignment.
-          removeButton(g, session, half ?? 0, half === null ? AXIS_Y + 20 : AXIS_Y + 22);
+          // Clicking the session itself (not one of its scores) opens its menu; a class is given a strip to click.
+          if (half === null) g.insert("rect", ":first-child").attr("class", "tl-hit").attr("x", -12).attr("y", AXIS_Y - STEM).attr("width", 24).attr("height", STEM);
+          g.on("click", (e) => {
+            if (e.target.closest(".tl-token, .tl-slot, .tl-handle")) return;
+            editSession(session.id, g.select(".tl-handle").node());
+          });
           sessionHandle(g, session);
         }
         else if (state(i) === "future") asButton(g, `${session.name} hasn't happened yet`, shake).attr("aria-disabled", "true");
-        if (editable || state(i) !== "future") g.attr("tabindex", null).attr("role", null).attr("aria-label", null).on("click", null).on("keydown", null);
+        if (!editable && state(i) !== "future") g.attr("tabindex", null).attr("role", null).attr("aria-label", null).on("click", null).on("keydown", null);
       })
       .transition(t)
       .attr("transform", (d, i) => `translate(${xs[i]},0)`);

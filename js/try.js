@@ -1,19 +1,22 @@
 // Entry point for the Try It Yourself page: both models' diagrams of an example course, above its timeline.
 // The course is edited on the timeline: scores (click one, or a "+" slot), and the sessions themselves (drag one along
-// the line to move it, drag a hollow class or assignment from its right onto it to add one, a session's "×" removes it, and its
-// handle opens its menu, which also sets how many times an assignment counts). Beneath the timeline, toggles open the
-// preset examples and a panel for renaming the assignments, LO/HCs and COs.
-// Shares are dragged in the bars beneath each diagram (the CO model also shows each LO's share, which follows from its
-// scores). Pointing at a score on the timeline lights it up wherever it lands in the diagrams, and the other way round;
-// clicking a score in a diagram opens it on the timeline. Either model can be shown alone or both side by side, drawn as
-// bins or, as an alternate style, as pies, whose weights are dragged around their ring instead of in bars.
+// the line to move it, drag a hollow class or assignment from its right onto it to add one, and click one for its menu:
+// its weight, or removing it). Beneath the timeline, toggles switch to the alternate style, open the preset examples,
+// and open a panel for renaming the assignments, LO/HCs and COs.
+// Shares are dragged in the bars beneath each diagram (the CO model also shows each LO/HC's share, which follows from
+// its scores). Beside each diagram, a key shows where its scores came from (js/origin-key.js): pointing at an origin
+// there lights up all its scores, in both diagrams and on the timeline. Pointing at one score (on the timeline or in a
+// diagram) lights up just that score, everywhere it lands; clicking a score in a diagram opens it on the timeline.
+// Either model can be shown alone or both side by side, drawn as bins or, as the alternate style, as ring diagrams,
+// whose weights are dragged around their ring instead of in bars.
 
 import { createStore } from "./store.js";
 import { createChart } from "./chart.js";
 import { createWeightBar } from "./weights.js";
 import { createTimeline } from "./timeline.js";
 import { TRY, assessmentTypeFrame, coFrame } from "./scenes.js";
-import { VARIANTS, VARIANT_VIEW } from "./variants.js";
+import { VARIANTS, VARIANT_VIEW, PIE, contributions, originsOf } from "./variants.js";
+import { drawOriginKey, showTip } from "./origin-key.js";
 import { ringControl } from "./ring.js";
 import { assessmentTypeModel, coModel, format } from "./grading.js";
 import { mellowFill } from "./palette.js";
@@ -34,8 +37,9 @@ const MODELS = {
   co: { frame: coFrame, grade: (c) => coModel(c).final },
 };
 
-let style = "bins"; // or "pie"
-let lit = null; // the id of the score pointed at
+let style = "bins"; // or "pie" (the ring diagram)
+let lit = null; // what is pointed at: { score } (an id), or { model, origin } (a place in originsOf), or nothing
+const RING_CROP = 56; // the ring diagram leaves off the room above it kept for a title
 
 const panels = [...section.querySelectorAll(".panel[data-model]")].map((el) => {
   const model = el.dataset.model;
@@ -43,9 +47,11 @@ const panels = [...section.querySelectorAll(".panel[data-model]")].map((el) => {
   const pie = el.querySelector(".panel__pie");
   ringControl(pie, store, model);
   const pieChart = createChart(pie, VARIANT_VIEW);
-  pie.setAttribute("viewBox", `0 56 ${VARIANT_VIEW.w} ${VARIANT_VIEW.h - 56}`); // without the room left for a title
+  pie.setAttribute("viewBox", `0 ${RING_CROP} ${VARIANT_VIEW.w} ${VARIANT_VIEW.h - RING_CROP}`);
   return {
     el, model, bins, pie, pieChart,
+    key: el.querySelector(".origin-key"),
+    tip: el.querySelector(".key-tip"),
     binsChart: createChart(bins, TRY.view),
     shares: el.querySelector(".shares"),
     label: el.querySelector(".panel__grade-label"),
@@ -68,7 +74,31 @@ function render() {
     p.grade.textContent = format(grade);
     p.grade.style.background = grade === null ? "" : mellowFill(grade);
   });
+  drawKeys();
   light();
+}
+
+/**
+ * Each key: beside the bins and as tall as them, its bar running from their floor to their top (they're drawn at the
+ * foot of their svg, keeping their shape); or beneath the ring diagram, its bar as wide as the ring (centred in its svg),
+ * so the ring can take the whole width.
+ */
+function drawKeys() {
+  panels.forEach((p) => {
+    const box = (style === "bins" ? p.bins : p.pie).getBoundingClientRect();
+    if (!box.width) return;
+    const course = store.get();
+    if (style === "bins") {
+      const scale = Math.min(box.width / TRY.view.w, box.height / TRY.view.h);
+      const top = box.height - TRY.view.h * scale;
+      drawOriginKey(p.key, p.model, course, { from: top + TRY.span.base * scale, to: top + TRY.span.top * scale, height: box.height, plain: true });
+    } else {
+      const h = VARIANT_VIEW.h - RING_CROP;
+      const scale = Math.min(box.width / VARIANT_VIEW.w, box.height / h);
+      const left = (box.width - VARIANT_VIEW.w * scale) / 2 + box.left - p.key.getBoundingClientRect().left;
+      drawOriginKey(p.key, p.model, course, { from: left + (PIE.cx - PIE.r) * scale, to: left + (PIE.cx + PIE.r) * scale, below: true, plain: true });
+    }
+  });
 }
 
 let bars = [];
@@ -104,7 +134,11 @@ function alignShares() {
     p.shares.style.width = `${TRY.area.w * scale}px`;
   });
 }
-new ResizeObserver(alignShares).observe(section.querySelector(".panels"));
+new ResizeObserver(() => {
+  alignShares();
+  drawKeys();
+  light();
+}).observe(section.querySelector(".panels"));
 
 /* ---------- Lighting up a score, on the timeline and in the diagrams ---------- */
 
@@ -115,29 +149,73 @@ function scoreOf(el) {
   return el?.closest?.("path.slice")?.__data__?.score ?? null;
 }
 
-function light() {
-  panels.forEach((p) => {
-    for (const svg of [p.bins, p.pie]) svg.classList.toggle("is-lighting", lit !== null);
-    p.bins.querySelectorAll("g.token").forEach((g) => g.classList.toggle("is-lit", (g.__data__.copyOf ?? g.__data__.key) === lit));
-    p.pie.querySelectorAll("path.slice").forEach((path) => path.classList.toggle("is-lit", path.__data__.score === lit));
-  });
-  timelineSvg.classList.toggle("is-lighting", lit !== null);
-  timelineSvg.querySelectorAll(".tl-token").forEach((g) => g.classList.toggle("is-lit", g.dataset.score === lit));
+/** The ids of the scores from one origin of a model: an LO/HC (Assessment Type Model) or an assessment (CO Model). */
+function scoresFrom(model, origin) {
+  const course = store.get();
+  const id = originsOf(model, course)[origin]?.id;
+  const typeOf = new Map(course.sessions.map((s) => [s.id, s.type]));
+  return new Set(course.scores.filter((s) => (model === "at" ? s.lo : typeOf.get(s.session)) === id).map((s) => s.id));
 }
 
-function show(id) {
-  if (id === lit) return;
-  lit = id;
+function light() {
+  const ids = !lit ? new Set() : lit.score ? new Set([lit.score]) : scoresFrom(lit.model, lit.origin);
+  panels.forEach((p) => {
+    for (const svg of [p.bins, p.pie]) svg.classList.toggle("is-lighting", lit !== null);
+    p.bins.querySelectorAll("g.token").forEach((g) => g.classList.toggle("is-lit", ids.has(g.__data__.copyOf ?? g.__data__.key)));
+    p.pie.querySelectorAll("path.slice").forEach((path) => path.classList.toggle("is-lit", ids.has(path.__data__.score)));
+    // The origin pointed at stands out in its own key.
+    const own = lit?.model === p.model && lit.origin !== undefined;
+    p.key.classList.toggle("is-lighting", own);
+    p.key.querySelectorAll("[data-origin]").forEach((g) => g.classList.toggle("is-lit", own && Number(g.dataset.origin) === lit.origin));
+  });
+  timelineSvg.classList.toggle("is-lighting", lit !== null);
+  timelineSvg.querySelectorAll(".tl-token").forEach((g) => g.classList.toggle("is-lit", ids.has(g.dataset.score)));
+}
+
+const same = (a, b) => a === b || (a && b && a.score === b.score && a.model === b.model && a.origin === b.origin);
+
+function show(next) {
+  if (same(next, lit)) return;
+  lit = next;
   light();
 }
 
-timelineSvg.addEventListener("pointerover", (e) => show(e.target.closest(".tl-token")?.dataset.score ?? null));
+const pointedScore = (el) => {
+  const id = el.closest(".tl-token")?.dataset.score;
+  return id ? { score: id } : null;
+};
+timelineSvg.addEventListener("pointerover", (e) => show(pointedScore(e.target)));
 timelineSvg.addEventListener("pointerleave", () => show(null));
-timelineSvg.addEventListener("focusin", (e) => show(e.target.closest(".tl-token")?.dataset.score ?? null));
+timelineSvg.addEventListener("focusin", (e) => show(pointedScore(e.target)));
 timelineSvg.addEventListener("focusout", () => show(null));
 
+// Pointing at an origin in a key lights up all its scores, with a label by the pointer saying what it carries.
+panels.forEach((p) => {
+  const point = (e) => {
+    const item = e.target.closest("[data-origin]");
+    if (!item) return hideTip(p);
+    const origin = Number(item.dataset.origin);
+    show({ model: p.model, origin });
+    showTip(p.tip, p.el, e, contributions(p.model, store.get())[origin]);
+  };
+  p.key.addEventListener("pointermove", point);
+  p.key.addEventListener("focusin", point);
+  p.key.addEventListener("pointerleave", () => hideTip(p));
+  p.key.addEventListener("focusout", () => hideTip(p));
+});
+
+function hideTip(p) {
+  p.tip.hidden = true;
+  show(null);
+}
+
+// Pointing at a score in a diagram lights up just that score, in both diagrams and on the timeline.
 const diagrams = section.querySelector(".panels");
-diagrams.addEventListener("pointerover", (e) => show(scoreOf(e.target)));
+diagrams.addEventListener("pointerover", (e) => {
+  if (e.target.closest(".origin-key")) return;
+  const id = scoreOf(e.target);
+  show(id ? { score: id } : null);
+});
 diagrams.addEventListener("pointerleave", () => show(null));
 // Clicking a score in a diagram opens it on the timeline, to change or remove it.
 diagrams.addEventListener("click", (e) => {
@@ -204,7 +282,10 @@ function setStyle(next) {
     p.pie.toggleAttribute("hidden", style !== "pie");
   });
   section.classList.toggle("sandbox--pie", style === "pie");
+  panels.forEach((p) => p.key.removeAttribute("style")); // drawn afresh, beside or beneath
   alignShares();
+  drawKeys();
+  light();
 }
 
 function renderPresets() {
