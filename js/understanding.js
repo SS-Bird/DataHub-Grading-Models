@@ -7,8 +7,9 @@
 // `overall` (then the categories close up into one, in the colour of the overall grade) and `unfold`
 // (the semester from its start). A frame may carry the `grade` and `course` it shows, which the grade beside the diagram
 // and the weight bars then follow, and `note` to show the note on what the area means.
-// A scene marked `waiting` shows its diagram lower down, as if it sat on the page beneath the photo: it rises with the
-// scroll, reaching its place as the next step reaches the reading line.
+// A scene with `waiting` shows its diagram lower down, as if it sat on the page beneath the photo: it rises with the
+// scroll, reaching its place as the next step reaches the reading line, or that much of the screen's height (`waiting`)
+// after, which leaves a gap that much bigger between the photo and the diagram.
 // The weight bars sit beneath the diagram, lined up with its bins so they name them.
 
 import { createStore } from "./store.js";
@@ -194,7 +195,7 @@ const STORIES = {
       photos: { show: "photo photo-right", frames: () => NOTHING },
       // The circles sit beneath the photo, already in a row in their bins' order, rising with the scroll,
       // ready to grow into the diagram.
-      photo: { show: "photo", float: true, waiting: true, frames: (c) => inRow(byMedium(c), atDiagram(c)) },
+      photo: { show: "photo", float: true, waiting: 0, frames: (c) => inRow(byMedium(c), atDiagram(c)) },
       circles: { float: true, frames: (c) => inRow(byMedium(c), atDiagram(c)) },
       diagram: {
         show: "bar",
@@ -221,7 +222,7 @@ const STORIES = {
     scenes: {
       // The network sits beneath the photo, rising with the scroll: each CO a hub over its bin, its LOs/HCs beneath
       // it, and their scores beneath them.
-      photo: { show: "photo", waiting: true, frames: network },
+      photo: { show: "photo", waiting: 0.5, frames: network },
       circles: { frames: network },
       // The network grows straight into the diagram: the bins appear beneath it, then the scores drop into them.
       diagram: {
@@ -357,15 +358,17 @@ function createStory(section, { view, span = ALONE_SPAN, scenes }) {
 
   // The diagram keeps pace with the step after the waiting scene, as if on the page with it, until that step reaches
   // the reading line and the diagram is in place; meanwhile the photo it replaces fades.
-  const waitingAt = steps.findIndex((s) => scenes[s.dataset.scene].waiting);
+  const waitingAt = steps.findIndex((s) => "waiting" in scenes[s.dataset.scene]);
   if (waitingAt < 0 || !steps[waitingAt + 1]) return;
+  const gap = scenes[steps[waitingAt].dataset.scene].waiting;
   const next = steps[waitingAt + 1];
   const photo = figure.querySelector(".photo--left, .story__photo");
   const reading = stacked ? 0.75 : 0.5;
   function slide() {
     const vh = window.innerHeight;
-    const below = Math.max(0, next.getBoundingClientRect().top - reading * vh);
-    const p = Math.min(1, Math.max(0, 1 - below / (vh * (1 - reading))));
+    const top = next.getBoundingClientRect().top;
+    const below = Math.max(0, top - (reading - gap) * vh);
+    const p = Math.min(1, Math.max(0, (vh - top) / (vh * (1 - reading)))); // how far the photo has faded
     svg.style.translate = below ? `0 ${below}px` : "";
     if (photo) photo.style.opacity = p > 0 && p < 1 ? 1 - p : "";
   }
