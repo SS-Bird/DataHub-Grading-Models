@@ -26,6 +26,7 @@ import { plainPresets } from "./data.js";
 import { attachSuggestions } from "./suggest.js";
 import { loadCatalog, searchCatalog } from "./catalog.js";
 import { saveExample } from "./saved-example.js";
+import { createGuide } from "./guide.js";
 
 const escape = (text) => text.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
 
@@ -33,11 +34,13 @@ const page = document.querySelector(".page");
 const section = document.querySelector(".sandbox");
 const store = createStore(plainPresets);
 const timelineSvg = section.querySelector(".sandbox__timeline svg");
-// Naming an LO/HC (renaming one, or adding one from a score's menu) suggests Minerva's, found by name or course code
-// ("ss154"), and shown as "#TimeSeriesAnalysis".
+// Naming an LO/HC (renaming one, or adding one from a score's menu) suggests Minerva's LOs, found by name or course
+// code ("ss154"), and shown as "#TimeSeriesAnalysis"; naming a CO suggests Minerva's COs ("Econometrics and Economic Systems").
 let catalog = [];
 loadCatalog().then((entries) => (catalog = entries));
-const searchLOs = (query) => searchCatalog(catalog, query).map((e) => ({ value: e.tag, label: e.tag, note: e.course }));
+const suggestions = (kind) => (query) => searchCatalog(catalog, kind, query).map((e) => ({ value: e.tag, label: escape(e.tag), note: e.code }));
+const searchLOs = suggestions("LO");
+const searchCOs = suggestions("CO");
 
 const timeline = createTimeline(timelineSvg, store, { editable: true, searchLOs });
 
@@ -313,6 +316,7 @@ const structure = section.querySelector(".structure");
 const MULTIPLIERS = [1, 2, 3, 4, 5];
 
 attachSuggestions(structure, "[data-rename='lo'], .structure__add-lo", searchLOs);
+attachSuggestions(structure, "[data-rename='outcome']", searchCOs);
 
 /** A field for one name; `kind` and `id` say what it renames. */
 const field = (kind, id, name, label, cls = "") => `<input class="${cls}" value="${escape(name)}" data-rename="${kind}" data-id="${escape(id)}" aria-label="${escape(label)}">`;
@@ -324,9 +328,10 @@ function renderStructure() {
   const focused = structure.contains(document.activeElement) ? { ...document.activeElement.dataset } : null;
   const course = store.get();
   const los = course.outcomes.flatMap((o) => o.los);
+  // Assignments (name, weight, remove), then the COs side by side, each with its LO/HCs, and a button to add a CO
+  // beneath them. A row's "×" shows when the row is pointed at (or tabbed into).
   structure.innerHTML = `
-    <div class="structure__group">
-      <p class="side__title structure__head"><span>Assignments</span><span>Weight</span></p>
+    <div class="structure__group" role="group" aria-label="Assignments and their weights">
       ${course.assessmentTypes.map((t) => `
         <div class="structure__row">
           ${t.id === "class" ? `<span class="structure__fixed">${escape(t.name)}</span>` : field("assignment", t.id, t.name, `Name of ${t.name}`)}
@@ -337,21 +342,24 @@ function renderStructure() {
         </div>`).join("")}
       <p class="structure__fine">Add an assignment or class by dragging it onto the timeline. Weights only influence the CO model.</p>
     </div>
+    <div class="structure__cos">
+    <div class="structure__co-list">
     ${course.outcomes.map((co) => `
-      <div class="structure__group">
-        <p class="side__title">CO and its LO/HCs</p>
+      <div class="structure__group" role="group" aria-label="${escape(co.name)} and its LO/HCs">
         <div class="structure__row">
-          ${field("outcome", co.id, co.name, `Name of ${co.name}`, "structure__co")}
+          ${field("outcome", co.id, co.name, `Name of ${co.name}: type to search Minerva's COs`, "structure__co")}
           ${course.outcomes.length > 1 ? removeButton("data-remove-outcome", co.id, co.name) : ""}
         </div>
         ${co.los.map((lo) => `
           <div class="structure__row">
-            ${field("lo", lo, lo, `Name of ${lo}: type to search Minerva's LOs and HCs`)}
+            ${field("lo", lo, lo, `Name of ${lo}: type to search Minerva's LOs`)}
             ${los.length > 1 ? removeButton("data-remove-lo", lo, lo) : ""}
           </div>`).join("")}
         <input class="structure__add-lo" data-outcome="${escape(co.id)}" placeholder="+ Add an LO/HC" aria-label="Add an LO/HC to ${escape(co.name)}: type its name or course code" ${los.length >= MAX_LOS ? "disabled" : ""}>
       </div>`).join("")}
-    <button type="button" class="structure__add" data-add-outcome ${course.outcomes.length >= MAX_OUTCOMES ? "disabled" : ""}>+ Add a CO</button>`;
+    </div>
+    <button type="button" class="structure__add" data-add-outcome ${course.outcomes.length >= MAX_OUTCOMES ? "disabled" : ""}>+ Add a CO</button>
+    </div>`;
   if (!focused) return;
   const again = focused.rename
     ? structure.querySelector(`[data-rename="${focused.rename}"][data-id="${CSS.escape(focused.id)}"]`)
@@ -469,6 +477,34 @@ store.subscribe(() => {
   renderPresets();
   renderStructure();
 });
+
+/* ---------- Guides ---------- */
+
+createGuide(section.querySelector(".guide-button"), [
+  {
+    title: "How to set up an example",
+    steps: [
+      { target: ".sandbox__timeline svg", text: "This is the semester. Classes sit above the line, assignments hang below it, and the shaded part has happened so far." },
+      { target: ".tl-slot", text: "Click a <strong>+</strong> to add a score: choose its value (0–5) and its LO/HC." },
+      { target: ".tl-token", text: "Click a score to change or remove it." },
+      { target: ".tl-new", text: "Drag a class or an assignment onto the line to add one. Drag a session's dot to move it; click a session to change its weight or remove it." },
+      { target: ".structure", text: "Rename assignments, COs and LO/HCs, set weights, and add LO/HCs and COs here. Start typing a name to search Minerva's." },
+      { target: ".shares .weights__bar", text: "Drag the edges between categories to change their share of the grade." },
+      { target: ".sandbox__presets", text: "Or start from a preset example." },
+    ],
+  },
+  {
+    title: "How to read the diagrams",
+    steps: [
+      { target: ".panel__bins, .panel__pie", text: "Each bin is a category: an assessment type in the Assessment Type Model, a CO in the CO Model. Its width is its share of the grade." },
+      { target: ".panel__bins, .panel__pie", text: "Each band is one score, coloured by its value. A bin is always full, so the more scores it holds, the less each one counts." },
+      { target: ".panel__grade", text: "The grade so far: each bin's average, weighted by its share." },
+      { target: ".origin-key", text: "Where the scores came from. Point at one to light up its scores everywhere." },
+      { target: ".panel__worths", text: "How much of the grade each LO/HC and each assignment carries." },
+      { target: ".sandbox__play", text: "Melt each bin into its average, play the semester from its start, or switch to the ring diagram." },
+    ],
+  },
+]);
 
 setMode(page.dataset.mode);
 setStyle(style);

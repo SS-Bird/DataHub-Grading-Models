@@ -1,399 +1,454 @@
-course,lo,title
-AH,DiscussionLead,
-AH,OutcomeAnalysis,
-AH,Participation,
-AH-PEL,Assumptions,
-AH-PEL,Challenges,
-AH-PEL,DistinctionsDefinitions,
-AH-PEL,EmpiricalNormative,
-AH-PEL,IdentityDifference,
-AH-PEL,Implications,
-AH-PEL,Justice,
-AH-PEL,MoralStatus,
-AH-PEL,RelationalEthics,
-AH,QualityDeliverables,
-AH,SocialFrames,
-AH110,GlobalPast,Global History
-AH110,GlobalRuptures,Global History
-AH110,Glocalization,Global History
-AH110,HistoricalArgument,Global History
-AH110,HistoricalDebate,Global History
-AH110,HistoricalPerspective,Global History
-AH110,HistoricalSilences,Global History
-AH110,IdentityAndDifference,Global History
-AH110,PrimarySources,Global History
-AH110,SocialOrder,Global History
-AH111,PowerCritique,"Morality, Identity, and Justice"
-AH112,ArtContext,The Arts and Social Change
-AH112,ArtTheories,The Arts and Social Change
-AH112,BodiesTheories,The Arts and Social Change
-AH112,CommunitiesTheories,The Arts and Social Change
-AH112,MediaAnalysis,The Arts and Social Change
-AH112,PowerTheories,The Arts and Social Change
-AH112,Process,The Arts and Social Change
-AH113,CoEvolution,Dynamics of Design
-AH113,DesignAgents,Dynamics of Design
-AH113,DesignForWhom,Dynamics of Design
-AH113,DesignLogics,Dynamics of Design
-AH142,HistoricalArguments,The Craft of Historical Analysis
-AH142,HistoricalNarrative,The Craft of Historical Analysis
-AH142,HistoricalSilences,The Craft of Historical Analysis
-AH142,HistoricizeHistory,The Craft of Historical Analysis
-AH142,HistoryLenses,The Craft of Historical Analysis
-AH142,HistoryRepos,The Craft of Historical Analysis
-AH142,PrimarySources,The Craft of Historical Analysis
-AH142,ProfessionalStandards,The Craft of Historical Analysis
-AH144,Assumptions,"Ethical Worldviews, Moral Dilemmas"
-AH144,CaseAnalysis,"Ethical Worldviews, Moral Dilemmas"
-AH144,DD,"Ethical Worldviews, Moral Dilemmas"
-AH144,EthicalTheory,"Ethical Worldviews, Moral Dilemmas"
-AH144,GoodLife,"Ethical Worldviews, Moral Dilemmas"
-AH144,MoralObligations,"Ethical Worldviews, Moral Dilemmas"
-AH144,PhilContext,"Ethical Worldviews, Moral Dilemmas"
-AH144,SustainabilityGoals,"Ethical Worldviews, Moral Dilemmas"
-AH146,FramingDisciplines,Decoding Art and Literature
-AH146,InterpretingForms,Decoding Art and Literature
-AH146,QualityDeliverables,Decoding Art and Literature
-AH146,ReadingSigns,Decoding Art and Literature
-AH146,ReadingStructures,Decoding Art and Literature
-AH152,CollectiveIdentitiesInHistory,Comparing Societies and Histories: The Impact of Time and Place
-AH152,ComparativeUses,Comparing Societies and Histories: The Impact of Time and Place
-AH152,CriticalCaseStudy,Comparing Societies and Histories: The Impact of Time and Place
-AH152,HistoricalArguments,Comparing Societies and Histories: The Impact of Time and Place
-AH152,HistoricalSources,Comparing Societies and Histories: The Impact of Time and Place
-AH152,HistoryScales,Comparing Societies and Histories: The Impact of Time and Place
-AH152,IdeasAndSociety,Comparing Societies and Histories: The Impact of Time and Place
-AH152,SocietyAndHistoryMethods,Comparing Societies and Histories: The Impact of Time and Place
-AH152,StructureAndAgency,Comparing Societies and Histories: The Impact of Time and Place
-AH154,CaseAnalysis,Law and Ethics from a Global Perspective
-AH154,Constitutions,Law and Ethics from a Global Perspective
-AH154,DomesticLaw,Law and Ethics from a Global Perspective
-AH154,InternationalLaw,Law and Ethics from a Global Perspective
-AH154,LegalAuthority,Law and Ethics from a Global Perspective
-AH154,Rights,Law and Ethics from a Global Perspective
-AH156,EconomicContexts,Socioeconomic Influences on Art and Literature
-AH156,DigitalViz,Socioeconomic Influences on Art and Literature
-AH156,Historiographies,Socioeconomic Influences on Art and Literature
-AH156,SocialContexts,Socioeconomic Influences on Art and Literature
-AH156,TechnologicalContexts,Socioeconomic Influences on Art and Literature
-AH162,DigitalHistory,Public and Applied History
-AH162,HistoricalArguments,Public and Applied History
-AH162,HistoricalEthics,Public and Applied History
-AH162,HistoricalGenres,Public and Applied History
-AH162,HistoryAndIdentity,Public and Applied History
-AH162,HistoryAndMemory,Public and Applied History
-AH162,HistoryAndPower,Public and Applied History
-AH162,HistoryDeliverables,Public and Applied History
-AH162,PrimarySources,Public and Applied History
-AH162,PublicHistory,Public and Applied History
-AH164,Assumptions,Social and Political Philosophy
-AH164,BoundariesBorders,Social and Political Philosophy
-AH164,Curation,Social and Political Philosophy
-AH164,DesignLogics,Social and Political Philosophy
-AH164,DiscussionLead,Social and Political Philosophy
-AH164,JustifiedPosition,Social and Political Philosophy
-AH164,LibertyEquality,Social and Political Philosophy
-AH164,Navigation,Social and Political Philosophy
-AH164,NormativeContext,Social and Political Philosophy
-AH164,OutcomeAnalysis,Social and Political Philosophy
-AH164,PoliticalRepresentation,Social and Political Philosophy
-AH164,TransitionRepair,Social and Political Philosophy
-AH166,ArtLitDeliverables,Artistic Communication from Page to Practice
-AH166,ExpressArt,Artistic Communication from Page to Practice
-AH166,HumorComm,Artistic Communication from Page to Practice
-AH166,MediumTheories,Artistic Communication from Page to Practice
-AH166,PracticumDeliverables,Artistic Communication from Page to Practice
-AH166,ProduceArt,Artistic Communication from Page to Practice
-CS,ComputationalTools,
-CS110,AlgoStratDataStruct,Problem Solving with Data Structures and Algorithms
-CS110,CodeReadability,Problem Solving with Data Structures and Algorithms
-CS110,ComplexityAnalysis,Problem Solving with Data Structures and Algorithms
-CS110,ComputationalCritique,Problem Solving with Data Structures and Algorithms
-CS110,PythonProgramming,Problem Solving with Data Structures and Algorithms
-CS111,Differentiation,Single and Multivariable Calculus
-CS111,Integration,Single and Multivariable Calculus
-CS111,LimitsContinuity,Single and Multivariable Calculus
-CS113,LinearSystems,Theory and Applications of Linear Algebra
-CS113,Transformations,Theory and Applications of Linear Algebra
-CS113,Vectors,Theory and Applications of Linear Algebra
-CS114,MathTools,"Probability, Statistics, and the Structure of Randomness"
-CS114,ModelSelection,"Probability, Statistics, and the Structure of Randomness"
-CS114,ParameterEstimation,"Probability, Statistics, and the Structure of Randomness"
-CS130,DecisionAnalysis,Statistical Modeling: Prediction and Causal Inference
-CS130,DecisionBrief,Statistical Modeling: Prediction and Causal Inference
-CS130,DecisionData,Statistical Modeling: Prediction and Causal Inference
-CS130,DecisionDesign,Statistical Modeling: Prediction and Causal Inference
-CS130,DecisionInference,Statistical Modeling: Prediction and Causal Inference
-CS130,DecisionQuestion,Statistical Modeling: Prediction and Causal Inference
-CS130,DecisionReview,Statistical Modeling: Prediction and Causal Inference
-CS130,DecisionTheory,Statistical Modeling: Prediction and Causal Inference
-CS142,Automata,Theory of Computation
-CS142,Complexity,Theory of Computation
-CS142,Computability,Theory of Computation
-CS144,Calculus,Real Analysis
-CS144,RealNumbers,Real Analysis
-CS144,Sequences,Real Analysis
-CS146,AnalyticalApproximation,Computational Methods for Bayesian Statistics
-CS146,ModelDebugging,Computational Methods for Bayesian Statistics
-CS146,SamplingApproximation,Computational Methods for Bayesian Statistics
-CS152,AICoding,Harnessing Artificial Intelligence Algorithms
-CS152,AIConcepts,Harnessing Artificial Intelligence Algorithms
-CS152,AILogic,Harnessing Artificial Intelligence Algorithms
-CS152,Robotics,Harnessing Artificial Intelligence Algorithms
-CS152,Search,Harnessing Artificial Intelligence Algorithms
-CS154,DiffEq,Analytical and Numerical Methods in Differential Equations
-CS154,LinAlg,Analytical and Numerical Methods in Differential Equations
-CS154,NumAnalysis,Analytical and Numerical Methods in Differential Equations
-CS156,MLCode,Finding Patterns in Data with Machine Learning
-CS156,MLDevelopment,Finding Patterns in Data with Machine Learning
-CS156,MLExplaination,Finding Patterns in Data with Machine Learning
-CS156,MLFlexibility,Finding Patterns in Data with Machine Learning
-CS156,MLMath,Finding Patterns in Data with Machine Learning
-CS162,Abstraction,Software Development: Building Powerful Applications
-CS162,Agile,Software Development: Building Powerful Applications
-CS162,Communication,Software Development: Building Powerful Applications
-CS162,Deployment,Software Development: Building Powerful Applications
-CS162,SeparationOfConcerns,Software Development: Building Powerful Applications
-CS162,SQL,Software Development: Building Powerful Applications
-CS162,Testing,Software Development: Building Powerful Applications
-CS162,WebStandards,Software Development: Building Powerful Applications
-CS164,ConstrainedAnalytic,Optimization Methods
-CS164,ConstrainedNumerical,Optimization Methods
-CS164,UnconstrainedAnalytic,Optimization Methods
-CS164,UnconstrainedNumerical,Optimization Methods
-CS166,EmpiricalAnalysis,Modeling and Analysis of Complex Systems
-CS166,PythonImplementation,Modeling and Analysis of Complex Systems
-CS166,TheoreticalAnalysis,Modeling and Analysis of Complex Systems
-CS312,DecisionAnalysis,Knowledge: Information Based Decisions
-CS312,DecisionBrief,Knowledge: Information Based Decisions
-CS312,DecisionData,Knowledge: Information Based Decisions
-CS312,DecisionDesign,Knowledge: Information Based Decisions
-CS312,DecisionInference,Knowledge: Information Based Decisions
-CS312,DecisionQuestion,Knowledge: Information Based Decisions
-CS312,DecisionReview,Knowledge: Information Based Decisions
-CS312,DecisionTheory,Knowledge: Information Based Decisions
-NS,MeasuringMonitoring,
-NS,SocialFrames,
-NS110L,BioApplications,Physics of Life
-NS110L,ConservationLaws,Physics of Life
-NS110L,FieldsForcesMotion,Physics of Life
-NS110L,Fluids,Physics of Life
-NS110L,HCScores,Physics of Life
-NS110L,ThermoLaws,Physics of Life
-NS110L,WaveMechanics,Physics of Life
-NS110U,ConservationAndMotion,Physics of the Universe
-NS110U,DA,Physics of the Universe
-NS110U,EMFieldsForceMotion,Physics of the Universe
-NS110U,HCScores,Physics of the Universe
-NS110U,MathMethods,Physics of the Universe
-NS110U,NewtonianGravity,Physics of the Universe
-NS110U,NewtonsLaws,Physics of the Universe
-NS110U,QuantProfessionalism,Physics of the Universe
-NS110U,SREffects,Physics of the Universe
-NS111,AnalyticalTools,Implications of Earth's Cycles
-NS111,ClimateRegulation,Implications of Earth's Cycles
-NS111,ElementsToMinerals,Implications of Earth's Cycles
-NS111,ManagingResources,Implications of Earth's Cycles
-NS111,OriginAndEvolutionOfLife,Implications of Earth's Cycles
-NS111,PlanetaryFormation,Implications of Earth's Cycles
-NS111,PlateTectonics,Implications of Earth's Cycles
-NS111,Redox,Implications of Earth's Cycles
-NS111,SystemsThinking,Implications of Earth's Cycles
-NS112,AdaptationAndSpandrels,Evolution Across Multiple Scales
-NS112,Biodiversity,Evolution Across Multiple Scales
-NS112,BuildPhylogenies,Evolution Across Multiple Scales
-NS112,EcoRelationships,Evolution Across Multiple Scales
-NS112,EvaluatePhylogenies,Evolution Across Multiple Scales
-NS112,EvolutionOutsideTheBox,Evolution Across Multiple Scales
-NS112,GeneticDrift,Evolution Across Multiple Scales
-NS112,GeneticVariationAndHeritability,Evolution Across Multiple Scales
-NS112,NaturalSelection,Evolution Across Multiple Scales
-NS112,NicheConstruction,Evolution Across Multiple Scales
-NS112,PhenotypicPlasticity,Evolution Across Multiple Scales
-NS112,Speciation,Evolution Across Multiple Scales
-NS113,Kinetics,Chemical Structure and Reactivity
-NS113,Methods,Chemical Structure and Reactivity
-NS113,MolecularInteractions,Chemical Structure and Reactivity
-NS113,Reactions,Chemical Structure and Reactivity
-NS113,StructuresAndProperties,Chemical Structure and Reactivity
-NS113,Thermodynamics,Chemical Structure and Reactivity
-NS125,DataAnalysis,Research Methods
-NS125,DataPrep,Research Methods
-NS125,FruitfulDirections,Research Methods
-NS125,LitReview,Research Methods
-NS125,QALMRI,Research Methods
-NS125,WorkInContext,Research Methods
-NS142,AtomicSystems,Quantum Nature of Matter: Theory and Applications
-NS142,EngagementState,Quantum Nature of Matter: Theory and Applications
-NS142,HCScores,Quantum Nature of Matter: Theory and Applications
-NS142,MeasurementTheory,Quantum Nature of Matter: Theory and Applications
-NS142,OperatorTheory,Quantum Nature of Matter: Theory and Applications
-NS142,QuantProfessionalism,Quantum Nature of Matter: Theory and Applications
-NS142,SpaceOfStates,Quantum Nature of Matter: Theory and Applications
-NS142,TimeEvolution,Quantum Nature of Matter: Theory and Applications
-NS142,TwoStateSystems,Quantum Nature of Matter: Theory and Applications
-NS144,Bioinformatics,Genes to Organisms
-NS144,Development,Genes to Organisms
-NS144,EvolutionaryReasoning,Genes to Organisms
-NS144,GeneIdentification,Genes to Organisms
-NS144,GeneRegulationMechanisms,Genes to Organisms
-NS144,GeneticArchitecture,Genes to Organisms
-NS144,StudyPopulation,Genes to Organisms
-NS146,EarthSurfaceProcesses,Integrating Earth's Systems
-NS146,HighPTGeochem,Integrating Earth's Systems
-NS146,HighPTProcesses,Integrating Earth's Systems
-NS146,Landforms,Integrating Earth's Systems
-NS146,Minerals,Integrating Earth's Systems
-NS146,Rock,Integrating Earth's Systems
-NS146,SurfaceGeochem,Integrating Earth's Systems
-NS152,ChemicalProperties,Analyzing Matter and Molecules
-NS152,ErrorDetermination,Analyzing Matter and Molecules
-NS152,ErrorMinimization,Analyzing Matter and Molecules
-NS152,HCScores,Analyzing Matter and Molecules
-NS152,LightProperties,Analyzing Matter and Molecules
-NS152,Limits,Analyzing Matter and Molecules
-NS154,BiologicalStructure,Life's Chemistry
-NS154,Kinetics,Life's Chemistry
-NS154,MolecularProperties,Life's Chemistry
-NS154,Reactions,Life's Chemistry
-NS154,Regulation,Life's Chemistry
-NS154,ResearchMethods,Life's Chemistry
-NS154,ScienceCommunication,Life's Chemistry
-NS154,Thermodynamics,Life's Chemistry
-NS156,BoxModel,Monitoring and Modeling Earth's Systems
-NS156,Climate,Monitoring and Modeling Earth's Systems
-NS156,EarthApplications,Monitoring and Modeling Earth's Systems
-NS156,EnvironmentalChem,Monitoring and Modeling Earth's Systems
-NS156,FluidMotion,Monitoring and Modeling Earth's Systems
-NS156,HCScores,Monitoring and Modeling Earth's Systems
-NS156,NumericalSimulation,Monitoring and Modeling Earth's Systems
-NS156,RemoteSensing,Monitoring and Modeling Earth's Systems
-NS162,CanonicalEnsemble,Statistical Mechanics: Theory and Applications
-NS162,CoarseGraining,Statistical Mechanics: Theory and Applications
-NS162,Entropy,Statistical Mechanics: Theory and Applications
-NS162,Heat,Statistical Mechanics: Theory and Applications
-NS162,IdealGas,Statistical Mechanics: Theory and Applications
-NS162,IsingModel,Statistical Mechanics: Theory and Applications
-NS162,Kinetics,Statistical Mechanics: Theory and Applications
-NS162,MathMethods,Statistical Mechanics: Theory and Applications
-NS162,StatisticalSimulation,Statistical Mechanics: Theory and Applications
-NS162,Thermodynamics,Statistical Mechanics: Theory and Applications
-NS164,Bioengineering,Solutions From and For Life
-NS164,Bioinformatics,Solutions From and For Life
-NS164,HCScores,Solutions From and For Life
-NS164,ModelSelection,Solutions From and For Life
-NS164,MolecularMechanism,Solutions From and For Life
-NS164,SafetyEfficacy,Solutions From and For Life
-NS164,ScienceCommunication,Solutions From and For Life
-NS164,TranslationalResearch,Solutions From and For Life
-NS166,CyclingAndFlow,Keeping Earth Habitable
-NS166,Disturbance,Keeping Earth Habitable
-NS166,EffectiveSolutions,Keeping Earth Habitable
-NS166,Interactions,Keeping Earth Habitable
-NS166,Landscape,Keeping Earth Habitable
-NS166,Scales,Keeping Earth Habitable
-NS372,DataAnalysis,
-NS372,DataPrep,
-NS372,FruitfulDirections,
-NS372,LitReview,
-NS372,QALMRI,
-NS372,WorkInContext,
-SS110,BiologicalLevel,Psychology: From Neurons to Society
-SS110,CogSciMeasures,Psychology: From Neurons to Society
-SS110,CogSciMethods,Psychology: From Neurons to Society
-SS110,ConvergingEvidence,Psychology: From Neurons to Society
-SS110,DevelopmentOfCognition,Psychology: From Neurons to Society
-SS110,EvolutionOfCognition,Psychology: From Neurons to Society
-SS110,FunctionOfCognition,Psychology: From Neurons to Society
-SS110,InfluencesFromGroups,Psychology: From Neurons to Society
-SS110,InfluencesFromIndividuals,Psychology: From Neurons to Society
-SS110,MechanismsOfCognition,Psychology: From Neurons to Society
-SS110,PsychologicalLevel,Psychology: From Neurons to Society
-SS110,ResearcherBestPractices,Psychology: From Neurons to Society
-SS111,BusinessCycles,Modern Economic Thought
-SS111,EconomicIndicators,Modern Economic Thought
-SS111,EconomicPrinciples,Modern Economic Thought
-SS111,InternationalInterconnectedness,Modern Economic Thought
-SS111,ManiasBubblesAndCrises,Modern Economic Thought
-SS111,MarketOrGovernmentFailures,Modern Economic Thought
-SS111,MonetaryOrFiscalPolicy,Modern Economic Thought
-SS111,Regulations,Modern Economic Thought
-SS111,Risk,Modern Economic Thought
-SS111,Welfare,Modern Economic Thought
-SS112,Constructivism,Political Science and Social Change
-SS112,Democratization,Political Science and Social Change
-SS112,Institutionalism,Political Science and Social Change
-SS112,IntegratingTheories,Political Science and Social Change
-SS112,PoliSciMethods,Political Science and Social Change
-SS112,RationalChoice,Political Science and Social Change
-SS112,Structuralism,Political Science and Social Change
-SS142,CriticalAnalysis,Theories of Cognition and Emotion
-SS142,EthicalResearchPractices,Theories of Cognition and Emotion
-SS142,HCUse,Theories of Cognition and Emotion
-SS142,InstrumentalizingTheory,Theories of Cognition and Emotion
-SS144,BehavioralEconomics,Intermediate Economic Theory and Tools
-SS144,EconomicGrowthAndEmpiricalAnalyses,Intermediate Economic Theory and Tools
-SS144,EconomicMethodsAndTools,Intermediate Economic Theory and Tools
-SS144,EconomicPrinciples,Intermediate Economic Theory and Tools
-SS144,EconomicProblemSolving,Intermediate Economic Theory and Tools
-SS144,EconomicPublicPolicies,Intermediate Economic Theory and Tools
-SS144,MarketsAndTools,Intermediate Economic Theory and Tools
-SS146,Evaluation,Practice of Governance
-SS146,GovernanceConcepts,Practice of Governance
-SS146,GovernanceTheories,Practice of Governance
-SS146,Policy,Practice of Governance
-SS152,AnimalModels,Cognitive Neuroscience
-SS152,CognitiveDevelopmentAndDecline,Cognitive Neuroscience
-SS152,ComputationalNeurosci,Cognitive Neuroscience
-SS152,CritiqueExpDesign,Cognitive Neuroscience
-SS152,EtiologyImpactIntervention,Cognitive Neuroscience
-SS152,HumanCognition,Cognitive Neuroscience
-SS152,MentalThriving,Cognitive Neuroscience
-SS152,NeuralSubstrate,Cognitive Neuroscience
-SS152,NeuroscienceApproaches,Cognitive Neuroscience
-SS152,NeuroscienceEthicsAndSociety,Cognitive Neuroscience
-SS154,CausalAssumptions,Econometrics and Economic Systems
-SS154,CausalGraphs,Econometrics and Economic Systems
-SS154,CausalQuestions,Econometrics and Economic Systems
-SS154,CausalStudyDesign,Econometrics and Economic Systems
-SS154,ConfoundingBias,Econometrics and Economic Systems
-SS154,Data,Econometrics and Economic Systems
-SS154,ExternalValidity,Econometrics and Economic Systems
-SS154,HCScores,Econometrics and Economic Systems
-SS154,InterpretingResults,Econometrics and Economic Systems
-SS154,ModelSpecification,Econometrics and Economic Systems
-SS154,PanelDataAnalysis,Econometrics and Economic Systems
-SS154,TimeSeriesAnalysis,Econometrics and Economic Systems
-SS156,AgentsAndOutcomes,Comparative Politics in Practice
-SS156,BureaucracyOperations,Comparative Politics in Practice
-SS156,DiversePerspectives,Comparative Politics in Practice
-SS156,ElectoralInstitutions,Comparative Politics in Practice
-SS156,FormalRules,Comparative Politics in Practice
-SS156,GovernanceNetworks,Comparative Politics in Practice
-SS156,GovtAgentsActions,Comparative Politics in Practice
-SS156,InformalRules,Comparative Politics in Practice
-SS156,IntergovtRelations,Comparative Politics in Practice
-SS156,NongovtAgentsActions,Comparative Politics in Practice
-SS156,RulesAndOutcomes,Comparative Politics in Practice
-SS162,BehaviorChange,Personal and Social Motivation
-SS162,Feedback,Personal and Social Motivation
-SS162,HumanMotivation,Personal and Social Motivation
-SS164,AlternativeModels,Global Development and Applied Economics
-SS164,ConflictOrCorruption,Global Development and Applied Economics
-SS164,EconomicGrowthOrDevelopment,Global Development and Applied Economics
-SS164,EconomicInfluences,Global Development and Applied Economics
-SS164,Inequality,Global Development and Applied Economics
-SS164,Institutions,Global Development and Applied Economics
-SS164,LaborMarkets,Global Development and Applied Economics
-SS164,TechProgress,Global Development and Applied Economics
-SS166,Constitution,Designing Constitutions
-SS166,ContextualFactors,Designing Constitutions
-SS166,EmergencyPowers,Designing Constitutions
-SS166,ExecutiveEncroachment,Designing Constitutions
-SS166,ExecutiveStructure,Designing Constitutions
-SS166,Federalism,Designing Constitutions
-SS166,JudicialPower,Designing Constitutions
-SS166,LegalTraditions,Designing Constitutions
-SS166,LegislativeStructure,Designing Constitutions
-SS166,ProceduralLegitimacy,Designing Constitutions
-SS166,RuleOfLaw,Designing Constitutions
+kind,code,name
+CO,AH110,Global History
+CO,AH111,"Morality, Identity, and Justice"
+CO,AH112,The Arts and Social Change
+CO,AH113,Dynamics of Design
+CO,AH142,The Craft of Historical Analysis
+CO,AH144,"Ethical Worldviews, Moral Dilemmas"
+CO,AH146,Decoding Art and Literature
+CO,AH152,Comparing Societies and Histories: The Impact of Time and Place
+CO,AH154,Law and Ethics from a Global Perspective
+CO,AH156,Socioeconomic Influences on Art and Literature
+CO,AH162,Public and Applied History
+CO,AH164,Social and Political Philosophy
+CO,AH166,Artistic Communication from Page to Practice
+CO,CS110,Problem Solving with Data Structures and Algorithms
+CO,CS111,Single and Multivariable Calculus
+CO,CS113,Theory and Applications of Linear Algebra
+CO,CS114,"Probability, Statistics, and the Structure of Randomness"
+CO,CS130,Statistical Modeling: Prediction and Causal Inference
+CO,CS142,Theory of Computation
+CO,CS144,Real Analysis
+CO,CS146,Computational Methods for Bayesian Statistics
+CO,CS152,Harnessing Artificial Intelligence Algorithms
+CO,CS154,Analytical and Numerical Methods in Differential Equations
+CO,CS156,Finding Patterns in Data with Machine Learning
+CO,CS162,Software Development: Building Powerful Applications
+CO,CS164,Optimization Methods
+CO,CS166,Modeling and Analysis of Complex Systems
+CO,CS312,Knowledge: Information Based Decisions
+CO,NS110L,Physics of Life
+CO,NS110U,Physics of the Universe
+CO,NS111,Implications of Earth's Cycles
+CO,NS112,Evolution Across Multiple Scales
+CO,NS113,Chemical Structure and Reactivity
+CO,NS125,Research Methods
+CO,NS142,Quantum Nature of Matter: Theory and Applications
+CO,NS144,Genes to Organisms
+CO,NS146,Integrating Earth's Systems
+CO,NS152,Analyzing Matter and Molecules
+CO,NS154,Life's Chemistry
+CO,NS156,Monitoring and Modeling Earth's Systems
+CO,NS162,Statistical Mechanics: Theory and Applications
+CO,NS164,Solutions From and For Life
+CO,NS166,Keeping Earth Habitable
+CO,SS110,Psychology: From Neurons to Society
+CO,SS111,Modern Economic Thought
+CO,SS112,Political Science and Social Change
+CO,SS142,Theories of Cognition and Emotion
+CO,SS144,Intermediate Economic Theory and Tools
+CO,SS146,Practice of Governance
+CO,SS152,Cognitive Neuroscience
+CO,SS154,Econometrics and Economic Systems
+CO,SS156,Comparative Politics in Practice
+CO,SS162,Personal and Social Motivation
+CO,SS164,Global Development and Applied Economics
+CO,SS166,Designing Constitutions
+LO,AH,DiscussionLead
+LO,AH,OutcomeAnalysis
+LO,AH,Participation
+LO,AH-PEL,Assumptions
+LO,AH-PEL,Challenges
+LO,AH-PEL,DistinctionsDefinitions
+LO,AH-PEL,EmpiricalNormative
+LO,AH-PEL,IdentityDifference
+LO,AH-PEL,Implications
+LO,AH-PEL,Justice
+LO,AH-PEL,MoralStatus
+LO,AH-PEL,RelationalEthics
+LO,AH,QualityDeliverables
+LO,AH,SocialFrames
+LO,AH110,GlobalPast
+LO,AH110,GlobalRuptures
+LO,AH110,Glocalization
+LO,AH110,HistoricalArgument
+LO,AH110,HistoricalDebate
+LO,AH110,HistoricalPerspective
+LO,AH110,HistoricalSilences
+LO,AH110,IdentityAndDifference
+LO,AH110,PrimarySources
+LO,AH110,SocialOrder
+LO,AH111,PowerCritique
+LO,AH112,ArtContext
+LO,AH112,ArtTheories
+LO,AH112,BodiesTheories
+LO,AH112,CommunitiesTheories
+LO,AH112,MediaAnalysis
+LO,AH112,PowerTheories
+LO,AH112,Process
+LO,AH113,CoEvolution
+LO,AH113,DesignAgents
+LO,AH113,DesignForWhom
+LO,AH113,DesignLogics
+LO,AH142,HistoricalArguments
+LO,AH142,HistoricalNarrative
+LO,AH142,HistoricalSilences
+LO,AH142,HistoricizeHistory
+LO,AH142,HistoryLenses
+LO,AH142,HistoryRepos
+LO,AH142,PrimarySources
+LO,AH142,ProfessionalStandards
+LO,AH144,Assumptions
+LO,AH144,CaseAnalysis
+LO,AH144,DD
+LO,AH144,EthicalTheory
+LO,AH144,GoodLife
+LO,AH144,MoralObligations
+LO,AH144,PhilContext
+LO,AH144,SustainabilityGoals
+LO,AH146,FramingDisciplines
+LO,AH146,InterpretingForms
+LO,AH146,QualityDeliverables
+LO,AH146,ReadingSigns
+LO,AH146,ReadingStructures
+LO,AH152,CollectiveIdentitiesInHistory
+LO,AH152,ComparativeUses
+LO,AH152,CriticalCaseStudy
+LO,AH152,HistoricalArguments
+LO,AH152,HistoricalSources
+LO,AH152,HistoryScales
+LO,AH152,IdeasAndSociety
+LO,AH152,SocietyAndHistoryMethods
+LO,AH152,StructureAndAgency
+LO,AH154,CaseAnalysis
+LO,AH154,Constitutions
+LO,AH154,DomesticLaw
+LO,AH154,InternationalLaw
+LO,AH154,LegalAuthority
+LO,AH154,Rights
+LO,AH156,EconomicContexts
+LO,AH156,DigitalViz
+LO,AH156,Historiographies
+LO,AH156,SocialContexts
+LO,AH156,TechnologicalContexts
+LO,AH162,DigitalHistory
+LO,AH162,HistoricalArguments
+LO,AH162,HistoricalEthics
+LO,AH162,HistoricalGenres
+LO,AH162,HistoryAndIdentity
+LO,AH162,HistoryAndMemory
+LO,AH162,HistoryAndPower
+LO,AH162,HistoryDeliverables
+LO,AH162,PrimarySources
+LO,AH162,PublicHistory
+LO,AH164,Assumptions
+LO,AH164,BoundariesBorders
+LO,AH164,Curation
+LO,AH164,DesignLogics
+LO,AH164,DiscussionLead
+LO,AH164,JustifiedPosition
+LO,AH164,LibertyEquality
+LO,AH164,Navigation
+LO,AH164,NormativeContext
+LO,AH164,OutcomeAnalysis
+LO,AH164,PoliticalRepresentation
+LO,AH164,TransitionRepair
+LO,AH166,ArtLitDeliverables
+LO,AH166,ExpressArt
+LO,AH166,HumorComm
+LO,AH166,MediumTheories
+LO,AH166,PracticumDeliverables
+LO,AH166,ProduceArt
+LO,CS,ComputationalTools
+LO,CS110,AlgoStratDataStruct
+LO,CS110,CodeReadability
+LO,CS110,ComplexityAnalysis
+LO,CS110,ComputationalCritique
+LO,CS110,PythonProgramming
+LO,CS111,Differentiation
+LO,CS111,Integration
+LO,CS111,LimitsContinuity
+LO,CS113,LinearSystems
+LO,CS113,Transformations
+LO,CS113,Vectors
+LO,CS114,MathTools
+LO,CS114,ModelSelection
+LO,CS114,ParameterEstimation
+LO,CS130,DecisionAnalysis
+LO,CS130,DecisionBrief
+LO,CS130,DecisionData
+LO,CS130,DecisionDesign
+LO,CS130,DecisionInference
+LO,CS130,DecisionQuestion
+LO,CS130,DecisionReview
+LO,CS130,DecisionTheory
+LO,CS142,Automata
+LO,CS142,Complexity
+LO,CS142,Computability
+LO,CS144,Calculus
+LO,CS144,RealNumbers
+LO,CS144,Sequences
+LO,CS146,AnalyticalApproximation
+LO,CS146,ModelDebugging
+LO,CS146,SamplingApproximation
+LO,CS152,AICoding
+LO,CS152,AIConcepts
+LO,CS152,AILogic
+LO,CS152,Robotics
+LO,CS152,Search
+LO,CS154,DiffEq
+LO,CS154,LinAlg
+LO,CS154,NumAnalysis
+LO,CS156,MLCode
+LO,CS156,MLDevelopment
+LO,CS156,MLExplaination
+LO,CS156,MLFlexibility
+LO,CS156,MLMath
+LO,CS162,Abstraction
+LO,CS162,Agile
+LO,CS162,Communication
+LO,CS162,Deployment
+LO,CS162,SeparationOfConcerns
+LO,CS162,SQL
+LO,CS162,Testing
+LO,CS162,WebStandards
+LO,CS164,ConstrainedAnalytic
+LO,CS164,ConstrainedNumerical
+LO,CS164,UnconstrainedAnalytic
+LO,CS164,UnconstrainedNumerical
+LO,CS166,EmpiricalAnalysis
+LO,CS166,PythonImplementation
+LO,CS166,TheoreticalAnalysis
+LO,CS312,DecisionAnalysis
+LO,CS312,DecisionBrief
+LO,CS312,DecisionData
+LO,CS312,DecisionDesign
+LO,CS312,DecisionInference
+LO,CS312,DecisionQuestion
+LO,CS312,DecisionReview
+LO,CS312,DecisionTheory
+LO,NS,MeasuringMonitoring
+LO,NS,SocialFrames
+LO,NS110L,BioApplications
+LO,NS110L,ConservationLaws
+LO,NS110L,FieldsForcesMotion
+LO,NS110L,Fluids
+LO,NS110L,HCScores
+LO,NS110L,ThermoLaws
+LO,NS110L,WaveMechanics
+LO,NS110U,ConservationAndMotion
+LO,NS110U,DA
+LO,NS110U,EMFieldsForceMotion
+LO,NS110U,HCScores
+LO,NS110U,MathMethods
+LO,NS110U,NewtonianGravity
+LO,NS110U,NewtonsLaws
+LO,NS110U,QuantProfessionalism
+LO,NS110U,SREffects
+LO,NS111,AnalyticalTools
+LO,NS111,ClimateRegulation
+LO,NS111,ElementsToMinerals
+LO,NS111,ManagingResources
+LO,NS111,OriginAndEvolutionOfLife
+LO,NS111,PlanetaryFormation
+LO,NS111,PlateTectonics
+LO,NS111,Redox
+LO,NS111,SystemsThinking
+LO,NS112,AdaptationAndSpandrels
+LO,NS112,Biodiversity
+LO,NS112,BuildPhylogenies
+LO,NS112,EcoRelationships
+LO,NS112,EvaluatePhylogenies
+LO,NS112,EvolutionOutsideTheBox
+LO,NS112,GeneticDrift
+LO,NS112,GeneticVariationAndHeritability
+LO,NS112,NaturalSelection
+LO,NS112,NicheConstruction
+LO,NS112,PhenotypicPlasticity
+LO,NS112,Speciation
+LO,NS113,Kinetics
+LO,NS113,Methods
+LO,NS113,MolecularInteractions
+LO,NS113,Reactions
+LO,NS113,StructuresAndProperties
+LO,NS113,Thermodynamics
+LO,NS125,DataAnalysis
+LO,NS125,DataPrep
+LO,NS125,FruitfulDirections
+LO,NS125,LitReview
+LO,NS125,QALMRI
+LO,NS125,WorkInContext
+LO,NS142,AtomicSystems
+LO,NS142,EngagementState
+LO,NS142,HCScores
+LO,NS142,MeasurementTheory
+LO,NS142,OperatorTheory
+LO,NS142,QuantProfessionalism
+LO,NS142,SpaceOfStates
+LO,NS142,TimeEvolution
+LO,NS142,TwoStateSystems
+LO,NS144,Bioinformatics
+LO,NS144,Development
+LO,NS144,EvolutionaryReasoning
+LO,NS144,GeneIdentification
+LO,NS144,GeneRegulationMechanisms
+LO,NS144,GeneticArchitecture
+LO,NS144,StudyPopulation
+LO,NS146,EarthSurfaceProcesses
+LO,NS146,HighPTGeochem
+LO,NS146,HighPTProcesses
+LO,NS146,Landforms
+LO,NS146,Minerals
+LO,NS146,Rock
+LO,NS146,SurfaceGeochem
+LO,NS152,ChemicalProperties
+LO,NS152,ErrorDetermination
+LO,NS152,ErrorMinimization
+LO,NS152,HCScores
+LO,NS152,LightProperties
+LO,NS152,Limits
+LO,NS154,BiologicalStructure
+LO,NS154,Kinetics
+LO,NS154,MolecularProperties
+LO,NS154,Reactions
+LO,NS154,Regulation
+LO,NS154,ResearchMethods
+LO,NS154,ScienceCommunication
+LO,NS154,Thermodynamics
+LO,NS156,BoxModel
+LO,NS156,Climate
+LO,NS156,EarthApplications
+LO,NS156,EnvironmentalChem
+LO,NS156,FluidMotion
+LO,NS156,HCScores
+LO,NS156,NumericalSimulation
+LO,NS156,RemoteSensing
+LO,NS162,CanonicalEnsemble
+LO,NS162,CoarseGraining
+LO,NS162,Entropy
+LO,NS162,Heat
+LO,NS162,IdealGas
+LO,NS162,IsingModel
+LO,NS162,Kinetics
+LO,NS162,MathMethods
+LO,NS162,StatisticalSimulation
+LO,NS162,Thermodynamics
+LO,NS164,Bioengineering
+LO,NS164,Bioinformatics
+LO,NS164,HCScores
+LO,NS164,ModelSelection
+LO,NS164,MolecularMechanism
+LO,NS164,SafetyEfficacy
+LO,NS164,ScienceCommunication
+LO,NS164,TranslationalResearch
+LO,NS166,CyclingAndFlow
+LO,NS166,Disturbance
+LO,NS166,EffectiveSolutions
+LO,NS166,Interactions
+LO,NS166,Landscape
+LO,NS166,Scales
+LO,NS372,DataAnalysis
+LO,NS372,DataPrep
+LO,NS372,FruitfulDirections
+LO,NS372,LitReview
+LO,NS372,QALMRI
+LO,NS372,WorkInContext
+LO,SS110,BiologicalLevel
+LO,SS110,CogSciMeasures
+LO,SS110,CogSciMethods
+LO,SS110,ConvergingEvidence
+LO,SS110,DevelopmentOfCognition
+LO,SS110,EvolutionOfCognition
+LO,SS110,FunctionOfCognition
+LO,SS110,InfluencesFromGroups
+LO,SS110,InfluencesFromIndividuals
+LO,SS110,MechanismsOfCognition
+LO,SS110,PsychologicalLevel
+LO,SS110,ResearcherBestPractices
+LO,SS111,BusinessCycles
+LO,SS111,EconomicIndicators
+LO,SS111,EconomicPrinciples
+LO,SS111,InternationalInterconnectedness
+LO,SS111,ManiasBubblesAndCrises
+LO,SS111,MarketOrGovernmentFailures
+LO,SS111,MonetaryOrFiscalPolicy
+LO,SS111,Regulations
+LO,SS111,Risk
+LO,SS111,Welfare
+LO,SS112,Constructivism
+LO,SS112,Democratization
+LO,SS112,Institutionalism
+LO,SS112,IntegratingTheories
+LO,SS112,PoliSciMethods
+LO,SS112,RationalChoice
+LO,SS112,Structuralism
+LO,SS142,CriticalAnalysis
+LO,SS142,EthicalResearchPractices
+LO,SS142,HCUse
+LO,SS142,InstrumentalizingTheory
+LO,SS144,BehavioralEconomics
+LO,SS144,EconomicGrowthAndEmpiricalAnalyses
+LO,SS144,EconomicMethodsAndTools
+LO,SS144,EconomicPrinciples
+LO,SS144,EconomicProblemSolving
+LO,SS144,EconomicPublicPolicies
+LO,SS144,MarketsAndTools
+LO,SS146,Evaluation
+LO,SS146,GovernanceConcepts
+LO,SS146,GovernanceTheories
+LO,SS146,Policy
+LO,SS152,AnimalModels
+LO,SS152,CognitiveDevelopmentAndDecline
+LO,SS152,ComputationalNeurosci
+LO,SS152,CritiqueExpDesign
+LO,SS152,EtiologyImpactIntervention
+LO,SS152,HumanCognition
+LO,SS152,MentalThriving
+LO,SS152,NeuralSubstrate
+LO,SS152,NeuroscienceApproaches
+LO,SS152,NeuroscienceEthicsAndSociety
+LO,SS154,CausalAssumptions
+LO,SS154,CausalGraphs
+LO,SS154,CausalQuestions
+LO,SS154,CausalStudyDesign
+LO,SS154,ConfoundingBias
+LO,SS154,Data
+LO,SS154,ExternalValidity
+LO,SS154,HCScores
+LO,SS154,InterpretingResults
+LO,SS154,ModelSpecification
+LO,SS154,PanelDataAnalysis
+LO,SS154,TimeSeriesAnalysis
+LO,SS156,AgentsAndOutcomes
+LO,SS156,BureaucracyOperations
+LO,SS156,DiversePerspectives
+LO,SS156,ElectoralInstitutions
+LO,SS156,FormalRules
+LO,SS156,GovernanceNetworks
+LO,SS156,GovtAgentsActions
+LO,SS156,InformalRules
+LO,SS156,IntergovtRelations
+LO,SS156,NongovtAgentsActions
+LO,SS156,RulesAndOutcomes
+LO,SS162,BehaviorChange
+LO,SS162,Feedback
+LO,SS162,HumanMotivation
+LO,SS164,AlternativeModels
+LO,SS164,ConflictOrCorruption
+LO,SS164,EconomicGrowthOrDevelopment
+LO,SS164,EconomicInfluences
+LO,SS164,Inequality
+LO,SS164,Institutions
+LO,SS164,LaborMarkets
+LO,SS164,TechProgress
+LO,SS166,Constitution
+LO,SS166,ContextualFactors
+LO,SS166,EmergencyPowers
+LO,SS166,ExecutiveEncroachment
+LO,SS166,ExecutiveStructure
+LO,SS166,Federalism
+LO,SS166,JudicialPower
+LO,SS166,LegalTraditions
+LO,SS166,LegislativeStructure
+LO,SS166,ProceduralLegitimacy
+LO,SS166,RuleOfLaw

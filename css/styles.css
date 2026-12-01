@@ -1777,6 +1777,176 @@ button {
   justify-content: flex-start;
 }
 
+/* Guides: a "?" in the page's top left opens a list of them; each step outlines a feature, with its note beside it */
+.sandbox {
+  position: relative;
+}
+
+.guide {
+  position: absolute;
+  top: 1rem;
+  left: var(--gutter);
+  z-index: 5;
+}
+
+.guide-button {
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--mu-white);
+  font: inherit;
+  font-weight: 700;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+
+.guide-button:hover,
+.guide-button[aria-expanded="true"] {
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+
+.guide-menu {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 15rem;
+  padding: 0.75rem;
+  border-radius: 10px;
+  background: var(--mu-white);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.15);
+}
+
+.guide-menu[hidden] {
+  display: none;
+}
+
+.guide-menu__title {
+  margin: 0 0 0.2rem;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
+
+.guide-menu button {
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--mu-light-grey);
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.guide-menu button:hover,
+.guide-menu button:focus-visible {
+  border-color: var(--color-ink);
+  background: var(--color-accent);
+}
+
+.guide-ring {
+  position: absolute;
+  z-index: 45;
+  border: 3px solid var(--color-accent);
+  border-radius: 10px;
+  box-shadow: 0 0 0 9999px rgb(0 0 0 / 0.12); /* dims the rest of the page a little */
+  pointer-events: none;
+  transition: left 300ms, top 300ms, width 300ms, height 300ms;
+}
+
+.guide-note {
+  position: absolute;
+  z-index: 46;
+  width: min(20rem, calc(100vw - 16px));
+  padding: 0.85rem 1rem 0.7rem;
+  border-radius: 10px;
+  background: var(--color-ink);
+  color: var(--color-bg);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+}
+
+/* Its arrow, pointing at the element (up from beneath it, or down from above) */
+.guide-note::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: var(--arrow, 50%);
+  translate: -50% 0;
+  border: 8px solid transparent;
+  border-top: 0;
+  border-bottom-color: var(--color-ink);
+}
+
+.guide-note.is-above::before {
+  top: auto;
+  bottom: -8px;
+  border: 8px solid transparent;
+  border-bottom: 0;
+  border-top-color: var(--color-ink);
+}
+
+.guide-ring[hidden],
+.guide-note[hidden] {
+  display: none;
+}
+
+.guide-note__text {
+  margin: 0 1.2rem 0.6rem 0;
+}
+
+.guide-note__nav {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.guide-note__count {
+  margin-right: auto;
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+.guide-note__nav button {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--color-bg);
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.guide-note__nav button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.guide-note__nav .guide-note__next {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+.guide-note__close {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.45rem;
+  padding: 0 0.3rem;
+  border: none;
+  background: none;
+  color: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
 /* The model switch and the diagram style, side by side */
 .sandbox__controls {
   display: flex;
@@ -1932,10 +2102,19 @@ button {
   margin: 0;
 }
 
-.structure__head {
+/* The COs side by side, with the button to add one beneath them */
+.structure__cos {
   display: flex;
-  justify-content: space-between;
-  padding-right: 1.8rem;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.structure__co-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2.5rem;
 }
 
 .structure__row {
@@ -1988,6 +2167,17 @@ button {
   cursor: pointer;
 }
 
+/* A row's "×" shows only while the row is pointed at, or tabbed into */
+button.structure__remove {
+  opacity: 0;
+  transition: opacity 150ms;
+}
+
+.structure__row:hover button.structure__remove,
+.structure__row:focus-within button.structure__remove {
+  opacity: 1;
+}
+
 button.structure__remove:hover,
 button.structure__remove:focus-visible {
   background: var(--rubric-1);
@@ -2003,7 +2193,6 @@ button.structure__remove:focus-visible {
 
 .structure__add {
   align-self: flex-start;
-  margin-top: 1.4rem;
   padding: 0.3rem 0.8rem;
   border: 1px dashed var(--color-muted);
   border-radius: 6px;
