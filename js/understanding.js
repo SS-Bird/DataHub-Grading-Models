@@ -27,6 +27,12 @@ const PAUSE = 1600; // between frames of a sequence, unless a frame sets its own
 const NOTHING = { rects: [], paths: [], lines: [], tokens: [], texts: [] };
 const MIN_SHARE = 0.1; // no category can be dragged below this share of the grade
 
+/**
+ * The scores, already whole, slide in from just off-screen on the figure's outer side (`side` -1: left, 1: right),
+ * quickly: this entrance is seen again each time a model's story starts.
+ */
+const slideIn = (frame, side) => ({ ...frame, slide: { dx: side * VIEW.w, dy: 0 }, ease: "smooth", duration: 900, stagger: 3, hold: 1300 });
+
 /** The diagram's own timing bounces scores into place; here they glide. */
 const calm = (frame) => ({ ...frame, ease: "smooth", duration: 1200, stagger: 10 });
 
@@ -166,9 +172,11 @@ const STORIES = {
     scenes: {
       photos: { show: "photo photo-right", frames: () => NOTHING },
       photo: { show: "photo", frames: () => NOTHING },
-      // The circles are sized by their weights; from the next step on, the weight bars show to change them.
-      circles: { float: true, frames: (c) => groupFrame(byMedium(c), VIEW, { labels: true, weighted: true }) },
-      fixed: { show: "bar", float: true, frames: (c) => inRow(byMedium(c), atDiagram(c)) },
+      // The circles, sized by their weights, then laid out in a row in their bins' order, ready to grow into the diagram.
+      circles: {
+        float: true,
+        frames: (c) => [slideIn(groupFrame(byMedium(c), VIEW, { labels: true, weighted: true }), -1), inRow(byMedium(c), atDiagram(c))],
+      },
       diagram: {
         show: "bar",
         frames: (c) => intoBins(inRow(byMedium(c), atDiagram(c)), atDiagram(c)),
@@ -198,7 +206,7 @@ const STORIES = {
       // From the assessments' circles to the COs', where each score is joined to its LO, like a network.
       circles: {
         float: true,
-        frames: (c) => [groupFrame(byMedium(c), VIEW, { labels: true, weighted: true }), networkFrame(byPurpose(c), VIEW)],
+        frames: (c) => [slideIn(groupFrame(byMedium(c), VIEW, { labels: true, weighted: true }), 1), networkFrame(byPurpose(c), VIEW)],
       },
       fixed: { show: "bar", float: true, frames: (c) => inRow(byPurpose(c), coDiagram(c), VIEW) },
       diagram: {

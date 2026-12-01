@@ -7,6 +7,8 @@
 // or a path's `d`) is where a new one grows from. Paths may set `opacity`.
 // Links join two tokens (by key) and follow them as they move.
 // A frame may set `ease`, `duration` and `stagger` (delay per unit of an element's `order`).
+// A frame's `slide` ({ dx, dy }) brings its new tokens in already whole, from that far off their places (just off-screen),
+// instead of growing them in.
 // The ease applies to tokens only; the diagram itself (areas, lines, outlines, text) always moves smoothly.
 // Texts may `rotate` (degrees, about their own position).
 // Lines with `draw` trace themselves from start to end; `width` overrides their stroke width; `opacity` fades them.
@@ -128,9 +130,18 @@ export function createChart(svg, view) {
       .data(frame.tokens, byKey)
       .join(
         (enter) => {
-          const g = enter.append("g").attr("opacity", 0).attr("transform", (d) => translate(origin(d)));
-          g.append("rect").attr("width", 0).attr("height", 0);
-          g.append("text");
+          const { slide } = frame;
+          const g = enter.append("g")
+            .attr("opacity", (d) => (slide ? d.opacity ?? 1 : 0))
+            .attr("transform", (d) => translate(slide ? { x: d.x + slide.dx, y: d.y + slide.dy } : origin(d)));
+          const rect = g.append("rect").attr("width", 0).attr("height", 0);
+          const text = g.append("text");
+          if (slide) {
+            rect.attr("x", (d) => -(d.w ?? d.size) / 2).attr("y", (d) => -(d.h ?? d.size) / 2)
+              .attr("width", (d) => d.w ?? d.size).attr("height", (d) => d.h ?? d.size)
+              .attr("rx", (d) => d.rx ?? (d.round ? d.size / 2 : d.size * 0.14));
+            text.attr("font-size", (d) => d.size * 0.55);
+          }
           return g;
         },
         (update) => update,

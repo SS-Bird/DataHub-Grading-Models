@@ -731,9 +731,9 @@ button {
   margin-top: 2.5rem;
 }
 
+/* The presets sit beneath the example they set */
 .figure-example .presets {
   justify-content: flex-start;
-  margin-top: 0;
 }
 
 .demo:not([data-stage="example"]) .figure-example,
@@ -745,7 +745,6 @@ button {
   display: grid;
   grid-template-columns: 8.5rem minmax(0, 1fr) 8.5rem;
   gap: 1.25rem;
-  margin-top: 1.5rem;
 }
 
 .page[data-mode="at"] .example__body {
@@ -2534,8 +2533,13 @@ button.structure__remove:focus-visible {
   text-underline-offset: 0.2em;
 }
 
+/* The steps' text column and the grade beside the diagram narrow with the screen, so the diagram isn't the only thing
+   to give way (e.g. in split screen) */
 .story {
   display: grid;
+  overflow-x: clip; /* scores waiting off-screen to slide in don't widen the page */
+  --steps-w: clamp(17rem, 30vw, 26rem);
+  --grade-w: clamp(5.5rem, 10vw, 9rem);
 }
 
 .story__figure {
@@ -2547,7 +2551,7 @@ button.structure__remove:focus-visible {
   margin: 0;
   padding: 1.5rem;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 9rem;
+  grid-template-columns: minmax(0, 1fr) var(--grade-w);
   grid-template-areas: "chart grade";
   gap: 1rem;
   --bar-h: 2.2rem; /* each weight bar beneath the diagram */
@@ -2573,20 +2577,20 @@ button.structure__remove:focus-visible {
 }
 
 .story--figure-left .story__figure[data-show~="pair"] {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 9rem 26rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--grade-w) var(--steps-w);
   grid-template-areas: "chart pair grade .";
 }
 
 /* Figure on the left: the figure spans the whole story so the opening photos can sit symmetrically,
    and the steps scroll over its right-hand side. The steps' column turns dark after the opening spacer. */
 .story--figure-left {
-  grid-template-columns: minmax(0, 1fr) 26rem;
+  grid-template-columns: minmax(0, 1fr) var(--steps-w);
 }
 
 .story--figure-left .story__figure {
   grid-column: 1 / -1;
   grid-row: 1;
-  grid-template-columns: minmax(0, 1fr) 9rem 26rem;
+  grid-template-columns: minmax(0, 1fr) var(--grade-w) var(--steps-w);
   grid-template-areas: "chart grade .";
 }
 
@@ -2609,7 +2613,7 @@ button.structure__remove:focus-visible {
 }
 
 .story--figure-right {
-  grid-template-columns: 26rem minmax(0, 1fr);
+  grid-template-columns: var(--steps-w) minmax(0, 1fr);
   grid-template-areas: "steps figure";
 }
 
@@ -2713,19 +2717,30 @@ button.structure__remove:focus-visible {
   margin-top: 0;
 }
 
+/* A story's pair of buttons: the same width and height, side by side */
+.story .play-buttons {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+
+.story .play-buttons .play-button {
+  align-self: stretch;
+}
+
 /* The old version's figure (understanding-original.html): its weight bars stand upright in a column of their own */
 .story__figure:has(> .story__weights) {
-  grid-template-columns: auto minmax(0, 1fr) 9rem;
+  grid-template-columns: auto minmax(0, 1fr) var(--grade-w);
   grid-template-areas: "bar chart grade";
 }
 
 .story--figure-left .story__figure:has(> .story__weights) {
-  grid-template-columns: auto minmax(0, 1fr) 9rem 26rem;
+  grid-template-columns: auto minmax(0, 1fr) var(--grade-w) var(--steps-w);
   grid-template-areas: "bar chart grade .";
 }
 
 .story--figure-left .story__figure:has(> .story__weights)[data-show~="pair"] {
-  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) 9rem 26rem;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) var(--grade-w) var(--steps-w);
   grid-template-areas: "bar chart pair grade .";
 }
 
@@ -2784,7 +2799,7 @@ button.structure__remove:focus-visible {
   margin: 0.4rem 0 0;
   padding: 0.6rem 0.4rem;
   border-radius: 8px;
-  font-size: 2.4rem;
+  font-size: clamp(1.6rem, 2.8vw, 2.4rem);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
@@ -2896,7 +2911,7 @@ img.story__photo {
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
-  margin-top: 1rem;
+  margin-top: 2rem;
   font-size: 0.8rem;
   font-style: italic;
 }
