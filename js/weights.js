@@ -47,7 +47,7 @@ const BARS = {
     floor: (g) => g.weight / Math.min(...g.types.map((t) => t.weight)),
   },
   los: {
-    title: "LO shares",
+    title: "LO/HC shares",
     name: (lo) => lo.name,
     items: (c) => coModel(c).outcomes.flatMap((o) => (o.scores.length ? o.los : o.los.map((lo) => ({ ...lo, weight: o.weight / o.los.length })))),
     categories: (c) => coModel(c).outcomes.flatMap((o) => o.los),

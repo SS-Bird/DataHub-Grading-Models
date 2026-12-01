@@ -575,6 +575,20 @@ button {
   font-weight: 700;
 }
 
+/* A crowded timeline shows the LO/HC names over its class scores only when a session is pointed at (or focused) */
+.timeline .tl-lo {
+  transition: opacity 150ms;
+}
+
+.timeline.is-crowded .session .tl-lo:not(.tl-lo--small) {
+  opacity: 0;
+}
+
+.timeline.is-crowded .session:hover .tl-lo,
+.timeline.is-crowded .session:focus-within .tl-lo {
+  opacity: 1;
+}
+
 .timeline .tl-new__hint {
   fill: var(--color-muted);
   font-size: 12px;
@@ -1733,6 +1747,25 @@ button {
   color: var(--color-ink);
 }
 
+/* A toggle that switches something on, rather than opening something: a box, ticked while on */
+.disclosure--check::before {
+  content: "";
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 1.5px solid currentColor;
+  border-radius: 3px;
+}
+
+.disclosure--check[aria-pressed="true"] {
+  color: var(--color-ink);
+}
+
+.disclosure--check[aria-pressed="true"]::before {
+  rotate: none;
+  background: currentColor;
+  box-shadow: inset 0 0 0 2px var(--color-bg);
+}
+
 /* Each diagram, with its name and grade on its left and its shares just beneath it (lined up with its bins by
    js/try.js); short enough that the timeline fits on screen beneath them */
 .sandbox .panels {
@@ -1839,6 +1872,45 @@ button {
 
 .renames .renames__co {
   font-weight: 700;
+}
+
+/* Suggestions beneath a field as it's typed in (js/suggest.js) */
+.suggest {
+  position: absolute;
+  z-index: 40;
+  max-height: 18rem;
+  margin: 0;
+  padding: 0.25rem;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--mu-light-grey);
+  border-radius: 8px;
+  background: var(--mu-white);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+  font-size: 0.85rem;
+}
+
+.suggest[hidden] {
+  display: none;
+}
+
+.suggest li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.suggest li:hover,
+.suggest li[aria-selected="true"] {
+  background: var(--color-accent);
+}
+
+.suggest__note {
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .sandbox .panel svg {

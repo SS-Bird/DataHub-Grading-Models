@@ -55,10 +55,6 @@
           <button type="button" data-mode-choice="split" aria-pressed="true">Compare</button>
           <button type="button" data-mode-choice="co" aria-pressed="false">CO Model</button>
         </div>
-        <div class="switch" role="group" aria-label="Diagram style">
-          <button type="button" class="switch__option" data-style="bins" aria-pressed="true">Bins</button>
-          <button type="button" class="switch__option" data-style="pie" aria-pressed="false">Alternate style: pie</button>
-        </div>
       </div>
 
       <!-- Each diagram has its name and grade on the outside, and its shares beneath it, lined up with its bins -->
@@ -87,7 +83,7 @@
             <svg class="panel__bins" role="img" preserveAspectRatio="xMidYMax meet" aria-label="The CO Model filled with the example's scores"></svg>
             <svg class="panel__pie" role="img" aria-label="The CO Model drawn as a pie" hidden></svg>
             <div class="shares">
-              <div class="weights__bar" data-list="los" role="group" aria-label="LO shares"></div>
+              <div class="weights__bar" data-list="los" role="group" aria-label="LO/HC shares"></div>
               <div class="weights__bar" data-list="outcomes" role="group" aria-label="CO shares"></div>
             </div>
           </div>
@@ -98,10 +94,11 @@
         <svg class="timeline timeline--editable" role="group" aria-label="Semester timeline: classes above the line, assignments below. Grey sessions are still to come. Drag a session's handle on the line to move it; drag the hollow class or assignment on its right onto the line to add one; a session's cross removes it."></svg>
       </figure>
 
-      <!-- Beneath the timeline: preset examples, and renaming the assignments, LOs and COs (filled in by js/try.js) -->
+      <!-- Beneath the timeline: the alternate (pie) style, preset examples, and renaming the assignments, LO/HCs and COs (filled in by js/try.js) -->
       <div class="sandbox__more">
         <button type="button" class="disclosure" data-toggle="presets" aria-expanded="false" aria-controls="sandbox-presets">Use preset score examples</button>
-        <button type="button" class="disclosure" data-toggle="renames" aria-expanded="false" aria-controls="sandbox-renames">Rename assignments, LOs, and COs</button>
+        <button type="button" class="disclosure disclosure--check" data-style-toggle aria-pressed="false">Alternate style: pie</button>
+        <button type="button" class="disclosure" data-toggle="renames" aria-expanded="false" aria-controls="sandbox-renames">Rename assignments, LO/HCs, and COs</button>
       </div>
       <div id="sandbox-presets" class="presets sandbox__presets" role="group" aria-label="Preset score examples" hidden>
         <button type="button" class="button-quiet" data-preset="part-way" aria-pressed="false">Typical Scores Mid-Semester</button>
@@ -111,7 +108,7 @@
         <button type="button" class="button-quiet button-quiet--reset" data-action="sandbox-reset" aria-label="Undo your changes">↺</button>
       </div>
 
-      <div id="sandbox-renames" class="renames" role="group" aria-label="Rename assignments, LOs and COs" hidden></div>
+      <div id="sandbox-renames" class="renames" role="group" aria-label="Rename assignments, LO/HCs and COs" hidden></div>
     </section>
 
   </main>

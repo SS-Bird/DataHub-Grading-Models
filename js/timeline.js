@@ -16,7 +16,7 @@ import { MAX_ASSIGNMENTS, MAX_LOS } from "./store.js";
 import { NUMBER_WORDS } from "./data.js";
 
 const VIEW = { w: 1000, h: 300 }; // h: the tallest the timeline gets (its fullest assignment cards)
-const NEW = { x: 925, w: 92 }; // where the hollow sessions to drag in sit, right of the line (editable only)
+const NEW = { x: 950, w: 40 }; // where the hollow sessions to drag in sit, right of the line (editable only)
 const AXIS_Y = 130;
 const STEM = 46;
 const R = 15;
@@ -72,10 +72,10 @@ export function createTimeline(svg, store, { editable = false } = {}) {
         ${SCORES.map((n) => `<button type="button" class="swatch swatch--${n}" data-value="${n}" aria-pressed="${n === value}">${n}</button>`).join("")}
       </div>
       ${course().outcomes.map((co) => `
-        <div class="popover__group" role="group" aria-label="${co.name} learning outcomes">
+        <div class="popover__group" role="group" aria-label="${co.name} LO/HCs">
           <span class="popover__co">${co.name}</span>
           ${co.los.map((name) => `<button type="button" class="chip" data-lo="${name}" aria-pressed="${name === lo}">${name}</button>`).join("")}
-          ${editable ? `<button type="button" class="chip chip--add" data-add-lo="${co.id}" ${allLOs().length >= MAX_LOS ? "disabled" : ""}>+ LO</button>` : ""}
+          ${editable ? `<button type="button" class="chip chip--add" data-add-lo="${co.id}" ${allLOs().length >= MAX_LOS ? "disabled" : ""}>+ LO/HC</button>` : ""}
         </div>`).join("")}`;
   }
 
@@ -257,20 +257,20 @@ export function createTimeline(svg, store, { editable = false } = {}) {
   function hollowSessions() {
     const shelf = root.append("g").attr("class", "tl-new");
     shelf.append("text").attr("class", "tl-new__hint").attr("x", NEW.x).attr("y", 10).text("Drag onto the line");
+    // A class is a bare hollow score on its stem; an assignment a hollow card marked "A".
     const kinds = [
-      { kind: "class", y: AXIS_Y - STEM - R, label: "Class" },
-      { kind: "assignment", y: AXIS_Y + 40, label: "Assignment" },
+      { kind: "class", y: AXIS_Y - STEM - R },
+      { kind: "assignment", y: AXIS_Y + 40 },
     ];
-    kinds.forEach(({ kind, y, label }) => {
+    kinds.forEach(({ kind, y }) => {
       const g = shelf.append("g").attr("class", `tl-new__item tl-new__item--${kind}`).attr("transform", `translate(${NEW.x},${y})`)
         .attr("role", "img").attr("aria-label", `A new ${kind}: drag it onto the timeline to add one`);
       if (kind === "class") {
         g.append("line").attr("class", "tl-new__stem").attr("y1", R).attr("y2", STEM + R);
         g.append("circle").attr("r", R);
-        g.append("text").attr("class", "tl-new__label").attr("y", -R - 12).text(label);
       } else {
         g.append("rect").attr("x", -NEW.w / 2).attr("y", -18).attr("width", NEW.w).attr("height", 36).attr("rx", 8);
-        g.append("text").attr("class", "tl-new__label").text(label);
+        g.append("text").attr("class", "tl-new__label").text("A");
       }
       const toView = (e) => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
       /** The gap nearest a point, if it's over the timeline. */
@@ -385,6 +385,8 @@ export function createTimeline(svg, store, { editable = false } = {}) {
     const now = store.nowIndex();
     const units = sessions.map((_, i) => (i <= now ? 1 : FUTURE));
     const unit = (right - 60) / sum(units);
+    // Crowded, the LO/HC names over the class scores would run into each other: they show only when pointed at.
+    svg.classList.toggle("is-crowded", unit < 64);
     xs = units.map((u, i) => 40 + (sum(units.slice(0, i)) + u / 2) * unit);
     const state = (i) => (i < now ? "past" : i === now ? "next" : "future");
     const t = d3.transition().duration(drawn && !reduceMotion.matches ? 600 : 0).ease(d3.easeCubicInOut);

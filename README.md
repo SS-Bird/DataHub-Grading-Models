@@ -35,6 +35,7 @@ Then open http://localhost:8001
 | `js/weights.js`, `js/multipliers.js` | Draggable weight bars and CO multipliers |
 | `js/popover.js` | Small edit panels |
 | `js/ring.js` | Dragging the weights around a pie's ring |
+| `js/suggest.js`, `js/catalog.js` | Suggestions while typing; Minerva's LOs and HCs (from `LOs.csv`, `course,name` per row) |
 | `js/main.js` | Calculations pages: wires scroll steps, charts and controls to the store |
 | `js/understanding.js` | Understanding pages: which scene each scroll step shows |
 | `js/try.js` | Try It Yourself page |

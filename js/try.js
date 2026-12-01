@@ -2,7 +2,7 @@
 // The course is edited on the timeline: scores (click one, or a "+" slot), and the sessions themselves (drag one along
 // the line to move it, drag a hollow class or assignment from its right onto it to add one, a session's "×" removes it, and its
 // handle opens its menu, which also sets how many times an assignment counts). Beneath the timeline, toggles open the
-// preset examples and a panel for renaming the assignments, LOs and COs.
+// preset examples and a panel for renaming the assignments, LO/HCs and COs.
 // Shares are dragged in the bars beneath each diagram (the CO model also shows each LO's share, which follows from its
 // scores). Pointing at a score on the timeline lights it up wherever it lands in the diagrams, and the other way round;
 // clicking a score in a diagram opens it on the timeline. Either model can be shown alone or both side by side, drawn as
@@ -18,6 +18,8 @@ import { ringControl } from "./ring.js";
 import { assessmentTypeModel, coModel, format } from "./grading.js";
 import { mellowFill } from "./palette.js";
 import { plainPresets } from "./data.js";
+import { attachSuggestions } from "./suggest.js";
+import { loadCatalog, searchCatalog } from "./catalog.js";
 
 const escape = (text) => text.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
 
@@ -147,6 +149,11 @@ diagrams.addEventListener("click", (e) => {
 
 const renames = section.querySelector(".renames");
 
+// Naming an LO/HC suggests Minerva's, found by name or course code ("ss154"), and shown as "#TimeSeriesAnalysis".
+let catalog = [];
+loadCatalog().then((entries) => (catalog = entries));
+attachSuggestions(renames, "[data-rename='lo']", (query) => searchCatalog(catalog, query).map((e) => ({ value: e.tag, label: e.tag, note: e.course })));
+
 /** A field for one name; `kind` and `id` say what it renames. */
 const field = (kind, id, name, label, cls = "") => `<input class="${cls}" value="${escape(name)}" data-rename="${kind}" data-id="${escape(id)}" aria-label="${escape(label)}">`;
 
@@ -161,9 +168,9 @@ function renderRenames() {
     </div>
     ${course.outcomes.map((co) => `
       <div class="renames__group">
-        <p class="side__title">CO and its LOs</p>
+        <p class="side__title">CO and its LO/HCs</p>
         ${field("outcome", co.id, co.name, `Name of ${co.name}`, "renames__co")}
-        ${co.los.map((lo) => field("lo", lo, lo, `Name of ${lo}`)).join("")}
+        ${co.los.map((lo) => field("lo", lo, lo, `Name of ${lo}: type to search Minerva's LOs and HCs`)).join("")}
       </div>`).join("")}`;
   if (focused) renames.querySelector(`[data-rename="${focused.rename}"][data-id="${CSS.escape(focused.id)}"]`)?.focus();
 }
@@ -191,7 +198,7 @@ function setMode(mode) {
 
 function setStyle(next) {
   style = next;
-  section.querySelectorAll("[data-style]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.style === style)));
+  section.querySelector("[data-style-toggle]").setAttribute("aria-pressed", String(style === "pie"));
   panels.forEach((p) => {
     p.bins.toggleAttribute("hidden", style !== "bins"); // svg elements have no `hidden` property
     p.pie.toggleAttribute("hidden", style !== "pie");
@@ -210,8 +217,7 @@ section.addEventListener("click", (e) => {
   if (e.target.closest("[data-action='sandbox-reset']")) store.load();
   const choice = e.target.closest("[data-mode-choice]");
   if (choice) setMode(choice.dataset.modeChoice);
-  const styleChoice = e.target.closest("[data-style]");
-  if (styleChoice) setStyle(styleChoice.dataset.style);
+  if (e.target.closest("[data-style-toggle]")) setStyle(style === "pie" ? "bins" : "pie");
   const toggle = e.target.closest("[data-toggle]");
   if (toggle) {
     const open = toggle.getAttribute("aria-expanded") !== "true";
