@@ -92,45 +92,62 @@ export function rowFrame(groups, view, { span, y }, { labels = false, minShare =
   return { ...f, ...TIMING };
 }
 
+/** Where a line from a node's centre towards (dx, dy) leaves its box (half-width hw, half-height hh). */
+function edge(x, y, dx, dy, hw, hh) {
+  const t = Math.min(dx ? hw / Math.abs(dx) : Infinity, dy ? hh / Math.abs(dy) : Infinity);
+  return { x: x + dx * t, y: y + dy * t };
+}
+
 /**
- * The groups' circles (as groupFrame with weights and labels) drawn as networks: inside each circle, its LOs
- * ({ los: names } on each group) are plain text, each with its scores in a ring around it, joined to it by thin lines.
+ * The groups (course outcomes: { id, name, los, scores }) as a tree each, over the bin it will become
+ * (`bins`: id → { x, w, y, h }): the CO a hub at the top, its LOs/HCs branching off beneath it, and each LO's scores
+ * fanned out below it as leaves, all joined by solid lines.
  */
-export function networkFrame(groups, view) {
-  const f = groupFrame(groups, view, { labels: true, weighted: true });
-  const byId = new Map(groups.map((g) => [g.id, g]));
-  f.tokens = [];
-  f.lines = [];
-  f.rects.filter((r) => r.key.startsWith("ring-")).forEach((ring) => {
-    const g = byId.get(ring.key.slice("ring-".length));
-    const R = ring.w / 2;
-    const cx = ring.x + R;
-    const cy = ring.y + R;
+export function networkFrame(groups, view, bins) {
+  const f = empty();
+  const HUB = 28;
+  const PILL_H = 28;
+  groups.forEach((g) => {
+    const bin = bins.get(g.id);
+    if (!bin || !g.scores.length) return;
+    const cx = bin.x + bin.w / 2;
+    const hubY = bin.y + 50;
+    f.rects.push({ key: `node-${g.id}`, cls: "net-node net-node--hub", x: cx - HUB, y: hubY - HUB, w: 2 * HUB, h: 2 * HUB, rx: HUB });
+    f.texts.push({ key: `node-lbl-${g.id}`, x: cx, y: hubY + 5, text: g.name, size: 14, anchor: "middle", cls: "label label--strong" });
+
     const los = g.los.filter((lo) => g.scores.some((s) => s.lo === lo));
-    // Hubs evenly around the circle's centre (just the centre for one LO), each with room for its ring of scores.
-    const reach = los.length > 1 ? R * 0.45 : 0;
-    const ringR = los.length > 1 ? R * 0.3 : R * 0.5;
+    const slot = bin.w / los.length;
+    const loY = bin.y + 190;
     los.forEach((lo, i) => {
-      const a = Math.PI + (2 * Math.PI * i) / los.length;
-      const hx = cx + reach * Math.cos(a);
-      const hy = cy + reach * Math.sin(a);
-      f.texts.push({ key: `hub-${lo}`, x: hx, y: hy + 5, text: lo, size: 14, anchor: "middle", cls: "label label--strong" });
+      const lx = bin.x + slot * (i + 0.5);
+      const hw = Math.max(30, lo.length * 4 + 12);
+      f.rects.push({ key: `node-${lo}`, cls: "net-node", x: lx - hw, y: loY - PILL_H / 2, w: 2 * hw, h: PILL_H, rx: PILL_H / 2 });
+      f.texts.push({ key: `hub-${lo}`, x: lx, y: loY + 5, text: lo, size: 13, anchor: "middle", cls: "label label--strong" });
+      const a = edge(cx, hubY, lx - cx, loY - hubY, HUB, HUB);
+      const b = edge(lx, loY, cx - lx, hubY - loY, hw, PILL_H / 2);
+      f.lines.push({ key: `net-${g.id}-${lo}`, cls: "network-line", x1: a.x, y1: a.y, x2: b.x, y2: b.y });
+
+      // The LO's scores on an arc beneath it, each joined to it.
       const own = g.scores.filter((s) => s.lo === lo);
-      const size = Math.min(26, (2 * Math.PI * ringR) / own.length - 4);
+      const r = Math.min(110, slot / 2 - 6);
+      const spread = (Math.PI * 7) / 9; // the arc's angle, centred straight down
+      const size = Math.max(8, Math.min(24, (spread * r) / Math.max(1, own.length) - 4));
+      const R = r - size / 2;
       own.forEach((s, j) => {
-        const b = -Math.PI / 2 + (2 * Math.PI * j) / own.length;
-        const x = hx + ringR * Math.cos(b);
-        const y = hy + ringR * Math.sin(b);
+        const angle = Math.PI / 2 + (own.length > 1 ? spread * (j / (own.length - 1) - 0.5) : 0);
+        const dx = Math.cos(angle);
+        const dy = Math.sin(angle);
+        const x = lx + dx * R;
+        const y = loY + PILL_H / 2 + 30 + dy * R;
         f.tokens.push(token(s, x, y, size, f.tokens.length));
-        // From just outside the LO's name to just outside the score.
-        const gap = 18;
+        const from = edge(lx, loY, x - lx, y - loY, hw, PILL_H / 2);
+        const d = Math.hypot(x - lx, y - loY) || 1;
         f.lines.push({
-          key: `net-${s.id}`, cls: "network-line",
-          x1: hx + gap * Math.cos(b), y1: hy + gap * Math.sin(b),
-          x2: x - (size / 2) * Math.cos(b), y2: y - (size / 2) * Math.sin(b),
+          key: `net-${s.id}`, cls: "network-line network-line--leaf",
+          x1: from.x, y1: from.y, x2: x - ((x - lx) / d) * (size / 2), y2: y - ((y - loY) / d) * (size / 2),
         });
       });
     });
   });
-  return f;
+  return { ...f, ...TIMING };
 }

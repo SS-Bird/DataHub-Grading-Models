@@ -2721,10 +2721,12 @@ span.hc {
   margin-top: 0;
 }
 
-/* A story's buttons: one above the other, each as wide and as tall as the largest */
+/* A story's buttons: one above the other, all one width (and each group's as tall as its tallest) */
 .story .play-buttons {
-  display: inline-grid;
+  display: grid;
+  grid-template-columns: min(100%, 20rem);
   grid-auto-rows: 1fr;
+  margin-top: 0.5rem;
 }
 
 .story .play-buttons .play-button {
@@ -2938,11 +2940,25 @@ img.story__photo {
   stroke-width: 1;
 }
 
-/* Inside the CO circles: each score joined to its LO, like a network */
+/* The CO network: each CO a hub, its LOs/HCs nodes beneath it, their scores leaves, all joined by solid lines */
 .network-line {
   stroke: var(--color-ink);
-  stroke-width: 1;
-  stroke-opacity: 0.35;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.network-line--leaf {
+  stroke-width: 1.5;
+}
+
+.net-node {
+  fill: var(--mu-white);
+  stroke: var(--color-ink);
+  stroke-width: 2;
+}
+
+.net-node--hub {
+  stroke-width: 3;
 }
 
 .is-floating .token > * {

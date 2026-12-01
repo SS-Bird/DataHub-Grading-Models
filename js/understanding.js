@@ -43,18 +43,24 @@ function categoryHeight(frame) {
 const inRow = (groups, diagram, view = VIEW, span = SPAN) => rowFrame(groups, view, { span, y: categoryHeight(diagram) }, { labels: true, minShare: MIN_SHARE });
 
 /**
- * Ease the row of circles into the diagram: its bins appear behind the circles,
+ * Ease the row of circles (or the network) into the diagram: its bins appear behind the circles,
  * then the scores move out of the circles into their bins (with any sections they fill).
  */
 function intoBins(row, full) {
   return [
     {
       ...full, rects: [...full.rects.filter((r) => !r.key.startsWith("sec-")), ...row.rects], tokens: row.tokens,
-      texts: [...full.texts, ...row.texts], outlines: [], ease: "smooth", duration: 700, stagger: 0, hold: 900,
+      lines: [...full.lines, ...row.lines], texts: [...full.texts, ...row.texts], outlines: [], ease: "smooth", duration: 700, stagger: 0, hold: 900,
     },
     { ...full, ease: "smooth", duration: 1200, stagger: 12 },
   ];
 }
+
+/** The diagram's bins by category id, for the network to sit over. */
+const binsOf = (diagram) => new Map(diagram.rects.filter((r) => r.key.startsWith("bin-")).map((r) => [r.key.slice("bin-".length), r]));
+
+/** Each CO as a tree (CO, its LOs/HCs, their scores) over the bin it becomes. */
+const network = (c) => networkFrame(byPurpose(c), VIEW, binsOf(coDiagram(c)));
 
 /** Where a token's score came from: its assessment type, and how many times it is counted. */
 function sourceOf(course, token) {
@@ -215,27 +221,26 @@ const STORIES = {
     scenes: {
       // The assessments' circles wait off-screen and slide in with the scroll.
       photo: { show: "photo", float: true, waiting: 1, frames: (c) => groupFrame(byMedium(c), VIEW, { labels: true, weighted: true }) },
-      // From the assessments' circles to the COs', where each score is joined to its LO, like a network.
+      // From the assessments' circles to a network, anchored: each CO a hub over its bin, its LOs/HCs beneath it,
+      // and their scores beneath them.
       circles: {
-        float: true,
-        frames: (c) => [groupFrame(byMedium(c), VIEW, { labels: true, weighted: true }), networkFrame(byPurpose(c), VIEW)],
+        frames: (c) => [groupFrame(byMedium(c), VIEW, { labels: true, weighted: true }), network(c)],
       },
-      fixed: { show: "bar", float: true, frames: (c) => inRow(byPurpose(c), coDiagram(c), VIEW) },
+      // The network grows straight into the diagram: the bins appear beneath it, then the scores drop into them.
       diagram: {
         show: "bar",
-        frames: (c) => intoBins(inRow(byPurpose(c), coDiagram(c), VIEW), coDiagram(c)),
+        frames: (c) => intoBins(network(c), coDiagram(c)),
         within: within(coDiagram),
         overall: overall(coDiagram),
       },
       multiplied: { show: "bar", frames: (c) => multipliedFrame(c) },
-      // Back to the plain diagram; the button plays the semester, ending there too.
-      unfold: { show: "bar grade", frames: (c) => calm(coDiagram(c)), grade: (c) => coModel(c).final, unfold: coSemester },
       sparse: {
         show: "grade", reset: true,
         frames: (c) => calm(coDiagram(sparse(c))),
         grade: (c) => coModel(sparse(c)).final,
       },
-      visualise: { show: "placeholder", reset: true, frames: () => NOTHING },
+      // Back to the plain diagram; the button plays the semester, ending there too.
+      visualise: { show: "bar grade", reset: true, frames: (c) => calm(coDiagram(c)), grade: (c) => coModel(c).final, unfold: coSemester },
     },
   },
 };
@@ -416,3 +421,30 @@ function fillEarlyCallout() {
 document.querySelectorAll("[data-story]").forEach((section) => createStory(section, STORIES[section.dataset.story]));
 showSavedBanner();
 fillEarlyCallout();
+fillSparseCallout();
+
+/* ---------- The sparse-CO callout: a score in the CO with few scores against one in a CO with many ---------- */
+
+/**
+ * In the sparse example: the lowest score in the CO with the fewest (counted) scores, and the highest score elsewhere,
+ * each with its share of the grade: its CO's weight (among the COs with scores), split among that CO's counted scores,
+ * times the number of times it is counted.
+ */
+function fillSparseCallout() {
+  const callout = document.querySelector("[data-callout='sparse']");
+  if (!callout) return;
+  const { outcomes } = coModel(sparse());
+  const scored = outcomes.filter((o) => o.scores.length);
+  const total = scored.reduce((a, o) => a + o.weight, 0);
+  const share = (o, score) => (o.scores.filter((x) => (x.copyOf ?? x.key) === score.key).length * o.weight) / total / o.scores.length;
+  const few = scored.reduce((a, o) => (o.scores.length < a.scores.length ? o : a));
+  const many = scored.filter((o) => o !== few).reduce((a, o) => (o.scores.length > a.scores.length ? o : a));
+  const originals = (o) => o.scores.filter((x) => !x.copyOf);
+  const low = originals(few).reduce((a, x) => (x.score < a.score ? x : a));
+  const high = originals(many).reduce((a, x) => (x.score > a.score ? x : a));
+  const values = {
+    "low-score": low.score, "low-co": few.name, "low-share": asPercent(share(few, low)),
+    "high-score": high.score, "high-co": many.name, "high-share": asPercent(share(many, high)),
+  };
+  callout.querySelectorAll("[data-fill]").forEach((el) => { el.textContent = values[el.dataset.fill]; });
+}

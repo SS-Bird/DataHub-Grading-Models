@@ -133,7 +133,9 @@
             <li>easy for the student to see the importance of each assignment, because assignments have a set share of the final grade and that bin remains completely unchanged after receiving the assignment scores.</li>
             <li>easy to understand a growth trajectory, because assignments are almost always assigned an increasing share of the final grade.</li>
           </ol>
-          <button type="button" class="play-button" data-action="unfold"><span aria-hidden="true">▶</span> Watch a semester unfold</button>
+          <div class="play-buttons">
+            <button type="button" class="play-button" data-action="unfold"><span aria-hidden="true">▶</span> Watch a semester unfold</button>
+          </div>
         </article>
         <article class="step" data-scene="early">
           <p>Sometimes students can be misled early in the semester when they've only received a couple of in-class scores, which account for most of the total grade. Even after the first assignment is returned, in-class scores are likely to account for most of the student's grade. Don't worry! Early in the semester, it's important to try your best and trust the process.</p>
@@ -151,11 +153,8 @@
           <p>If your Forum looks like this photo on the right, with LOs and HCs arranged within Course Outcomes, you are being graded within the <strong>CO Based Model</strong>.</p>
         </article>
         <article class="step" data-scene="circles">
-          <p>The CO Based Model divides the system according to each score's <a class="hc" target="_blank" rel="noopener" href="https://my.minerva.edu/academics/hc-resources/hc-handbook/purpose/">#Purpose</a>. Scores are always associated with an HC or LO.</p>
-          <p>In the CO Based Model, we organise all HCs/LOs together according to their underlying purpose, the reason the course is teaching those concepts or skills.</p>
-        </article>
-        <article class="step" data-scene="fixed">
-          <p>It prescribes a fixed importance to each <a class="hc" target="_blank" rel="noopener" href="https://my.minerva.edu/academics/hc-resources/hc-handbook/purpose/">#Purpose</a>, but does not strictly define how much each assessment will impact your final grade.</p>
+          <p>The basis for the CO Based Model's <a class="hc" target="_blank" rel="noopener" href="https://my.minerva.edu/academics/hc-resources/hc-handbook/systemmapping/">#SystemMapping</a> is each score's <a class="hc" target="_blank" rel="noopener" href="https://my.minerva.edu/academics/hc-resources/hc-handbook/purpose/">#Purpose</a>: the HC or LO it applies. When the model assembles your scores, it doesn't care whether they came from assignments or polls. It looks at the course outcomes the course is trying to teach.</p>
+          <p>This model does not preset how much each assessment will contribute to your final grade.</p>
         </article>
         <article class="step" data-scene="diagram">
           <p>In the CO Based Model, assignment scores contribute to each CO's “bin” just like in-class scores do.</p>
@@ -169,14 +168,16 @@
           <p>So assignments are given ‘weights’. The weight of an assignment “multiplies” each score from the assignment, or “adds the score to the bin” many times.</p>
           <p>This is written as ‘2×’ to say “score added twice”.</p>
         </article>
-        <article class="step" data-scene="unfold">
-          <button type="button" class="play-button" data-action="unfold"><span aria-hidden="true">▶</span> Watch a semester unfold</button>
-        </article>
         <article class="step" data-scene="sparse">
           <p>Sometimes grades can look weird when the student has received few scores within an important course outcome. If it's early in the semester, as always, try your best and trust the process, but within the CO Based Model the student can change this more directly by intentionally applying an LO/HC from that CO in class to seek out more feedback and scores within that category.</p>
+          <!-- The scores, COs and shares are worked out from the example (js/understanding.js) -->
+          <p class="callout" data-callout="sparse">In this example, the <span data-fill="low-score">1</span> the student got in <span data-fill="low-co"></span> accounts for <span data-fill="low-share"></span> of the grade so far, while the <span data-fill="high-score">5</span> they got in <span data-fill="high-co"></span> accounts for only <span data-fill="high-share"></span>, because they've done relatively more work in <span data-fill="high-co"></span>. This can be fixed by applying <span data-fill="low-co"></span>'s LOs and HCs more and earning more scores there. That lets students target problem areas right up until the end of the semester.</p>
         </article>
         <article class="step" data-scene="visualise">
-          <p>Some students find the CO Based Model tricky to understand and predict, because the impact of the scores from early in the semester will be changed by the scores received after. Unlike in the Assessment Type Model, where a share of your final grade is completely fixed after you submit an assignment, you never “finish” contributing to any category within the CO system map. Although that might make it tricky to understand, it gives students the power to “pick” how impactful they want their assignment to be by tagging more HCs/LOs.</p>
+          <p>Some students find the CO Based Model tricky to understand and predict, because the impact of the scores from early in the semester will be changed by the scores received after. Until the final assignment, you are never finished contributing to any category. This gives students the power to keep using the LOs and HCs they've struggled with right until the end of the semester, and redeem themselves in those areas.</p>
+          <div class="play-buttons">
+            <button type="button" class="play-button" data-action="unfold"><span aria-hidden="true">▶</span> Watch a semester unfold</button>
+          </div>
         </article>
       </div>
       <figure class="story__figure">
@@ -195,7 +196,6 @@
           <p class="story__grade-value"></p>
         </div>
         <img class="story__photo" src="images/forum-co-model.png" alt="Forum's Course Score Calculation for a course graded with the CO Based Model: LOs and HCs arranged within Course Outcomes">
-        <p class="story__placeholder placeholder">How to visualise this?</p>
       </figure>
     </section>
   </main>
