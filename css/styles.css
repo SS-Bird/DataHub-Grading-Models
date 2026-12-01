@@ -1216,9 +1216,17 @@ button {
   color: var(--color-bg);
 }
 
-/* Calculations page: the narrative starts straight after the title */
+/* Calculations page: the narrative starts straight after the title, with room above its content (the model switch too) */
 .demo.scrolly--shared {
   margin-top: 0;
+}
+
+.scrolly--shared .scrolly__figure {
+  padding-top: 5.5rem;
+}
+
+.scrolly--shared .scrolly__figure > .mode-switch {
+  top: 2.5rem;
 }
 
 .scrolly__steps--at { grid-area: at; }
@@ -1232,7 +1240,7 @@ button {
 
 .scrolly__steps--shared {
   grid-area: steps;
-  padding-top: 6rem; /* the first step's text starts near the top of the sidebar, level with the example beside it */
+  padding-top: 8rem; /* the first step's text starts well below the top of the sidebar, level with the example beside it */
 }
 
 /* A note for one model, beneath the text for both; named only when both models are on screen */
@@ -1764,14 +1772,9 @@ button {
   margin: 1.5rem auto 0;
 }
 
-/* Preset score examples, revealed by their toggle */
+/* Preset score examples, beneath the class structure */
 .sandbox__presets {
   justify-content: flex-start;
-  margin-top: 0.75rem;
-}
-
-.sandbox__presets[hidden] {
-  display: none;
 }
 
 /* The model switch and the diagram style, side by side */
@@ -1785,53 +1788,6 @@ button {
 
 .sandbox__controls .mode-switch {
   margin: 0;
-}
-
-/* Quiet toggle: faint text with an arrow that turns when it opens */
-.disclosure {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin-top: 0.25rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-muted);
-  font: inherit;
-  font-size: 0.85rem;
-  cursor: pointer;
-}
-
-.disclosure::before {
-  content: "▸";
-  transition: rotate 150ms;
-}
-
-.disclosure[aria-expanded="true"]::before {
-  rotate: 90deg;
-}
-
-.disclosure:hover {
-  color: var(--color-ink);
-}
-
-/* A toggle that switches something on, rather than opening something: a box, ticked while on */
-.disclosure--check::before {
-  content: "";
-  width: 0.7rem;
-  height: 0.7rem;
-  border: 1.5px solid currentColor;
-  border-radius: 3px;
-}
-
-.disclosure--check[aria-pressed="true"] {
-  color: var(--color-ink);
-}
-
-.disclosure--check[aria-pressed="true"]::before {
-  rotate: none;
-  background: currentColor;
-  box-shadow: inset 0 0 0 2px var(--color-bg);
 }
 
 /* Each diagram, with its name and grade on its left and its shares just beneath it (lined up with its bins by
@@ -1900,32 +1856,52 @@ button {
   min-width: 0;
 }
 
-/* Beneath the timeline: the preset examples and renaming, each opened by its toggle */
-.sandbox__more {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 2rem;
-  margin-top: 1.25rem;
+/* Beneath the timeline: the class structure, with the preset examples under it, and the diagrams' buttons stacked
+   on its right, level with its top */
+.sandbox__lower {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2rem;
+  align-items: start;
+  margin-top: 1.75rem;
 }
 
-/* The semester and averages buttons, at the right of the row */
+.sandbox__structure > .side__title {
+  margin: 0 0 0.5rem;
+}
+
+.sandbox__structure > .side__title + .presets {
+  margin-top: 0;
+}
+
+.sandbox__structure > .structure + .side__title {
+  margin-top: 1.5rem;
+}
+
 .sandbox__play {
-  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  width: 19.5rem;
 }
 
 .sandbox__play .play-button {
+  align-self: stretch; /* one even column */
   margin-top: 0;
-  padding: 0.4rem 0.9rem;
+  padding: 0.45rem 0.9rem;
   font-size: 0.85rem;
+  text-align: center;
+}
+
+.sandbox__play .play-button[aria-pressed="true"] {
+  background: var(--color-accent);
 }
 
 /* Said once the example is saved for the other pages, beneath the buttons */
 .sandbox__saved {
-  flex-basis: 100%;
   margin: 0;
   font-size: 0.8rem;
-  text-align: right;
 }
 
 .sandbox__saved[hidden] {
@@ -1936,34 +1912,41 @@ button {
   color: inherit;
 }
 
-.sandbox__play .play-button[aria-pressed="true"] {
-  background: var(--color-accent);
-}
-
-/* Renaming: every assignment, and each CO with its LOs, as a field that saves when left (or on Enter) */
-.renames {
+/* The class structure: assignments (name, weight, remove), then each CO with its LO/HCs, as fields that save when
+   left (or on Enter); a CO's LO/HCs are added by name, and COs with the button at the end */
+.structure {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-start;
   gap: 1rem 2.5rem;
-  margin-top: 0.75rem;
 }
 
-.renames[hidden] {
-  display: none;
-}
-
-.renames__group {
+.structure__group {
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
-  min-width: 11rem;
+  width: 14rem;
 }
 
-.renames__group .side__title {
+.structure__group .side__title {
   margin: 0;
 }
 
-.renames input {
+.structure__head {
+  display: flex;
+  justify-content: space-between;
+  padding-right: 1.8rem;
+}
+
+.structure__row {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.structure input,
+.structure select {
+  min-width: 0;
   padding: 0.25rem 0.5rem;
   border: 1px solid var(--mu-light-grey);
   border-radius: 6px;
@@ -1972,13 +1955,85 @@ button {
   font-size: 0.85rem;
 }
 
-.renames input:focus {
+.structure__row input {
+  flex: 1;
+}
+
+.structure__fixed {
+  flex: 1;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.85rem;
+}
+
+.structure input:focus,
+.structure select:focus {
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;
 }
 
-.renames .renames__co {
+.structure .structure__co {
   font-weight: 700;
+}
+
+.structure__remove {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+button.structure__remove:hover,
+button.structure__remove:focus-visible {
+  background: var(--rubric-1);
+  color: var(--mu-white);
+}
+
+.structure .structure__add-lo {
+  margin-right: 1.8rem;
+  border-style: dashed;
+  border-color: var(--color-muted);
+  background: none;
+}
+
+.structure__add {
+  align-self: flex-start;
+  margin-top: 1.4rem;
+  padding: 0.3rem 0.8rem;
+  border: 1px dashed var(--color-muted);
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.structure__add:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.structure__fine {
+  margin: 0.2rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  font-style: italic;
+  line-height: 1.35;
+}
+
+@media (max-width: 50rem) {
+  .sandbox__lower {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sandbox__play {
+    width: auto;
+  }
 }
 
 /* Suggestions beneath a field as it's typed in (js/suggest.js) */

@@ -1,16 +1,18 @@
 // Entry point for the Try It Yourself page: both models' diagrams of an example course, above its timeline.
 // The course is edited on the timeline: scores (click one, or a "+" slot), and the sessions themselves (drag one along
 // the line to move it, drag a hollow class or assignment from its right onto it to add one, and click one for its menu:
-// its weight, or removing it). Beneath the timeline, toggles switch to the alternate style, open the preset examples,
-// and open a panel for renaming the assignments, LO/HCs and COs.
-// Shares are dragged in the bars beneath each diagram; beneath each grade, each LO/HC's share of it is listed. On each
+// its weight, or removing it). Beneath the timeline, the class structure is edited (assignments, COs and their LO/HCs),
+// with the preset examples under it; beside it, buttons play the semester, show each category's average, switch to the
+// alternate style, and save the example for the other pages.
+// Shares are dragged in the bars beneath each diagram; beneath each grade, each LO/HC's and each assignment's share of
+// it is listed (their headings shown on hover). On each
 // diagram's outer side, a key shows where its scores came from (js/origin-key.js): pointing at an origin
 // there lights up all its scores, in both diagrams and on the timeline. Pointing at one score (on the timeline or in a
 // diagram) lights up just that score, everywhere it lands; clicking a score in a diagram opens it on the timeline.
 // Either model can be shown alone or both side by side, drawn as bins or, as the alternate style, as ring diagrams,
 // whose weights are dragged around their ring instead of in bars.
 
-import { createStore } from "./store.js";
+import { createStore, MAX_LOS, MAX_OUTCOMES } from "./store.js";
 import { createChart } from "./chart.js";
 import { createWeightBar } from "./weights.js";
 import { createTimeline } from "./timeline.js";
@@ -96,8 +98,10 @@ function render(course = shown ?? store.get(), timing = {}) {
         <p class="side__title panel__los-title">Share of the grade from each LO/HC</p>
         ${worthList(loShares(p.model, course))}
       </div>
-      <p class="side__title panel__los-title${preset ? " is-preset" : ""}">Share of the grade from each assignment</p>
-      ${worthList(assignmentShares(p.model, course), preset ? " is-preset" : "")}
+      <div class="panel__worth">
+        <p class="side__title panel__los-title${preset ? " is-preset" : ""}">Share of the grade from each assignment</p>
+        ${worthList(assignmentShares(p.model, course), preset ? " is-preset" : "")}
+      </div>
       ${preset ? '<p class="panel__fine">Assignment worth in AT model is preset.</p>' : ""}`;
   });
   drawKeys(course);
@@ -169,14 +173,14 @@ function drawKeys(course = shown ?? store.get()) {
 }
 
 let bars = [];
-let structure = "";
+let barsBuiltFor = ""; // the categories the weight bars were last built for
 
 /** Weight bars are built for a fixed set of categories, so they are rebuilt when the categories change. */
 function renderWeights() {
   const course = store.get();
   const now = JSON.stringify([course.assessmentTypes.map((t) => [t.id, t.shortName]), course.outcomes.map((o) => [o.id, o.name, o.los])]);
-  if (now !== structure) {
-    structure = now;
+  if (now !== barsBuiltFor) {
+    barsBuiltFor = now;
     bars = [...section.querySelectorAll(".weights__bar")].map((el) => {
       el.replaceChildren();
       return createWeightBar(el, store, el.dataset.list, { horizontal: true });
@@ -300,44 +304,109 @@ diagrams.addEventListener("click", (e) => {
   if (id) timeline.editScore(id, e.target.closest("g.token, path.slice"));
 });
 
-/* ---------- Renaming the assignments, LOs and COs ---------- */
+/* ---------- Class structure: assignments, COs and their LO/HCs ---------- */
 
-const renames = section.querySelector(".renames");
+// Beneath the timeline, everything about the class's structure: each assignment's name, weight (how many times its
+// scores count in the CO model) and removal (assignments and classes are added on the timeline); each CO's name and
+// removal, with its LO/HCs (renamed, removed, or added by name, suggesting Minerva's); and adding a CO.
+const structure = section.querySelector(".structure");
+const MULTIPLIERS = [1, 2, 3, 4, 5];
 
-attachSuggestions(renames, "[data-rename='lo']", searchLOs);
+attachSuggestions(structure, "[data-rename='lo'], .structure__add-lo", searchLOs);
 
 /** A field for one name; `kind` and `id` say what it renames. */
 const field = (kind, id, name, label, cls = "") => `<input class="${cls}" value="${escape(name)}" data-rename="${kind}" data-id="${escape(id)}" aria-label="${escape(label)}">`;
 
-function renderRenames() {
+const removeButton = (attr, id, name) => `<button type="button" class="structure__remove" ${attr}="${escape(id)}" aria-label="Remove ${escape(name)}">×</button>`;
+
+function renderStructure() {
   // Redrawn after every change, so keep the place of whichever field has focus (Tab may have just moved it on).
-  const focused = renames.contains(document.activeElement) ? document.activeElement.dataset : null;
+  const focused = structure.contains(document.activeElement) ? { ...document.activeElement.dataset } : null;
   const course = store.get();
-  renames.innerHTML = `
-    <div class="renames__group">
-      <p class="side__title">Assignments</p>
-      ${course.assessmentTypes.filter((t) => t.id !== "class").map((t) => field("assignment", t.id, t.name, `Name of ${t.name}`)).join("")}
+  const los = course.outcomes.flatMap((o) => o.los);
+  structure.innerHTML = `
+    <div class="structure__group">
+      <p class="side__title structure__head"><span>Assignments</span><span>Weight</span></p>
+      ${course.assessmentTypes.map((t) => `
+        <div class="structure__row">
+          ${t.id === "class" ? `<span class="structure__fixed">${escape(t.name)}</span>` : field("assignment", t.id, t.name, `Name of ${t.name}`)}
+          <select data-multiplier="${escape(t.id)}" aria-label="How many times ${escape(t.name)} scores count in the CO model">
+            ${MULTIPLIERS.map((n) => `<option value="${n}" ${n === t.multiplier ? "selected" : ""}>×${n}</option>`).join("")}
+          </select>
+          ${t.id === "class" ? '<span class="structure__remove" aria-hidden="true"></span>' : removeButton("data-remove-type", t.id, t.name)}
+        </div>`).join("")}
+      <p class="structure__fine">Add an assignment or class by dragging it onto the timeline. Weights only influence the CO model.</p>
     </div>
     ${course.outcomes.map((co) => `
-      <div class="renames__group">
+      <div class="structure__group">
         <p class="side__title">CO and its LO/HCs</p>
-        ${field("outcome", co.id, co.name, `Name of ${co.name}`, "renames__co")}
-        ${co.los.map((lo) => field("lo", lo, lo, `Name of ${lo}: type to search Minerva's LOs and HCs`)).join("")}
-      </div>`).join("")}`;
-  if (focused) renames.querySelector(`[data-rename="${focused.rename}"][data-id="${CSS.escape(focused.id)}"]`)?.focus();
+        <div class="structure__row">
+          ${field("outcome", co.id, co.name, `Name of ${co.name}`, "structure__co")}
+          ${course.outcomes.length > 1 ? removeButton("data-remove-outcome", co.id, co.name) : ""}
+        </div>
+        ${co.los.map((lo) => `
+          <div class="structure__row">
+            ${field("lo", lo, lo, `Name of ${lo}: type to search Minerva's LOs and HCs`)}
+            ${los.length > 1 ? removeButton("data-remove-lo", lo, lo) : ""}
+          </div>`).join("")}
+        <input class="structure__add-lo" data-outcome="${escape(co.id)}" placeholder="+ Add an LO/HC" aria-label="Add an LO/HC to ${escape(co.name)}: type its name or course code" ${los.length >= MAX_LOS ? "disabled" : ""}>
+      </div>`).join("")}
+    <button type="button" class="structure__add" data-add-outcome ${course.outcomes.length >= MAX_OUTCOMES ? "disabled" : ""}>+ Add a CO</button>`;
+  if (!focused) return;
+  const again = focused.rename
+    ? structure.querySelector(`[data-rename="${focused.rename}"][data-id="${CSS.escape(focused.id)}"]`)
+    : focused.outcome && structure.querySelector(`.structure__add-lo[data-outcome="${CSS.escape(focused.outcome)}"]`);
+  again?.focus();
 }
 
-// A name changes when its field is left (or Enter is pressed); an empty name, or an LO name already in use, is refused.
-renames.addEventListener("change", (e) => {
-  const { rename, id } = e.target.dataset;
-  const name = e.target.value.trim();
+/** Add the LO/HC named in an "Add an LO/HC" field to its CO. */
+function addLOFrom(input) {
+  const name = input.value.trim();
+  if (name) store.addLO(input.dataset.outcome, name);
+}
+
+/** A new CO's name: "CO 3", … */
+function freshOutcome() {
+  const taken = store.get().outcomes.map((o) => o.name);
+  let n = taken.length + 1;
+  while (taken.includes(`CO ${n}`)) n += 1;
+  return `CO ${n}`;
+}
+
+// A name changes when its field is left (or Enter is pressed); an empty name, or an LO/HC name already in use, is
+// refused. An LO/HC is added by picking a suggestion, or by typing its name and pressing Enter (leaving adds nothing).
+structure.addEventListener("change", (e) => {
+  const el = e.target;
+  if (el.matches("[data-multiplier]")) return store.setMultiplier(el.dataset.multiplier, Number(el.value));
+  if (el.matches(".structure__add-lo")) return void (!e.isTrusted && addLOFrom(el));
+  const { rename, id } = el.dataset;
+  const name = el.value.trim();
   const done = name && (rename === "assignment" ? (store.renameAssignment(id, name), true)
     : rename === "outcome" ? (store.renameOutcome(id, name), true)
     : name === id || store.renameLO(id, name));
-  if (!done) renderRenames();
+  if (!done) renderStructure();
 });
-renames.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && e.target.matches("input")) e.target.blur();
+structure.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  if (e.target.matches(".structure__add-lo")) {
+    e.preventDefault();
+    addLOFrom(e.target);
+  } else if (e.target.matches("input")) {
+    e.target.blur();
+  }
+});
+structure.addEventListener("click", (e) => {
+  const button = e.target.closest("button");
+  if (!button || button.disabled) return;
+  if (button.dataset.removeType) store.removeAssignment(button.dataset.removeType);
+  else if (button.dataset.removeOutcome) store.removeOutcome(button.dataset.removeOutcome);
+  else if (button.dataset.removeLo) store.removeLO(button.dataset.removeLo);
+  else if ("addOutcome" in button.dataset) {
+    const id = store.addOutcome(freshOutcome());
+    const name = structure.querySelector(`[data-rename="outcome"][data-id="${CSS.escape(id ?? "")}"]`);
+    name?.focus();
+    name?.select();
+  }
 });
 
 /* ---------- Controls: model shown, diagram style, presets ---------- */
@@ -350,7 +419,9 @@ function setMode(mode) {
 
 function setStyle(next) {
   style = next;
-  section.querySelector("[data-style-toggle]").setAttribute("aria-pressed", String(style === "pie"));
+  const toggle = section.querySelector("[data-style-toggle]");
+  toggle.setAttribute("aria-pressed", String(style === "pie"));
+  toggle.textContent = style === "pie" ? "Bar Diagram" : "Alternative DataViz Style: Ring Diagram";
   panels.forEach((p) => {
     p.bins.toggleAttribute("hidden", style !== "bins"); // svg elements have no `hidden` property
     p.pie.toggleAttribute("hidden", style !== "pie");
@@ -386,12 +457,6 @@ section.addEventListener("click", (e) => {
     averages.textContent = averaged ? "Show the scores" : "Show category averages";
     render();
   }
-  const toggle = e.target.closest("[data-toggle]");
-  if (toggle) {
-    const open = toggle.getAttribute("aria-expanded") !== "true";
-    toggle.setAttribute("aria-expanded", String(open));
-    document.getElementById(toggle.getAttribute("aria-controls")).hidden = !open;
-  }
 });
 
 // The diagrams, bars and timeline all follow the course: whatever changes it, they update together.
@@ -402,7 +467,7 @@ store.subscribe(() => {
   timeline.render();
   render();
   renderPresets();
-  renderRenames();
+  renderStructure();
 });
 
 setMode(page.dataset.mode);
@@ -411,4 +476,4 @@ renderWeights();
 timeline.render();
 render();
 renderPresets();
-renderRenames();
+renderStructure();

@@ -7,6 +7,7 @@ const DEFAULT_SCORE = 3;
 export const MIN_WEIGHT = 0.05;
 export const MAX_ASSIGNMENTS = 6;
 export const MAX_LOS = 10;
+export const MAX_OUTCOMES = 6;
 
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
 
@@ -231,6 +232,32 @@ export function createStore(starts = presets) {
         c.outcomes.forEach((o) => (o.los = o.los.filter((x) => x !== lo)));
         c.scores = c.scores.filter((s) => s.lo !== lo);
         delete c.loShort[lo];
+      });
+    },
+
+    /** Add a CO with no LO/HCs yet, with an equal share of the weight taken from the others; returns its id. */
+    addOutcome(name) {
+      if (course.outcomes.length >= MAX_OUTCOMES) return null;
+      const id = `co${nextId++}`;
+      change((c) => {
+        const total = sum(c.outcomes.map((o) => o.weight));
+        const share = 1 / (c.outcomes.length + 1);
+        c.outcomes.forEach((o) => (o.weight *= 1 - share));
+        c.outcomes.push({ id, name, weight: share * total, los: [] });
+      });
+      return id;
+    },
+
+    /** Remove a CO, its LO/HCs and their scores; the others share out its weight. The last CO stays. */
+    removeOutcome(id) {
+      if (course.outcomes.length <= 1) return;
+      change((c) => {
+        const gone = c.outcomes.find((o) => o.id === id);
+        c.outcomes = c.outcomes.filter((o) => o !== gone);
+        const rest = sum(c.outcomes.map((o) => o.weight));
+        c.outcomes.forEach((o) => (o.weight *= (rest + gone.weight) / rest));
+        c.scores = c.scores.filter((s) => !gone.los.includes(s.lo));
+        gone.los.forEach((lo) => delete c.loShort[lo]);
       });
     },
 
