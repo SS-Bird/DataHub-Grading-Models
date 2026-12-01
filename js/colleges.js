@@ -99,11 +99,12 @@ for (const model of MODELS) {
       .attr("fill", COLOURS[college]);
     bands.push({ model, college, path });
 
-    // Named where the band is thickest, if it has room there.
-    const j = d3.maxIndex(counts);
+    // Named where the band is thickest, if it has room there: at a semester away from the ends, so the name sits on
+    // the band where its height is measured (not pushed in from the edge, where the band runs at another height).
+    const inner = d3.range(1, SEMESTERS.length - 1);
+    const j = inner[d3.maxIndex(inner, (i) => counts[i])];
     if (counts[j] * perCourse >= MIN_LABEL) {
-      const labelX = Math.min(Math.max(x(SEMESTERS[j]), M.left + 75), VIEW.w - M.right - 75);
-      labels.push({ college, x: labelX, y: yOf(model, (stack[j][0] + stack[j][1]) / 2) });
+      labels.push({ college, x: x(SEMESTERS[j]), y: yOf(model, (stack[j][0] + stack[j][1]) / 2) });
     }
   });
 
@@ -115,7 +116,7 @@ for (const model of MODELS) {
     .attr("text-anchor", "middle").attr("dominant-baseline", "central")
     .text((_, j) => semesterTotal(model, j));
 
-  // Which side is which: the model's name, level, across the middle beyond the tallest stack (above or below the river).
+  // Which side is which: the model's name, level, from the left beyond the tallest stack (above or below the river).
   sideNames.push({ text: `${model.name} Model`, y: model.side < 0 ? M.top + 14 : VIEW.h - M.bottom - 14 });
 }
 
@@ -172,8 +173,8 @@ svg.append("g").selectAll("text").data(labels).join("text")
 
 svg.append("g").selectAll("text").data(sideNames).join("text")
   .attr("class", "college-chart__side")
-  .attr("x", (M.left + VIEW.w - M.right) / 2).attr("y", (d) => d.y)
-  .attr("text-anchor", "middle").attr("dominant-baseline", "central")
+  .attr("x", M.left).attr("y", (d) => d.y)
+  .attr("text-anchor", "start").attr("dominant-baseline", "central")
   .text((d) => d.text);
 
 /* ---------- Legend and table ---------- */
