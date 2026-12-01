@@ -1794,7 +1794,7 @@ button {
 .sandbox .panel {
   display: grid;
   grid-template-columns: 7.5rem minmax(0, 1fr);
-  gap: 1rem;
+  gap: 2rem; /* room between the grade and its diagram */
   align-items: start; /* both diagrams start level, whatever is beneath them */
 }
 
@@ -1848,7 +1848,24 @@ button {
 .sandbox__more {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem 2rem;
+  margin-top: 1.25rem;
+}
+
+/* The semester and averages buttons, at the right of the row */
+.sandbox__play {
+  margin-left: auto;
+}
+
+.sandbox__play .play-button {
+  margin-top: 0;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.85rem;
+}
+
+.sandbox__play .play-button[aria-pressed="true"] {
+  background: var(--color-accent);
 }
 
 /* Renaming: every assignment, and each CO with its LOs, as a field that saves when left (or on Enter) */
@@ -2010,7 +2027,37 @@ button {
 
 .sandbox .panel svg.panel__pie {
   flex: none; /* in a column, a flexible height would override the height given */
+  align-self: center;
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 640 / 464; /* the ring diagram's viewBox, so the svg is only as wide as its drawing */
   height: calc(var(--bins-height) + 2.45rem - 6.4rem - 0.5rem); /* + the share bar, - the key and the gap above it */
+}
+
+/* The bins' svg is only as wide as their drawing (it narrows if there's less room), so the key stays beside them
+   and the pair sits centred when one model has the whole width */
+.sandbox .panel svg.panel__bins {
+  flex: 0 1 auto;
+  width: auto;
+  aspect-ratio: 640 / 560;
+}
+
+.panel__figure {
+  justify-content: center;
+}
+
+/* What an assignment is worth in the Assessment Type Model is preset: said in italics, with a note */
+.panel__worths .is-preset {
+  font-style: italic;
+}
+
+.panel__fine {
+  margin: 0.3rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.7rem;
+  font-style: italic;
+  line-height: 1.3;
+  text-align: left;
 }
 
 .origin-key .key__name {
@@ -2492,6 +2539,28 @@ img.story__photo {
 
 .skip:hover {
   opacity: 1;
+}
+
+/* Fine print beneath the first step's rubric: skip straight to either model */
+.skip-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-top: 1rem;
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
+.skip-links a {
+  color: inherit;
+  opacity: 0.65;
+  text-decoration: none;
+}
+
+.skip-links a:hover,
+.skip-links a:focus-visible {
+  opacity: 1;
+  text-decoration: underline;
 }
 
 /* The pool of scores: thin circles around groups, scores drifting gently. */

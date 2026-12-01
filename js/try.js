@@ -55,7 +55,7 @@ const panels = [...section.querySelectorAll(".panel[data-model]")].map((el) => {
     binsChart: createChart(bins, TRY.view),
     shares: el.querySelector(".shares"),
     label: el.querySelector(".panel__grade-label"),
-    los: el.querySelector(".panel__los"),
+    worths: el.querySelector(".panel__worths"),
     grade: el.querySelector(".panel__grade"),
   };
 });
@@ -64,21 +64,65 @@ const panels = [...section.querySelectorAll(".panel[data-model]")].map((el) => {
 
 const isComplete = (c) => c.sessions.every((s) => c.scores.some((x) => x.session === s.id));
 
-function render() {
-  const course = store.get();
+let averaged = false; // "Show category averages": each category melted into its average
+let shown = null; // the course the diagrams show, when not the store's (a semester unfolding)
+let unfolding = [];
+
+/** A list of what each LO/HC or assignment is worth ({ name, share }), its names cut off where they run out of room. */
+const worthList = (rows, cls = "") => `<ul class="panel__los${cls}">${rows.map(({ name, share }) => `
+  <li${share > 0 ? "" : ' class="is-zero"'}><span class="panel__lo-name" title="${escape(name)}">${escape(name)}</span><span>${Math.round(share * 100)}%</span></li>`).join("")}</ul>`;
+
+/** Draw both models for `course` (the store's, unless a semester is unfolding), averaged or not. */
+function render(course = shown ?? store.get(), timing = {}) {
   panels.forEach((p) => {
-    p.binsChart.render(MODELS[p.model].frame(course, "fill", { sandbox: true, sized: true }));
-    const pie = VARIANTS.donut.fill(p.model, course, {});
-    p.pieChart.render({ ...pie, texts: pie.texts.filter((t) => t.key !== "title"), duration: 600, stagger: 0 });
+    p.binsChart.render({ ...MODELS[p.model].frame(course, averaged ? "melt" : "fill", { sandbox: true, sized: true }), ...timing });
+    const pie = VARIANTS.donut[averaged ? "within" : "fill"](p.model, course, {});
+    p.pieChart.render({ ...pie, texts: pie.texts.filter((t) => t.key !== "title"), duration: 600, stagger: 0, ...timing });
     const grade = MODELS[p.model].grade(course);
     p.label.textContent = isComplete(course) ? "Final grade" : "Present grade";
     p.grade.textContent = format(grade);
     p.grade.style.background = grade === null ? "" : mellowFill(grade);
-    p.los.innerHTML = loShares(p.model, course).map(({ name, share }) => `
-      <li${share > 0 ? "" : ' class="is-zero"'}><span class="panel__lo-name" title="${escape(name)}">${escape(name)}</span><span>${Math.round(share * 100)}%</span></li>`).join("");
+    // What each LO/HC is worth, then each assignment: preset in the Assessment Type Model, so said in italics.
+    const preset = p.model === "at";
+    p.worths.innerHTML = `
+      <p class="side__title panel__los-title">Share of the grade from each LO/HC</p>
+      ${worthList(loShares(p.model, course))}
+      <p class="side__title panel__los-title${preset ? " is-preset" : ""}">Share of the grade from each assignment</p>
+      ${worthList(assignmentShares(p.model, course), preset ? " is-preset" : "")}
+      ${preset ? '<p class="panel__fine">Assignment worth in AT model is preset.</p>' : ""}`;
   });
-  drawKeys();
+  drawKeys(course);
   light();
+}
+
+/**
+ * How much of the grade each assignment (and the in-class scores) is worth: in the Assessment Type Model, its preset
+ * weight; in the CO Model, its scores' share of the grade so far.
+ */
+function assignmentShares(model, course) {
+  if (model === "co") return contributions("co", course).map((o) => ({ name: o.name, share: o.share }));
+  const total = course.assessmentTypes.reduce((sum, t) => sum + t.weight, 0) || 1;
+  return course.assessmentTypes.map((t) => ({ name: t.shortName, share: t.weight / total }));
+}
+
+/** The semester from its start: each session's scores arriving in turn, with the grade so far; then the course as it is. */
+function unfold() {
+  stopUnfolding();
+  const course = store.get();
+  const steps = [[], ...course.sessions.map((_, i) => course.sessions.slice(0, i + 1))].map((sessions) => {
+    const held = new Set(sessions.map((s) => s.id));
+    return { ...course, scores: course.scores.filter((s) => held.has(s.session)) };
+  });
+  steps.forEach((sofar, i) => unfolding.push(setTimeout(() => {
+    shown = i < steps.length - 1 ? sofar : null;
+    render(sofar, { ease: "smooth", duration: 450, stagger: 0 });
+  }, i * 650)));
+}
+
+function stopUnfolding() {
+  unfolding.forEach(clearTimeout);
+  unfolding = [];
+  shown = null;
 }
 
 /**
@@ -98,11 +142,10 @@ function loShares(model, course) {
  * foot of their svg, keeping their shape); or beneath the ring diagram, its bar as wide as the ring (centred in its svg),
  * so the ring can take the whole width.
  */
-function drawKeys() {
+function drawKeys(course = shown ?? store.get()) {
   panels.forEach((p) => {
     const box = (style === "bins" ? p.bins : p.pie).getBoundingClientRect();
     if (!box.width) return;
-    const course = store.get();
     if (style === "bins") {
       const scale = Math.min(box.width / TRY.view.w, box.height / TRY.view.h);
       const top = box.height - TRY.view.h * scale;
@@ -150,11 +193,20 @@ function alignShares() {
     p.shares.style.width = `${TRY.area.w * scale}px`;
   });
 }
-new ResizeObserver(() => {
+/** Line the bars and keys up with the diagrams again, wherever they now are. */
+function relayout() {
   alignShares();
   drawKeys();
   light();
-}).observe(section.querySelector(".panels"));
+}
+// Each diagram is watched, since showing one model or both resizes them without resizing the page; a panel's entrance
+// animation (a slight scale) skews measurements while it plays, so they're taken again once it ends.
+const resized = new ResizeObserver(relayout);
+panels.forEach((p) => {
+  resized.observe(p.bins);
+  resized.observe(p.pie);
+  p.el.addEventListener("animationend", relayout);
+});
 
 /* ---------- Lighting up a score, on the timeline and in the diagrams ---------- */
 
@@ -315,6 +367,14 @@ section.addEventListener("click", (e) => {
   const choice = e.target.closest("[data-mode-choice]");
   if (choice) setMode(choice.dataset.modeChoice);
   if (e.target.closest("[data-style-toggle]")) setStyle(style === "pie" ? "bins" : "pie");
+  if (e.target.closest("[data-action='unfold']")) unfold();
+  const averages = e.target.closest("[data-action='averages']");
+  if (averages) {
+    averaged = !averaged;
+    averages.setAttribute("aria-pressed", String(averaged));
+    averages.textContent = averaged ? "Show the scores" : "Show category averages";
+    render();
+  }
   const toggle = e.target.closest("[data-toggle]");
   if (toggle) {
     const open = toggle.getAttribute("aria-expanded") !== "true";
@@ -325,6 +385,7 @@ section.addEventListener("click", (e) => {
 
 // The diagrams, bars and timeline all follow the course: whatever changes it, they update together.
 store.subscribe(() => {
+  stopUnfolding(); // an edit shows the course as it now is
   renderWeights();
   timeline.render();
   render();

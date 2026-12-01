@@ -15,12 +15,7 @@
     <nav aria-label="Site">
       <ul class="site-nav">
         <li class="site-nav__item">
-          <a href="understanding.html">Understanding Grading Models <span aria-hidden="true">▾</span></a>
-          <ul class="site-nav__menu">
-            <li><a href="understanding.html#what-are-grading-models">What are Grading Models?</a></li>
-            <li><a href="understanding.html#assessment-type-model">Assessment Type Model</a></li>
-            <li><a href="understanding.html#co-based-model">CO Based Model</a></li>
-          </ul>
+          <a href="understanding.html">Understanding Grading Models</a>
         </li>
         <li class="site-nav__item">
           <a href="calculations.html">Calculations with Grading Models</a>
@@ -65,8 +60,8 @@
             <p class="panel__name">Assessment Type Model</p>
             <p class="side__title panel__grade-label">Present grade</p>
             <p class="panel__grade">–</p>
-            <p class="side__title panel__los-title">Share of the grade from each LO/HC</p>
-            <ul class="panel__los"></ul>
+            <!-- What each LO/HC and each assignment is worth (js/try.js) -->
+            <div class="panel__worths"></div>
           </div>
           <div class="panel__diagram">
             <div class="panel__figure">
@@ -85,8 +80,8 @@
             <p class="panel__name">CO Model</p>
             <p class="side__title panel__grade-label">Present grade</p>
             <p class="panel__grade">–</p>
-            <p class="side__title panel__los-title">Share of the grade from each LO/HC</p>
-            <ul class="panel__los"></ul>
+            <!-- What each LO/HC and each assignment is worth (js/try.js) -->
+            <div class="panel__worths"></div>
           </div>
           <div class="panel__diagram">
             <div class="panel__figure">
@@ -111,6 +106,10 @@
         <button type="button" class="disclosure" data-toggle="presets" aria-expanded="false" aria-controls="sandbox-presets">Use preset score examples</button>
         <button type="button" class="disclosure disclosure--check" data-style-toggle aria-pressed="false">Alternate style: ring diagram</button>
         <button type="button" class="disclosure" data-toggle="renames" aria-expanded="false" aria-controls="sandbox-renames">Rename assignments, LO/HCs, and COs</button>
+        <div class="play-buttons sandbox__play">
+          <button type="button" class="play-button" data-action="unfold"><span aria-hidden="true">▶</span> Animate semester</button>
+          <button type="button" class="play-button" data-action="averages" aria-pressed="false">Show category averages</button>
+        </div>
       </div>
       <div id="sandbox-presets" class="presets sandbox__presets" role="group" aria-label="Preset score examples" hidden>
         <button type="button" class="button-quiet" data-preset="part-way" aria-pressed="false">Typical Scores Mid-Semester</button>

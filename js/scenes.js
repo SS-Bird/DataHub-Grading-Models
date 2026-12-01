@@ -844,12 +844,13 @@ function sizedDemo(stage, name, ex, bins, cats, final) {
 const isComplete = (course) => course.sessions.every((session) => course.scores.some((s) => s.session === session.id));
 
 /**
- * Options: `sandbox`, the filled diagram alone, filling Try It Yourself's panel (TRY); `sized`, sized bins (stages from SIZED_STAGES);
+ * Options: `sandbox`, the filled (or, at "melt", averaged) diagram alone, filling Try It Yourself's panel (TRY); `sized`, sized bins (stages from SIZED_STAGES);
  * `alone`, the sized diagram on its own with every bin kept, for the Understanding page, laid out by `layout`.
  */
 function build(stage, { name, example: ex, cats, groups, grade, sizedCats, kind, final, complete }, { sandbox = false, sized = false, alone = false, layout = TALL, running = false } = {}) {
   const bins = (at, area, opts) => sizedBins(sizedCats, final, at, area, complete, { ...opts, kind });
-  if (sandbox) return { ...bins("fill", TRY.area, { keepEmpty: true, labels: false }), ...SANDBOX_TIMING };
+  // Filled, or (stage "melt") each bin melted into its average.
+  if (sandbox) return { ...bins(stage === "melt" ? "melt" : "fill", TRY.area, { keepEmpty: true, labels: false }), ...SANDBOX_TIMING };
   if (sized && alone) return { ...merge(title(name, layout.view), bins(stage, layout.alone, { keepEmpty: true, labels: false, running })), ...SIZED_TIMING[stage] };
   if (sized) return sizedDemo(stage, name, ex, bins, sizedCats, final);
   const L = stageIndex(stage);
