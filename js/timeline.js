@@ -5,14 +5,15 @@
 // With `{ editable: true }`, the sessions themselves can be edited on the line: drag a session's handle along it to move
 // the session, drag a hollow "Class" or "Assignment" from the right of the line onto it to add one there, and click a
 // session itself (or its handle) to open its menu: its weight (how many times its scores count in the CO model) and
-// removing it. From the keyboard, a handle's arrow keys move its session. A score's menu can then also add an LO/HC to a CO.
+// removing it. From the keyboard, a handle's arrow keys move its session. A score's menu can then also add an LO/HC to
+// a CO by name, with suggestions from `searchLOs(query)` ({ value, label, note }, as for js/suggest.js) as it's typed.
 // The timeline is only as tall as its fullest assignment needs: the svg's viewBox (and its `--tl-fill`, its height as a
 // share of the tallest it can be, for pages that set its height) follow the cards hanging below the line.
 
 import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm";
 import { openPopover, closePopover } from "./popover.js";
 import { MAX_ASSIGNMENTS, MAX_LOS } from "./store.js";
-import { NUMBER_WORDS } from "./data.js";
+import { attachSuggestions } from "./suggest.js";
 
 const VIEW = { w: 1000, h: 300 }; // h: the tallest the timeline gets (its fullest assignment cards)
 const NEW = { x: 962, w: 40 };
@@ -58,7 +59,7 @@ function asButton(g, label, onActivate) {
   return g;
 }
 
-export function createTimeline(svg, store, { editable = false } = {}) {
+export function createTimeline(svg, store, { editable = false, searchLOs = null } = {}) {
   const root = d3.select(svg).attr("viewBox", `0 0 ${VIEW.w} ${VIEW.h}`);
   const past = root.append("rect").attr("class", "tl-past").attr("rx", 18);
   const right = editable ? NEW.x - NEW.w / 2 - 24 : VIEW.w - 20; // where the line ends, leaving room for the hollow sessions
@@ -78,7 +79,10 @@ export function createTimeline(svg, store, { editable = false } = {}) {
 
   /* ---------- popovers ---------- */
 
-  /** The score buttons and each CO's LO chips, with `value` and `lo` pressed. */
+  /**
+   * The score buttons and each CO's LO/HC chips, with `value` and `lo` pressed. Editable, each CO also has a field to
+   * add an LO/HC by name, suggesting Minerva's as it's typed in (when `searchLOs` is given).
+   */
   function picker(value, lo) {
     return `
       <div class="popover__scores" role="group" aria-label="Score">
@@ -87,20 +91,44 @@ export function createTimeline(svg, store, { editable = false } = {}) {
       ${course().outcomes.map((co) => `
         <div class="popover__group" role="group" aria-label="${co.name} LO/HCs">
           <span class="popover__co">${co.name}</span>
-          ${co.los.map((name) => `<button type="button" class="chip" data-lo="${name}" aria-pressed="${name === lo}">${name}</button>`).join("")}
-          ${editable ? `<button type="button" class="chip chip--add" data-add-lo="${co.id}" ${allLOs().length >= MAX_LOS ? "disabled" : ""}>+ LO/HC</button>` : ""}
+          ${co.los.map((name) => `<button type="button" class="chip" data-lo="${escape(name)}" aria-pressed="${name === lo}">${escape(name)}</button>`).join("")}
+          ${editable ? `<input class="popover__lo-search" data-outcome="${escape(co.id)}" placeholder="+ Add an LO/HC" aria-label="Add an LO/HC to ${escape(co.name)}: type its name or course code" ${allLOs().length >= MAX_LOS ? "disabled" : ""}>` : ""}
         </div>`).join("")}`;
   }
 
   const allLOs = () => course().outcomes.flatMap((o) => o.los);
 
-  /** Add a new LO ("LO Five", …) to a CO; returns its name, or null if there's no room. */
-  function newLO(outcomeId) {
-    const taken = allLOs();
-    let n = taken.length + 1;
-    const name = (k) => `LO ${NUMBER_WORDS[k - 1] ?? k}`;
-    while (taken.includes(name(n))) n += 1;
-    return store.addLO(outcomeId, name(n)) ? name(n) : null;
+  /**
+   * The LO/HC called `name` in a CO, added if it's new; returns its name, or null if it can't be added (no room, or
+   * the name is used in another CO).
+   */
+  function namedLO(outcomeId, name) {
+    if (course().outcomes.find((o) => o.id === outcomeId)?.los.includes(name)) return name;
+    return store.addLO(outcomeId, name) ? name : null;
+  }
+
+  /**
+   * Let a menu's "Add an LO/HC" fields add one, once: by picking a suggestion, or by typing a name and pressing Enter
+   * (leaving the field adds nothing). `choose(name)` then gives the score that LO/HC.
+   */
+  function wireLOSearch(pop, choose) {
+    if (pop.dataset.loSearch) return;
+    pop.dataset.loSearch = "on";
+    if (searchLOs) attachSuggestions(pop, ".popover__lo-search", searchLOs);
+    const addFrom = (input) => {
+      const name = input.value.trim();
+      const lo = name && namedLO(input.dataset.outcome, name);
+      if (lo) choose(lo);
+    };
+    pop.addEventListener("change", (e) => {
+      if (e.target.matches(".popover__lo-search") && !e.isTrusted) addFrom(e.target); // a suggestion picked
+    });
+    pop.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && e.target.matches(".popover__lo-search")) {
+        e.preventDefault();
+        addFrom(e.target);
+      }
+    });
   }
 
   /** Keep focus on the button just pressed after the popover is redrawn. */
@@ -118,15 +146,15 @@ export function createTimeline(svg, store, { editable = false } = {}) {
         ${picker(score.score, score.lo)}
         <button type="button" class="popover__remove" data-remove ${removable ? "" : "disabled"}>Remove score</button>
         ${removable ? "" : `<p class="popover__hint">Only the latest score, or one of several in an assignment, can be removed.</p>`}`;
+      wireLOSearch(pop, (lo) => {
+        store.editScore(id, { lo });
+        fill(pop);
+      });
       pop.onclick = (e) => {
         const button = e.target.closest("button");
         if (!button || button.disabled) return;
         if (button.dataset.value) store.editScore(id, { score: Number(button.dataset.value) });
         else if (button.dataset.lo) store.editScore(id, { lo: button.dataset.lo });
-        else if (button.dataset.addLo) {
-          const lo = newLO(button.dataset.addLo);
-          if (lo) store.editScore(id, { lo });
-        }
         else if ("remove" in button.dataset) return void (store.removeScore(id), closePopover());
         fill(pop);
         refocus(pop, button);
@@ -143,12 +171,15 @@ export function createTimeline(svg, store, { editable = false } = {}) {
         <p class="popover__title">${session.name}</p>
         ${picker(draft.score, draft.lo)}
         <button type="button" class="popover__add" data-add>Add score</button>`;
+      wireLOSearch(pop, (lo) => {
+        draft.lo = lo;
+        fill(pop);
+      });
       pop.onclick = (e) => {
         const button = e.target.closest("button");
         if (!button || button.disabled) return;
         if (button.dataset.value) draft.score = Number(button.dataset.value);
         else if (button.dataset.lo) draft.lo = button.dataset.lo;
-        else if (button.dataset.addLo) draft.lo = newLO(button.dataset.addLo) ?? draft.lo;
         else if ("add" in button.dataset) {
           const id = store.addScore(sessionId);
           if (id) store.editScore(id, draft);

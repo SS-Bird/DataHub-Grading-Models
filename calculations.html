@@ -45,6 +45,9 @@
       <h1 id="page-title">Calculations with Grading Models</h1>
     </section>
 
+    <!-- Shown while the example set up on Try It Yourself is in use (js/saved-example.js) -->
+    <p class="saved-banner" hidden>Showing your example from <a href="try-it-yourself.html">Try It Yourself</a>. <button type="button" class="saved-banner__reset">Use the original example</button></p>
+
     <!-- The demonstration: each model's explanation sidebar beside the animated figure -->
     <!-- One sidebar for both models, on the left: text for both, then notes for each model, shown when that model is. -->
     <section class="scrolly scrolly--shared demo" aria-label="How the example becomes a grade">
@@ -107,6 +110,7 @@
         <!-- The example course, edited directly on the timeline, weight bars and multipliers: shown during the first step -->
         <div class="figure-example" role="group" aria-label="The example course">
           <div class="presets" role="group" aria-label="Start from">
+            <button type="button" class="button-quiet" data-preset="saved" aria-pressed="false" hidden>Your Example</button>
             <button type="button" class="button-quiet" data-preset="part-way" aria-pressed="false">Typical Scores Mid-Semester</button>
             <button type="button" class="button-quiet" data-preset="finished" aria-pressed="false">Typical Finished Class</button>
             <button type="button" class="button-quiet split-only" data-preset="big-difference" aria-pressed="false">Large Final Grade Difference Between Models</button>

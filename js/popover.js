@@ -34,8 +34,9 @@ export function openPopover(anchor, label, build) {
   build(pop);
   place(pop, anchor);
 
+  // A click outside closes it; a suggestion picked for one of its fields (listed outside it, js/suggest.js) doesn't.
   const onPointerDown = (e) => {
-    if (!pop.contains(e.target)) closePopover();
+    if (!pop.contains(e.target) && !e.target.closest?.(".suggest")) closePopover();
   };
   const onKey = (e) => {
     if (e.key === "Escape") closePopover({ restoreFocus: true });

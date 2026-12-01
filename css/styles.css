@@ -726,8 +726,9 @@ button {
 /* Calculations page: the example course, edited in the figure while the first step is read; the diagrams take over after */
 .figure-example {
   flex: 1;
-  align-self: flex-start; /* starts at the top, level with the first step's text */
+  align-self: flex-start; /* starts near the top, level with the first step's text */
   min-width: 0;
+  margin-top: 2.5rem;
 }
 
 .figure-example .presets {
@@ -1033,10 +1034,21 @@ button {
   cursor: not-allowed;
 }
 
-/* Adds an LO to a CO, from a score's menu */
-.chip--add {
-  border-style: dashed;
+/* Adds an LO/HC to a CO by name, from a score's menu, with suggestions as it's typed */
+.popover__lo-search {
+  width: 9.5rem;
+  padding: 0.2rem 0.6rem;
+  border: 1px dashed var(--color-muted);
+  border-radius: 999px;
   background: none;
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.popover__lo-search:focus {
+  border-style: solid;
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
 }
 
 .chip--round {
@@ -1172,6 +1184,38 @@ button {
   margin-top: 8rem;
 }
 
+/* While an example saved on Try It Yourself is shown: a quiet note under the title, with a way back */
+.saved-banner {
+  margin: 0;
+  padding: 0.6rem var(--gutter);
+  background: var(--color-box);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.saved-banner[hidden] {
+  display: none;
+}
+
+.saved-banner a {
+  color: inherit;
+}
+
+.saved-banner__reset {
+  margin-left: 0.5rem;
+  padding: 0.15rem 0.7rem;
+  border: 1px solid var(--color-ink);
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.saved-banner__reset:hover {
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+
 /* Calculations page: the narrative starts straight after the title */
 .demo.scrolly--shared {
   margin-top: 0;
@@ -1188,7 +1232,7 @@ button {
 
 .scrolly__steps--shared {
   grid-area: steps;
-  padding-top: 3.5rem; /* the first step's text starts at the top of the sidebar, level with the figure */
+  padding-top: 6rem; /* the first step's text starts near the top of the sidebar, level with the example beside it */
 }
 
 /* A note for one model, beneath the text for both; named only when both models are on screen */
@@ -1874,6 +1918,22 @@ button {
   margin-top: 0;
   padding: 0.4rem 0.9rem;
   font-size: 0.85rem;
+}
+
+/* Said once the example is saved for the other pages, beneath the buttons */
+.sandbox__saved {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.8rem;
+  text-align: right;
+}
+
+.sandbox__saved[hidden] {
+  display: none;
+}
+
+.sandbox__saved a {
+  color: inherit;
 }
 
 .sandbox__play .play-button[aria-pressed="true"] {

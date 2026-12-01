@@ -23,6 +23,7 @@ import { mellowFill } from "./palette.js";
 import { plainPresets } from "./data.js";
 import { attachSuggestions } from "./suggest.js";
 import { loadCatalog, searchCatalog } from "./catalog.js";
+import { saveExample } from "./saved-example.js";
 
 const escape = (text) => text.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
 
@@ -30,7 +31,13 @@ const page = document.querySelector(".page");
 const section = document.querySelector(".sandbox");
 const store = createStore(plainPresets);
 const timelineSvg = section.querySelector(".sandbox__timeline svg");
-const timeline = createTimeline(timelineSvg, store, { editable: true });
+// Naming an LO/HC (renaming one, or adding one from a score's menu) suggests Minerva's, found by name or course code
+// ("ss154"), and shown as "#TimeSeriesAnalysis".
+let catalog = [];
+loadCatalog().then((entries) => (catalog = entries));
+const searchLOs = (query) => searchCatalog(catalog, query).map((e) => ({ value: e.tag, label: e.tag, note: e.course }));
+
+const timeline = createTimeline(timelineSvg, store, { editable: true, searchLOs });
 
 const MODELS = {
   at: { frame: assessmentTypeFrame, grade: (c) => assessmentTypeModel(c).final },
@@ -297,10 +304,7 @@ diagrams.addEventListener("click", (e) => {
 
 const renames = section.querySelector(".renames");
 
-// Naming an LO/HC suggests Minerva's, found by name or course code ("ss154"), and shown as "#TimeSeriesAnalysis".
-let catalog = [];
-loadCatalog().then((entries) => (catalog = entries));
-attachSuggestions(renames, "[data-rename='lo']", (query) => searchCatalog(catalog, query).map((e) => ({ value: e.tag, label: e.tag, note: e.course })));
+attachSuggestions(renames, "[data-rename='lo']", searchLOs);
 
 /** A field for one name; `kind` and `id` say what it renames. */
 const field = (kind, id, name, label, cls = "") => `<input class="${cls}" value="${escape(name)}" data-rename="${kind}" data-id="${escape(id)}" aria-label="${escape(label)}">`;
@@ -370,6 +374,11 @@ section.addEventListener("click", (e) => {
   if (choice) setMode(choice.dataset.modeChoice);
   if (e.target.closest("[data-style-toggle]")) setStyle(style === "pie" ? "bins" : "pie");
   if (e.target.closest("[data-action='unfold']")) unfold();
+  // The example as it is now becomes the Understanding and Calculations pages' example (in this browser).
+  if (e.target.closest("[data-action='save-example']")) {
+    saveExample(store.get());
+    section.querySelector(".sandbox__saved").hidden = false;
+  }
   const averages = e.target.closest("[data-action='averages']");
   if (averages) {
     averaged = !averaged;
@@ -388,6 +397,7 @@ section.addEventListener("click", (e) => {
 // The diagrams, bars and timeline all follow the course: whatever changes it, they update together.
 store.subscribe(() => {
   stopUnfolding(); // an edit shows the course as it now is
+  section.querySelector(".sandbox__saved").hidden = true; // what was saved is no longer what's shown
   renderWeights();
   timeline.render();
   render();

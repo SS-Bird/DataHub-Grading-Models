@@ -8,11 +8,17 @@ import { createMultipliers } from "./multipliers.js";
 import { createChart } from "./chart.js";
 import { VIEW, STAGES, SIZED_STAGES, assessmentTypeFrame, coFrame } from "./scenes.js";
 import { calculation } from "./formula.js";
+import { presets } from "./data.js";
+import { withSaved, savedExample, showSavedBanner } from "./saved-example.js";
 
 const page = document.querySelector(".page");
 // The sized-scores pages draw both models as bins of bars sized by score.
 const sized = document.body.dataset.variant === "sized";
-const store = createStore();
+// An example saved on Try It Yourself is shown first (and offered as a preset) in place of the usual one.
+const store = createStore(withSaved(presets));
+showSavedBanner();
+const savedPreset = document.querySelector("[data-preset='saved']");
+if (savedPreset) savedPreset.hidden = !savedExample();
 const views = [
   createTimeline(document.querySelector(".timeline"), store),
   ...[...document.querySelectorAll(".weights__bar")].map((el) => createWeightBar(el, store, el.dataset.list)),

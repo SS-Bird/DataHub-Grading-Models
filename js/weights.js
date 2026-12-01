@@ -6,7 +6,8 @@
 //   los: each LO's share of the CO model, which follows from how many of its CO's scores it has (read only);
 //        a CO with no scores yet shares itself equally among its LOs.
 // `min` is the smallest share of the whole bar any category can be dragged down to.
-// `render(course)` can show another course than the store's (a semester part way through, say), without editing it.
+// `render(course)` can show another course than the store's (a semester part way through, say), without editing it,
+// as long as it has the same categories (otherwise the store's is shown).
 
 import { assessmentTypeModel, coModel, percent } from "./grading.js";
 import { MIN_WEIGHT } from "./store.js";
@@ -130,7 +131,11 @@ export function createWeightBar(track, store, list, { horizontal = false, min = 
     return handle;
   });
 
+  const builtFor = items().map((item) => item.id).join("|"); // the categories the bar's segments were made for
+
   function render(course = store.get()) {
+    // A course with other categories (a scene's own example) can't be shown in these segments: show the store's.
+    if (bar.items(course).map((item) => item.id).join("|") !== builtFor) course = store.get();
     const list = bar.items(course);
     const total = sum(list.map((t) => t.weight)) || 1;
     const scored = new Set(bar.categories(course).filter((c) => c.scores.length).map((c) => c.id));

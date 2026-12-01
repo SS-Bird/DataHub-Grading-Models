@@ -35,6 +35,7 @@ Then open http://localhost:8001
 | `js/weights.js`, `js/multipliers.js` | Draggable weight bars and CO multipliers |
 | `js/popover.js` | Small edit panels |
 | `js/ring.js` | Dragging the weights around a ring diagram's ring |
+| `js/saved-example.js` | An example saved on Try It Yourself, used by Understanding and Calculations in this browser |
 | `js/origin-key.js` | The key to where a diagram's scores came from (shared by Try It Yourself and Diagram Options) |
 | `js/suggest.js`, `js/catalog.js`, `LOs.csv` | Suggestions while typing; Minerva's LOs and HCs (`course,lo,title` per row, names camel-cased) |
 | `js/main.js` | Calculations pages: wires scroll steps, charts and controls to the store |

@@ -17,6 +17,7 @@ import { scatterFrame, groupFrame, rowFrame, networkFrame } from "./pool.js";
 import { assessmentTypeModel, coModel, format } from "./grading.js";
 import { pastelFill } from "./palette.js";
 import { explainerPresets, earlySemester, sparseOutcome } from "./data.js";
+import { withSaved, showSavedBanner } from "./saved-example.js";
 
 const POOL_VIEW = { w: 640, h: 600 }; // narrow, leaving the text beside it room
 // The sized-scores page draws both models as bins of bars sized by score.
@@ -90,9 +91,12 @@ const overall = (diagram) => (c) => [
   { ...diagram(c, "final"), duration: 1200, stagger: 0 },
 ];
 
-const early = (course) => ({ ...course, scores: earlySemester });
+// These two scenes' scores are written for the page's own example, so they keep to it even when the stories show an
+// example saved on Try It Yourself.
+const ORIGINAL = explainerPresets[0].course;
+const early = () => ({ ...ORIGINAL, scores: earlySemester });
 
-const sparse = (course) => ({ ...course, scores: sparseOutcome });
+const sparse = () => ({ ...ORIGINAL, scores: sparseOutcome });
 
 /** The course with one assessment type's scores counted only once. */
 const countedOnce = (course, typeId) => ({
@@ -220,7 +224,7 @@ function createStory(section, { view, span = ALONE_SPAN, scenes }) {
   const figure = section.querySelector(".story__figure");
   const svg = figure.querySelector(".panel svg");
   const chart = createChart(svg, view);
-  const store = createStore(explainerPresets);
+  const store = createStore(withSaved(explainerPresets));
   const bars = [...figure.querySelectorAll(".weights__bar")].map((el) => createWeightBar(el, store, el.dataset.list, { horizontal: Boolean(el.closest(".panel")), min: MIN_SHARE }));
   // Bars beneath the diagram line up with it (the old version's bars stand beside it instead).
   const weights = figure.querySelector(".panel .story__weights");
@@ -329,3 +333,4 @@ function createStory(section, { view, span = ALONE_SPAN, scenes }) {
 }
 
 document.querySelectorAll("[data-story]").forEach((section) => createStory(section, STORIES[section.dataset.story]));
+showSavedBanner();
