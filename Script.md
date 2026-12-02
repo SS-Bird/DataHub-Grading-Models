@@ -245,6 +245,8 @@ One sidebar on the left for both models. A grey box marked with a model's name s
 
 **Beside the photo:**
 > This is a DataHub project, created by Sophie Bird M27 and directed by Dean Ribeiro and Gisele Fretta Barros M26.
+>
+> The Data Hub is Minerva’s analytics and insights team that puts learners at the heart of every decision.
 
 ---
 
