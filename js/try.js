@@ -26,6 +26,7 @@ import { plainPresets } from "./data.js";
 import { attachSuggestions } from "./suggest.js";
 import { loadCatalog, searchCatalog } from "./catalog.js";
 import { saveExample } from "./saved-example.js";
+import { assignmentShares, loShares } from "./shares.js";
 import { createGuide } from "./guide.js";
 
 const escape = (text) => text.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
@@ -109,16 +110,6 @@ function render(course = shown ?? store.get(), timing = {}) {
   light();
 }
 
-/**
- * How much of the grade each assignment (and the in-class scores) is worth: in the Assessment Type Model, its preset
- * weight; in the CO Model, its scores' share of the grade so far.
- */
-function assignmentShares(model, course) {
-  if (model === "co") return contributions("co", course).map((o) => ({ name: o.name, share: o.share }));
-  const total = course.assessmentTypes.reduce((sum, t) => sum + t.weight, 0) || 1;
-  return course.assessmentTypes.map((t) => ({ name: t.shortName, share: t.weight / total }));
-}
-
 /** The semester from its start: each session's scores arriving in turn, with the grade so far; then the course as it is. */
 function unfold() {
   stopUnfolding();
@@ -137,18 +128,6 @@ function stopUnfolding() {
   unfolding.forEach(clearTimeout);
   unfolding = [];
   shown = null;
-}
-
-/**
- * How much of the grade each LO/HC is responsible for, given the scores so far ({ name, share }, in the course's order).
- * In the Assessment Type Model, an LO/HC carries its scores' shares of their assessment types; in the CO Model, its
- * share of its CO, by how many of the CO's (multiplied) scores are its own. COs without scores yet don't count.
- */
-function loShares(model, course) {
-  if (model === "at") return contributions("at", course).map((o) => ({ name: o.name, share: o.share }));
-  const outcomes = coModel(course).outcomes;
-  const scored = outcomes.filter((o) => o.scores.length).reduce((sum, o) => sum + o.weight, 0) || 1;
-  return outcomes.flatMap((o) => o.los.map((lo) => ({ name: course.loShort[lo.id] ?? lo.id, share: lo.weight / scored })));
 }
 
 /**

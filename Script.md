@@ -180,6 +180,13 @@ One sidebar on the left for both models. A grey box marked with a model's name s
 **Heading:** The Grade
 > The same course using different models could give different results, but neither model is inherently inclined to give students better or worse grades.
 
+
+## What each score contributes (bottom of the page: bar graphs of each LO/HC's and each assignment's share of the grade, worked out from the example)
+
+> Together, the architecture of the grading model and the particular progress of the student in a class will dictate how much each score contributes to the final grade.
+
+**Bar graph labels:** (model name) · Share of the grade from each LO/HC · Share of the grade from each assignment
+
 ---
 
 # Model Use at Minerva (`course-models-by-college.html`)

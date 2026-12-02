@@ -10,6 +10,7 @@ import { VIEW, STAGES, SIZED_STAGES, assessmentTypeFrame, coFrame } from "./scen
 import { calculation } from "./formula.js";
 import { presets } from "./data.js";
 import { withSaved, savedExample, showSavedBanner } from "./saved-example.js";
+import { assignmentShares, loShares } from "./shares.js";
 
 const page = document.querySelector(".page");
 // The sized-scores pages draw both models as bins of bars sized by score.
@@ -27,6 +28,26 @@ const views = [
     render: () => document.querySelectorAll("[data-preset]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.preset === store.preset()))),
   },
 ];
+
+/* ---------- Contributions: what each LO/HC and assignment is worth, as bar graphs (Calculations page) ---------- */
+
+const escape = (text) => String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const shareBars = (rows) => rows.map(({ name, share }) => {
+  const percent = Math.round(share * 100);
+  return `<li><span class="share-bars__name" title="${escape(name)}">${escape(name)}</span><span class="share-bars__track"><span class="share-bars__bar" style="width:${share * 100}%"></span></span><span class="share-bars__value">${percent}%</span></li>`;
+}).join("");
+
+document.querySelectorAll(".contributions__model").forEach((el) => {
+  const { model } = el.dataset;
+  const lists = { los: el.querySelector("[data-shares='los']"), assignments: el.querySelector("[data-shares='assignments']") };
+  views.push({
+    render: () => {
+      const course = store.get();
+      lists.los.innerHTML = shareBars(loShares(model, course));
+      lists.assignments.innerHTML = shareBars(assignmentShares(model, course));
+    },
+  });
+});
 
 /* ---------- Demonstration ---------- */
 
