@@ -26,3 +26,13 @@ export function loShares(model, course) {
   return outcomes.flatMap((o) => o.los.map((lo) => ({ name: course.loShort[lo.id] ?? lo.id, share: lo.weight / scored })));
 }
 
+
+/**
+ * What each score contributes to the grade (its copies counted with it): the average share and the smallest and
+ * largest, or null without scores.
+ */
+export function scoreShares(model, course) {
+  const shares = contributions(model, course).flatMap((o) => o.applications.map((a) => a.share));
+  if (!shares.length) return null;
+  return { average: shares.reduce((a, b) => a + b, 0) / shares.length, min: Math.min(...shares), max: Math.max(...shares) };
+}

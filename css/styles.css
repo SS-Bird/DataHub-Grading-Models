@@ -3574,28 +3574,21 @@ img.story__photo {
 }
 
 /* ==========================================================================
-   Calculations: what each LO/HC and assignment contributes, as bar graphs
+   Calculations: what each LO/HC, assignment and score contributes, as bar graphs, in the figure for the last step
    ========================================================================== */
 
-.contributions {
-  display: grid;
-  grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
-  gap: 3rem;
-  align-items: start;
-  max-width: 72rem;
-  margin: 4rem auto 6rem;
-  padding: 0 1.5rem;
-}
-
-.contributions__text {
-  margin: 0;
-  font-size: 1.1rem;
-}
-
-.contributions__models {
+.figure-contributions {
+  flex: 1;
+  align-self: center;
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 2.5rem;
+}
+
+.demo:not([data-stage="contributions"]) .figure-contributions,
+.demo[data-stage="contributions"] .scrolly__figure .panels {
+  display: none;
 }
 
 .contributions__model {
@@ -3603,12 +3596,20 @@ img.story__photo {
 }
 
 .contributions__name {
-  margin: 0 0 0.75rem;
-  font-size: 1rem;
+  margin: 0 0 0.25rem;
+  font-weight: 700;
 }
 
 .contributions__model .side__title {
   margin-top: 0.75rem;
+}
+
+.contributions__scores {
+  margin: 1rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-box);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .share-bars {
@@ -3649,11 +3650,4 @@ img.story__photo {
 
 .share-bars__value {
   text-align: right;
-}
-
-@media (max-width: 50rem) {
-  .contributions {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-  }
 }

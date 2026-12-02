@@ -99,6 +99,10 @@
           <h3>The Grade</h3>
           <p>The same course using different models could give different results, but neither model is inherently inclined to give students better or worse grades.</p>
         </article>
+        <article class="step" data-stage="contributions">
+          <h3>What Each Score Contributes</h3>
+          <p>Together, the architecture of the grading model and the particular progress of the student in a class will dictate how much each score contributes to the final grade.</p>
+        </article>
       </div>
 
       <figure class="scrolly__figure">
@@ -134,6 +138,25 @@
             <button type="button" class="button-quiet button-quiet--reset" data-action="reset" aria-label="Reset to the selected starting point">↺</button>
           </div>
         </div>
+        <!-- What each LO/HC, assignment and score contributes to the grade, as bar graphs: shown during the last step (js/main.js) -->
+        <div class="figure-contributions">
+          <div class="contributions__model at-only" data-model="at">
+            <h3 class="side__title contributions__name">Assessment Type Model</h3>
+            <p class="side__title">Share of the grade from each LO/HC</p>
+            <ul class="share-bars" data-shares="los"></ul>
+            <p class="side__title">Share of the grade from each assignment</p>
+            <ul class="share-bars" data-shares="assignments"></ul>
+            <p class="contributions__scores" data-shares="scores"></p>
+          </div>
+          <div class="contributions__model co-only" data-model="co">
+            <h3 class="side__title contributions__name">CO Model</h3>
+            <p class="side__title">Share of the grade from each LO/HC</p>
+            <ul class="share-bars" data-shares="los"></ul>
+            <p class="side__title">Share of the grade from each assignment</p>
+            <ul class="share-bars" data-shares="assignments"></ul>
+            <p class="contributions__scores" data-shares="scores"></p>
+          </div>
+        </div>
         <div class="panels">
           <div class="panel at-only" data-model="at">
             <svg role="img" aria-label="Animated example of the Assessment Type Model"></svg>
@@ -143,27 +166,6 @@
           </div>
         </div>
       </figure>
-    </section>
-
-    <!-- What each LO/HC and each assignment contributes to the grade in the example, as bar graphs (js/main.js) -->
-    <section class="contributions" aria-label="How much each LO/HC and each assignment contributes to the grade">
-      <p class="contributions__text">Together, the architecture of the grading model and the particular progress of the student in a class will dictate how much each score contributes to the final grade.</p>
-      <div class="contributions__models">
-        <div class="contributions__model at-only" data-model="at">
-          <h3 class="contributions__name">Assessment Type Model</h3>
-          <p class="side__title">Share of the grade from each LO/HC</p>
-          <ul class="share-bars" data-shares="los"></ul>
-          <p class="side__title">Share of the grade from each assignment</p>
-          <ul class="share-bars" data-shares="assignments"></ul>
-        </div>
-        <div class="contributions__model co-only" data-model="co">
-          <h3 class="contributions__name">CO Model</h3>
-          <p class="side__title">Share of the grade from each LO/HC</p>
-          <ul class="share-bars" data-shares="los"></ul>
-          <p class="side__title">Share of the grade from each assignment</p>
-          <ul class="share-bars" data-shares="assignments"></ul>
-        </div>
-      </div>
     </section>
 
   </main>

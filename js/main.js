@@ -10,7 +10,7 @@ import { VIEW, STAGES, SIZED_STAGES, assessmentTypeFrame, coFrame } from "./scen
 import { calculation } from "./formula.js";
 import { presets } from "./data.js";
 import { withSaved, savedExample, showSavedBanner } from "./saved-example.js";
-import { assignmentShares, loShares } from "./shares.js";
+import { assignmentShares, loShares, scoreShares } from "./shares.js";
 
 const page = document.querySelector(".page");
 // The sized-scores pages draw both models as bins of bars sized by score.
@@ -29,7 +29,7 @@ const views = [
   },
 ];
 
-/* ---------- Contributions: what each LO/HC and assignment is worth, as bar graphs (Calculations page) ---------- */
+/* ---------- Contributions: what each LO/HC, assignment and score is worth, as bar graphs (Calculations page) ---------- */
 
 const escape = (text) => String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const shareBars = (rows) => rows.map(({ name, share }) => {
@@ -40,11 +40,17 @@ const shareBars = (rows) => rows.map(({ name, share }) => {
 document.querySelectorAll(".contributions__model").forEach((el) => {
   const { model } = el.dataset;
   const lists = { los: el.querySelector("[data-shares='los']"), assignments: el.querySelector("[data-shares='assignments']") };
+  const scores = el.querySelector("[data-shares='scores']");
+  const pct = (share) => `${(share * 100).toFixed(1)}%`;
   views.push({
     render: () => {
       const course = store.get();
       lists.los.innerHTML = shareBars(loShares(model, course));
       lists.assignments.innerHTML = shareBars(assignmentShares(model, course));
+      const each = scoreShares(model, course);
+      scores.innerHTML = each
+        ? `Average contribution of a score: <strong>${pct(each.average)}</strong><br>Range: <strong>${pct(each.min)} – ${pct(each.max)}</strong>`
+        : "";
     },
   });
 });
@@ -75,7 +81,8 @@ let applied = !applyButton;
 let pendingStage = null; // a step to show once the copying has played
 
 /** The stage the figure shows: the example, while the weights wait to be applied. */
-const shown = () => (stage === "replicate" && !applied ? "example" : stage);
+// The last step shows the contributions in place of the diagrams, which stay as they were at the final step.
+const shown = () => (stage === "replicate" && !applied ? "example" : stage === "contributions" ? "final" : stage);
 
 function drawDemo() {
   const course = store.get();
