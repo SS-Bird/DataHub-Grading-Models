@@ -36,7 +36,7 @@ The "Old versions" pages (in the faint menu) are not covered here, apart from th
 **Step — scores grouped into circles:**
 > Grading Models use #SystemMapping to respond to the explanatory challenge: “What course content and skills has the student learnt and demonstrated?” There are multiple ways you can map the system to respond to that challenge; the different models each have a different mapping logic. This resource will explain those logics and how to navigate within them.
 >
-> Not every score you receive should carry the same weight, both because different applications are reflective of different amount of effort and opportunities, and because different skills and concepts are of different priority within the course. The models are an architecture for assigning the appropriate importance to different applications of the skills and concepts you've learned.
+> Not every score you receive should carry the same weight, both because different applications are reflective of different amounts of effort and opportunities, and because different skills and concepts are of different priority within the course. The models are an architecture for assigning the appropriate importance to different applications of the skills and concepts you've learned.
 
 ## Do you know what Grading Model your class uses?
 
@@ -178,7 +178,7 @@ One sidebar on the left for both models. A grey box marked with a model's name s
 ## The Grade
 
 **Heading:** The Grade
-> The same course using different models could give different results, neither model is inherently inclined to give students better or worse grades.
+> The same course using different models could give different results, but neither model is inherently inclined to give students better or worse grades.
 
 ---
 
@@ -187,7 +187,7 @@ One sidebar on the left for both models. A grey box marked with a model's name s
 **Title (heading):** Model Use at Minerva
 **Heading:** Courses graded with each model, by college
 **Credit under the chart:**
-> [Credit: chart and data by …]
+> Chart by Fabian Steinmetz.
 
 **Table toggle:** The numbers as a table
 
