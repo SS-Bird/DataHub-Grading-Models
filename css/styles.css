@@ -452,6 +452,14 @@ button {
   fill: var(--color-done);
 }
 
+.timeline .tl-side-label {
+  fill: var(--color-muted);
+  opacity: 0.6;
+  font-size: 11px;
+  pointer-events: none;
+  user-select: none;
+}
+
 .tl-axis {
   stroke: var(--color-ink);
   stroke-width: 4;

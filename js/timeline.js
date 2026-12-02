@@ -64,6 +64,10 @@ export function createTimeline(svg, store, { editable = false, searchLOs = null 
   const past = root.append("rect").attr("class", "tl-past").attr("rx", 18);
   const right = editable ? NEW.x - NEW.w / 2 - 24 : VIEW.w - 20; // where the line ends, leaving room for the hollow sessions
   root.append("line").attr("class", "tl-axis").attr("x1", 20).attr("x2", right).attr("y1", AXIS_Y).attr("y2", AXIS_Y);
+  // Faint labels at the start of the line, written upwards: classes above it, assignments below it.
+  [{ text: "In class", y: AXIS_Y - 10, anchor: "start" }, { text: "Assignments", y: AXIS_Y + 10, anchor: "end" }].forEach(({ text, y, anchor }) =>
+    root.append("text").attr("class", "tl-side-label").attr("text-anchor", anchor)
+      .attr("transform", `translate(13,${y}) rotate(-90)`).text(text));
   const layer = root.append("g");
   const dropMark = root.append("line").attr("class", "tl-drop").attr("y1", 20).attr("y2", AXIS_Y + 60).attr("visibility", "hidden");
   let xs = []; // each session's place along the line, as last drawn

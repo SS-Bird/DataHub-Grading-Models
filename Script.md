@@ -51,7 +51,7 @@ The "Old versions" pages (in the faint menu) are not covered here, apart from th
 **Heading:** Assessment Type Model
 
 **Step — the left screenshot stays:**
-> If your Forum looks like this photo on the left, with assignment and in-class score categories, you are being graded within the **Assessment Type Model**.
+> If your Forum looks like this photo on the left, with assignment and in-class score categories, you are being graded within the **Assessment Type Model** within that course.
 
 **Step — scores slide in and gather into circles (Polls, Class Comments, Essay, Research Paper, Final Assignment), ending in their bins' order:**
 
@@ -86,12 +86,12 @@ The "Old versions" pages (in the faint menu) are not covered here, apart from th
 **Heading:** CO Based Model
 
 **Step — the right screenshot:**
-> If your Forum looks like this photo on the right, with LOs and HCs arranged within Course Outcomes, you are being graded within the **CO Based Model**.
+> If your Forum looks like this photo on the right, with LOs and HCs arranged within Course Outcomes, you are being graded within the **CO Based Model** within that course.
 
 **Step — CO → LO/HC → score network:**
-> The CO Based Model divides the system according to each score's #Purpose. Scores are always associated with an HC or LO, which are associated with a Course Outcome (CO) that articulates the #Purpose of the HC/LO within the course.
+> The CO Based Model divides the system according to each score's purpose. Scores are always associated with an HC or LO, which are associated with a Course Outcome (CO) that articulates the purpose of the HC/LO within the course.
 >
-> It prescribes a fixed importance to the COs which express the course's #Purpose. This means the CO model does not strictly define how much each assessment will impact your final grade.
+> It prescribes a fixed importance to the COs which express the course's purpose. This means the CO model does not strictly define how much each assessment will impact your final grade.
 
 **Step — the diagram (the network grows into the bins; the CO weight bar can be dragged):**
 > In the CO Based Model, assignments contribute to each CO's "bin", like in-class scores do, but assignments can be more impactful when:
@@ -100,11 +100,11 @@ The "Old versions" pages (in the faint menu) are not covered here, apart from th
 **Buttons:** ▶ Show average within each CO · ▶ Show average overall
 
 **Step — multiplied scores:**
-> 2. an assignment has a higher weight. The weight of an assignment “multiplies” each score from the assignment, or “adds the score to the bin” many times.
+> 2. an assignment has a higher weight. The weight of an assignment “multiplies” each score from the assignment, or “contributes the score to the bin” many times.
 >
-> This is written as ‘2×’ to say “score added twice”.
+> This is written as ‘2×’ to say “score contributed twice”.
 >
-> If you receive 5 scores on a 4× assignment, that is equivalent to 20 additions dispersed among the bins.
+> If you receive 5 scores on a 4× assignment, that is equivalent to 20 contributions dispersed among the bins.
 
 **Step — sparse CO (a couple of low scores in one bin):**
 > Sometimes grades can look weird when the student has received few scores within an important course outcome. If it's early in the semester, as always, try your best and trust the process, but within the CO Based Model the student can work this issue out directly by intentionally applying an LO or HC from the problem CO.
