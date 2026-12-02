@@ -127,7 +127,7 @@ const explainer = {
     poll(3), comment(3), poll(4), comment(4),
     { id: "paper", type: "paper", name: "Research Paper" },
     poll(5), comment(5), poll(6), comment(6),
-    { id: "final", type: "final", name: "Final Assignment" },
+    { id: "final", type: "final", name: "Technical Interview" },
   ],
   scores: scores([
     ["p1", "LO 1", 3], ["k1", "LO 3", 2], ["p2", "LO 2", 3], ["k2", "LO 1", 4],
@@ -143,7 +143,7 @@ const explainer = {
     { id: "comment", name: "Class Comments", shortName: "Comments", weight: 0.15, multiplier: 1 },
     { id: "essay", name: "Essay", shortName: "Essay", weight: 0.15, multiplier: 2 },
     { id: "paper", name: "Research Paper", shortName: "Paper", weight: 0.25, multiplier: 3 },
-    { id: "final", name: "Final Assignment", shortName: "Final", weight: 0.3, multiplier: 4 },
+    { id: "final", name: "Technical Interview", shortName: "Interview", weight: 0.3, multiplier: 4 },
   ],
   groups: [
     { id: "in-class", name: "In-Class", types: ["poll", "comment"] },

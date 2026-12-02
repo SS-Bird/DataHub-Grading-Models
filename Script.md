@@ -53,7 +53,7 @@ The "Old versions" pages (in the faint menu) are not covered here, apart from th
 **Step — the left screenshot stays:**
 > If your Forum looks like this photo on the left, with assignment and in-class score categories, you are being graded within the **Assessment Type Model** within that course.
 
-**Step — scores slide in and gather into circles (Polls, Class Comments, Essay, Research Paper, Final Assignment), ending in their bins' order:**
+**Step — scores slide in and gather into circles (Polls, Class Comments, Essay, Research Paper, Technical Interview), ending in their bins' order:**
 
 > The Assessment Type Model divides the system according to time and #Medium. So all the scores from an assignment, which were completed at the same time within the same medium (e.g. research paper, interview), are all grouped together and **that group is allocated a pre-set share of the student's total grade**.
 
