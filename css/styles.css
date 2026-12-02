@@ -455,7 +455,7 @@ button {
 .timeline .tl-side-label {
   fill: var(--color-muted);
   opacity: 0.6;
-  font-size: 16px;
+  font-size: 13px;
   text-anchor: start;
   pointer-events: none;
   user-select: none;
