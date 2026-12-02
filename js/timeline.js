@@ -21,6 +21,7 @@ const NEW = { x: 962, w: 40 };
 // the bottom of the fullest assignment card.
 const PAST = { top: 24, below: 12 }; // where the hollow sessions to drag in sit, right of the line (editable only)
 const AXIS_Y = 130;
+const START = 120; // where the first session's room begins, after the "In class" / "Assignments" labels
 const STEM = 46;
 const R = 15;
 const CELL = 38;
@@ -64,10 +65,9 @@ export function createTimeline(svg, store, { editable = false, searchLOs = null 
   const past = root.append("rect").attr("class", "tl-past").attr("rx", 18);
   const right = editable ? NEW.x - NEW.w / 2 - 24 : VIEW.w - 20; // where the line ends, leaving room for the hollow sessions
   root.append("line").attr("class", "tl-axis").attr("x1", 20).attr("x2", right).attr("y1", AXIS_Y).attr("y2", AXIS_Y);
-  // Faint labels at the start of the line, written upwards: classes above it, assignments below it.
-  [{ text: "In class", y: AXIS_Y - 10, anchor: "start" }, { text: "Assignments", y: AXIS_Y + 10, anchor: "end" }].forEach(({ text, y, anchor }) =>
-    root.append("text").attr("class", "tl-side-label").attr("text-anchor", anchor)
-      .attr("transform", `translate(13,${y}) rotate(-90)`).text(text));
+  // Faint labels at the start of the line, before the first session: classes above it, assignments below it.
+  [{ text: "In class", y: AXIS_Y - 12 }, { text: "Assignments", y: AXIS_Y + 24 }].forEach(({ text, y }) =>
+    root.append("text").attr("class", "tl-side-label").attr("x", 22).attr("y", y).text(text));
   const layer = root.append("g");
   const dropMark = root.append("line").attr("class", "tl-drop").attr("y1", 20).attr("y2", AXIS_Y + 60).attr("visibility", "hidden");
   let xs = []; // each session's place along the line, as last drawn
@@ -421,18 +421,18 @@ export function createTimeline(svg, store, { editable = false, searchLOs = null 
     const now = store.nowIndex();
     const units = sessions.map((_, i) => (i <= now ? 1 : FUTURE));
     // The last session sits far enough in from the end of the line for its assignment card to fit before the hollow sessions.
-    const unit = (right - (editable ? 110 : 60)) / sum(units);
+    const unit = (right - START + 40 - (editable ? 110 : 60)) / sum(units);
     // Crowded, the LO/HC names over the class scores would run into each other: they show only when pointed at, when
     // there's room for more of the name (the rest are hidden). Otherwise each has its session's room.
     const crowded = unit < 64;
     svg.classList.toggle("is-crowded", crowded);
     classRoom = crowded ? 120 : unit - 6;
-    xs = units.map((u, i) => 40 + (sum(units.slice(0, i)) + u / 2) * unit);
+    xs = units.map((u, i) => START + (sum(units.slice(0, i)) + u / 2) * unit);
     const state = (i) => (i < now ? "past" : i === now ? "next" : "future");
     const t = d3.transition().duration(drawn && !reduceMotion.matches ? 600 : 0).ease(d3.easeCubicInOut);
 
     // Behind the semester so far and the next session.
-    const pastEnd = 40 + sum(units.slice(0, now + 1)) * unit + 6;
+    const pastEnd = START + sum(units.slice(0, now + 1)) * unit + 6;
     // Only as tall as the fullest assignment card needs (a card grows a row per score, up to MAX_ROWS).
     const rows = sessions.map((s, i) => (s.type === "class" || state(i) === "future" ? 0 : Math.min(MAX_ROWS, store.scoresIn(s.id).length + 1)));
     const cardBottom = Math.max(AXIS_Y + 22 + 36, ...rows.map((r) => AXIS_Y + 22 + 22 + r * CELL));
