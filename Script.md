@@ -4,8 +4,6 @@ Every text slot on the site, in page order, as it is on the site now. Blank slot
 Headings, labels and buttons are on the page already; change them here too if you want them renamed.
 A #Hashtag becomes a link to its HC handbook page on the site.
 
-Slots marked **⚠ Your 2 Dec draft** are places where you edited the old script, but the site's text had already been rewritten since. The site text is in the slot; your draft is underneath so you can merge the two. Delete the draft once you've decided.
-
 The "Old versions" pages (in the faint menu) are not covered here, apart from the old Calculations sidebar at the very end, which you were editing.
 
 ---
@@ -21,7 +19,7 @@ The "Old versions" pages (in the faint menu) are not covered here, apart from th
 **Heading:** What are Grading Models?
 
 **Step — floating scores:**
-> Grading Models are the architecture used assemble insight and make measure cumulative learning from stand-alone scores. In all courses, students get scores for their assignments and contributions to class; the grading model is the structure that makes those grades into a full picture.
+> Grading Models are the architecture used to assemble insight and measure cumulative learning from stand-alone scores. In all courses, students get scores for their assignments and contributions to class; the grading model is the structure that makes those grades into a full picture.
 >
 > The scores come from the 0 to 5 rubric.
 
@@ -38,10 +36,7 @@ The "Old versions" pages (in the faint menu) are not covered here, apart from th
 **Step — scores grouped into circles:**
 > Grading Models use #SystemMapping to respond to the explanatory challenge: “What course content and skills has the student learnt and demonstrated?” There are multiple ways you can map the system to respond to that challenge; the different models each have a different mapping logic. This resource will explain those logics and how to navigate within them.
 >
-> The models are an architecture for assigning the appropriate importance to different applications of the skills and concepts you've learned. An assignment at the end of the semester should reflect what you've learned more than an assignment at the start of the semester, and applying an LO in an assignment should reflect your ability more than a rapid-fire poll does. The architecture gives each score the contribution it should have.
-
-**⚠ Your 2 Dec draft** (the "Not every score…" step was removed from the site on 1 Dec; the second paragraph above took its place. Say if you want this back, and where):
-> Not every score you receive should carry the same weight, both because different applications are reflective of different amount of effort and opportunities, and because different skills and concepts are of different priority within the course.
+> Not every score you receive should carry the same weight, both because different applications are reflective of different amount of effort and opportunities, and because different skills and concepts are of different priority within the course. The models are an architecture for assigning the appropriate importance to different applications of the skills and concepts you've learned.
 
 ## Do you know what Grading Model your class uses?
 
@@ -59,14 +54,8 @@ The "Old versions" pages (in the faint menu) are not covered here, apart from th
 > If your Forum looks like this photo on the left, with assignment and in-class score categories, you are being graded within the **Assessment Type Model**.
 
 **Step — scores slide in and gather into circles (Polls, Class Comments, Essay, Research Paper, Final Assignment), ending in their bins' order:**
-> The basis for the Assessment Type Model's #SystemMapping is the #Medium of an HC/LO application.
->
-> For example, it groups all polls together because they share the same medium (plain text, word limit, time limit), with the same constraints and affordances.
->
-> Each assessment type has a fixed, preset contribution to the final grade, but within each category, how that share is put together isn't completely fixed.
 
-**⚠ Your 2 Dec draft:**
-> The Assessment Type Model divides the system according time and #Medium. So all the scores from an assignment, which were completed at the same time within the same medium (e.g. research paper, interview), are all grouped together and **that group is allocated a pre-set share of the students total grade**.
+> The Assessment Type Model divides the system according to time and #Medium. So all the scores from an assignment, which were completed at the same time within the same medium (e.g. research paper, interview), are all grouped together and **that group is allocated a pre-set share of the student's total grade**.
 
 **Step — the diagram (bins rise beneath the circles and the scores move in; the weight bars under the bins can be dragged):**
 > Each assessment type, which is the unit of division for this system mapping, maps to one ‘bin’. All scores from that assessment type fill its bin.
@@ -84,9 +73,6 @@ The "Old versions" pages (in the faint menu) are not covered here, apart from th
 
 **Button:** ▶ Watch a semester unfold
 
-**⚠ Your 2 Dec draft** (for the old trajectory step, which is now point b above):
-> The Assessment Type Model shows a clear, linear trajectory: assignments are almost always assigned an increasing share of the final grade over time as expectations for the students' learning rise.
-
 **Step — early in the semester (a couple of low in-class scores, assignments still to come):**
 > Sometimes students can be misled early in the semester when they've only received a couple of in-class scores, which account for most of the total grade. Even after the first assignment is returned, in-class scores are likely to account for most of the student's grade. Try not to worry too much! Early in the semester, it's important to trust the process.
 
@@ -103,35 +89,22 @@ The "Old versions" pages (in the faint menu) are not covered here, apart from th
 > If your Forum looks like this photo on the right, with LOs and HCs arranged within Course Outcomes, you are being graded within the **CO Based Model**.
 
 **Step — CO → LO/HC → score network:**
-> The basis for the CO Based Model's #SystemMapping is each score's #Purpose: the HC or LO it applies. When the model assembles your scores, it doesn't care whether they came from assignments or polls. It looks at the course outcomes the course is trying to teach.
->
-> This model does not preset how much each assessment will contribute to your final grade.
-
-**⚠ Your 2 Dec draft** (two old steps, now merged into the step above):
 > The CO Based Model divides the system according to each score's #Purpose. Scores are always associated with an HC or LO, which are associated with a Course Outcome (CO) that articulates the #Purpose of the HC/LO within the course.
 >
 > It prescribes a fixed importance to the COs which express the course's #Purpose. This means the CO model does not strictly define how much each assessment will impact your final grade.
 
 **Step — the diagram (the network grows into the bins; the CO weight bar can be dragged):**
-> In the CO Based Model, assignment scores contribute to each CO's “bin” just like in-class scores do.
+> In the CO Based Model, assignments contribute to each CO's "bin", like in-class scores do, but assignments can be more impactful when:
+> 1. you receive many scores in an assignment
 
 **Buttons:** ▶ Show average within each CO · ▶ Show average overall
 
-**⚠ Your 2 Dec draft:**
-> In the CO Based Model, assignments contribute to each CO's "bin", like in-class scores do, but they are more impactful because:
-> 1. you receive many scores in an assignment
-
 **Step — multiplied scores:**
-> But assignments represent much more work and care from each student, so they should be more representative of a student's ability.
->
-> So assignments are given ‘weights’. The weight of an assignment “multiplies” each score from the assignment, or “adds the score to the bin” many times.
+> 2. an assignment has a higher weight. The weight of an assignment “multiplies” each score from the assignment, or “adds the score to the bin” many times.
 >
 > This is written as ‘2×’ to say “score added twice”.
 >
 > If you receive 5 scores on a 4× assignment, that is equivalent to 20 additions dispersed among the bins.
-
-**⚠ Your 2 Dec draft:**
-> 2. an assignment score might be "multiplied", or "added to the bin" many times, according to the **weight** of the assignment, written as 2× to say "score added twice".
 
 **Step — sparse CO (a couple of low scores in one bin):**
 > Sometimes grades can look weird when the student has received few scores within an important course outcome. If it's early in the semester, as always, try your best and trust the process, but within the CO Based Model the student can work this issue out directly by intentionally applying an LO or HC from the problem CO.
@@ -140,12 +113,9 @@ The "Old versions" pages (in the faint menu) are not covered here, apart from th
 > In this example, the [1] the student got in [CO] accounts for [x%] of the grade so far, while the [5] they got in [other CO] accounts for only [y%], because they've done relatively more work in [other CO]. Applying [CO] more often, in class or assignments, will reduce the contribution of the old scores.
 
 **Step — semester unfold:**
-> Some students find the CO Based Model tricky to understand and predict, because the impact of the scores from early in the semester will be changed by the scores received after. Until the final assignment, you are never finished contributing to any category. This gives students the power to keep using the LOs and HCs they've struggled with right until the end of the semester, and redeem themselves in those areas.
+> Some students find the CO Based Model tricky to understand and predict, because the impact of the scores from early in the semester will be changed by the scores received after. Unlike in the Assessment Type Model, where a share of your final grade is completely fixed after you submit an assignment, you don't finish contributing to any category within the CO system map until the whole course is over. Although that might make it tricky to understand and predict, it gives students more power to improve their results for an outcome they've struggled with or to improve their overall grade with a larger final assignment (with extra tags).
 
 **Button:** ▶ Watch a semester unfold
-
-**⚠ Your 2 Dec draft:**
-> Some students find the CO Based Model tricky to understand and predict, because the impact of the scores from early in the semester will be changed by the scores received after. Unlike in the Assessment Type Model, where a share of your final grade is completely fixed after you submit an assignment, you don't finish contributing to any category within the CO system map until the whole course is over. Although that might make it tricky to understand and predict, it gives students more power to improve their results for an outcome they've struggled with or to improve their overall grade with a larger final assignment (with extra tags).
 
 **Note under the weight bars:**
 > The share that each LO/HC is worth is not pre-assigned; the share of the grade coming from each LO/HC is a consequence of how many times it's applied.
@@ -208,7 +178,7 @@ One sidebar on the left for both models. A grey box marked with a model's name s
 ## The Grade
 
 **Heading:** The Grade
-> The same course using different models could give different results, because each model prioritises different things.
+> The same course using different models could give different results, neither model is inherently inclined to give students better or worse grades.
 
 ---
 
