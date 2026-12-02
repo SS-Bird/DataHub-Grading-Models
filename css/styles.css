@@ -3210,6 +3210,9 @@ img.story__photo {
 
 .college-chart__credit {
   margin-top: 1rem;
+  font-size: 0.8rem;
+  font-style: italic;
+  color: color-mix(in srgb, currentColor 55%, transparent);
 }
 
 /* The numbers as a table, behind a toggle */
