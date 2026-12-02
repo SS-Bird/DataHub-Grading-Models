@@ -3226,6 +3226,11 @@ img.story__photo {
   cursor: pointer;
 }
 
+.college-data__toggle {
+  display: block;
+  margin-top: 1rem;
+}
+
 .college-table {
   margin-top: 1rem;
   border-collapse: collapse;

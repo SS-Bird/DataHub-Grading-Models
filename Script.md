@@ -190,6 +190,7 @@ One sidebar on the left for both models. A grey box marked with a model's name s
 > Chart by Fabian Steinmetz.
 
 **Table toggle:** The numbers as a table
+**Table button:** Show as percentages (then: Show as course counts)
 
 ---
 

@@ -185,13 +185,33 @@ document.querySelector(".college-legend").innerHTML = colleges.map((c) => `
     ${c}
   </li>`).join("");
 
-document.querySelector(".college-table").innerHTML = `
+// Counts, or percentages: each college's share of its courses that semester graded with that model (AT and CO
+// add up to 100%), and in the totals, the share of all courses that semester.
+const table = document.querySelector(".college-table");
+const toggle = document.querySelector(".college-data__toggle");
+const collegeTotal = (c, j) => sum(MODELS.map((m) => COUNTS[m.id][c][j]));
+const allTotal = (j) => sum(MODELS.map((m) => semesterTotal(m, j)));
+const percent = (n, of) => (of === 0 ? "–" : `${Math.round((100 * n) / of)}%`);
+
+function renderTable(percentages) {
+  const cell = (n, of) => `<td>${percentages ? percent(n, of) : n}</td>`;
+  table.innerHTML = `
   <thead>
     <tr><th scope="col">Model</th><th scope="col">College</th>${SEMESTERS.map((s) => `<th scope="col">${s}</th>`).join("")}</tr>
   </thead>
   ${MODELS.map((m) => `
   <tbody>
     ${colleges.map((c, i) => `
-    <tr>${i === 0 ? `<th scope="rowgroup" rowspan="${colleges.length + 1}">${m.name}</th>` : ""}<th scope="row">${c}</th>${COUNTS[m.id][c].map((n) => `<td>${n}</td>`).join("")}</tr>`).join("")}
-    <tr class="college-table__total"><th scope="row">Total</th>${SEMESTERS.map((_, j) => `<td>${semesterTotal(m, j)}</td>`).join("")}</tr>
+    <tr>${i === 0 ? `<th scope="rowgroup" rowspan="${colleges.length + 1}">${m.name}</th>` : ""}<th scope="row">${c}</th>${COUNTS[m.id][c].map((n, j) => cell(n, collegeTotal(c, j))).join("")}</tr>`).join("")}
+    <tr class="college-table__total"><th scope="row">Total</th>${SEMESTERS.map((_, j) => cell(semesterTotal(m, j), allTotal(j))).join("")}</tr>
   </tbody>`).join("")}`;
+}
+
+toggle.addEventListener("click", () => {
+  const percentages = toggle.getAttribute("aria-pressed") !== "true";
+  toggle.setAttribute("aria-pressed", String(percentages));
+  toggle.textContent = percentages ? "Show as course counts" : "Show as percentages";
+  renderTable(percentages);
+});
+
+renderTable(false);
