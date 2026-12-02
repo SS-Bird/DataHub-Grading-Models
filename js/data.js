@@ -1,4 +1,4 @@
-// Example courses used throughout the explainer (from the LA111 video).
+// Example courses used throughout the explainer, with plain names (LO 1, CO 1, A1, …).
 // Sessions without scores are still to come. `presets` are offered as starting points; the first is the default.
 
 const classes = (from, to) =>
@@ -19,12 +19,12 @@ const partWay = {
 
   // Rubric scores (0–5) received so far.
   scores: [
-    { id: "s1", session: "c1", lo: "Vocabulary", score: 2 },
-    { id: "s2", session: "c2", lo: "Spelling", score: 4 },
-    { id: "s3", session: "c3", lo: "Vocabulary", score: 2 },
-    { id: "s4", session: "a1", lo: "Vocabulary", score: 3 },
-    { id: "s5", session: "a1", lo: "Spelling", score: 4 },
-    { id: "s6", session: "a1", lo: "Punctuation", score: 4 },
+    { id: "s1", session: "c1", lo: "LO 1", score: 2 },
+    { id: "s2", session: "c2", lo: "LO 3", score: 4 },
+    { id: "s3", session: "c3", lo: "LO 1", score: 2 },
+    { id: "s4", session: "a1", lo: "LO 1", score: 3 },
+    { id: "s5", session: "a1", lo: "LO 3", score: 4 },
+    { id: "s6", session: "a1", lo: "LO 4", score: 4 },
   ],
 
   // Assessment Type Model: share of the course grade per type.
@@ -44,12 +44,12 @@ const partWay = {
 
   // CO Model: course outcomes, their share of the grade, and their LOs/HCs.
   outcomes: [
-    { id: "expression", name: "Expression", weight: 0.6, los: ["Vocabulary", "Tone"] },
-    { id: "grammar", name: "Grammar", weight: 0.4, los: ["Spelling", "Punctuation"] },
+    { id: "expression", name: "CO 1", weight: 0.6, los: ["LO 1", "LO 2"] },
+    { id: "grammar", name: "CO 2", weight: 0.4, los: ["LO 3", "LO 4"] },
   ],
 
-  // Short LO names for tight spaces.
-  loShort: { Vocabulary: "Voc", Tone: "Tone", Spelling: "Spell", Punctuation: "Punc" },
+  // Short LO names for tight spaces (none needed: the names are short already).
+  loShort: {},
 };
 
 /** Number scores s1, s2, … from [session, LO, score] rows. */
@@ -58,33 +58,33 @@ const scores = (rows) => rows.map(([session, lo, score], i) => ({ id: `s${i + 1}
 const finished = {
   ...partWay,
   scores: scores([
-    ["c1", "Vocabulary", 2], ["c2", "Spelling", 4], ["c3", "Vocabulary", 2],
-    ["a1", "Vocabulary", 3], ["a1", "Spelling", 4], ["a1", "Punctuation", 4],
-    ["c4", "Punctuation", 3], ["c5", "Tone", 4], ["c6", "Vocabulary", 3],
-    ["c7", "Spelling", 2], ["c8", "Tone", 4], ["c9", "Tone", 3],
-    ["a2", "Tone", 5], ["a2", "Punctuation", 3], ["a2", "Spelling", 3], ["a2", "Vocabulary", 4],
-    ["c10", "Vocabulary", 4], ["c11", "Tone", 3], ["c12", "Spelling", 3],
-    ["c13", "Punctuation", 4], ["c14", "Vocabulary", 2], ["c15", "Spelling", 3],
-    ["a3", "Spelling", 2], ["a3", "Tone", 4], ["a3", "Punctuation", 4], ["a3", "Vocabulary", 4],
+    ["c1", "LO 1", 2], ["c2", "LO 3", 4], ["c3", "LO 1", 2],
+    ["a1", "LO 1", 3], ["a1", "LO 3", 4], ["a1", "LO 4", 4],
+    ["c4", "LO 4", 3], ["c5", "LO 2", 4], ["c6", "LO 1", 3],
+    ["c7", "LO 3", 2], ["c8", "LO 2", 4], ["c9", "LO 2", 3],
+    ["a2", "LO 2", 5], ["a2", "LO 4", 3], ["a2", "LO 3", 3], ["a2", "LO 1", 4],
+    ["c10", "LO 1", 4], ["c11", "LO 2", 3], ["c12", "LO 3", 3],
+    ["c13", "LO 4", 4], ["c14", "LO 1", 2], ["c15", "LO 3", 3],
+    ["a3", "LO 3", 2], ["a3", "LO 2", 4], ["a3", "LO 4", 4], ["a3", "LO 1", 4],
   ]),
   assessmentTypes: partWay.assessmentTypes.map((t) => (t.id === "a3" ? { ...t, multiplier: 5 } : t)),
   outcomes: partWay.outcomes.map((o) => ({ ...o, weight: { expression: 0.7, grammar: 0.3 }[o.id] })),
 };
 
 // A finished course where the models disagree by over half a grade: middling class scores, mostly on
-// Expression LOs, and strong assignments, mostly on Grammar LOs. Assignments carry 70% in the AT model;
-// in the CO model Expression carries 70%, and it is fed mainly by class scores.
+// CO 1 LOs, and strong assignments, mostly on CO 2 LOs. Assignments carry 70% in the AT model;
+// in the CO model CO 1 carries 70%, and it is fed mainly by class scores.
 const bigDifference = {
   ...partWay,
   scores: scores([
-    ["c1", "Vocabulary", 2], ["c2", "Tone", 2], ["c3", "Vocabulary", 3],
-    ["a1", "Spelling", 4], ["a1", "Punctuation", 4], ["a1", "Tone", 2],
-    ["c4", "Tone", 2], ["c5", "Spelling", 3], ["c6", "Vocabulary", 3],
-    ["c7", "Tone", 2], ["c8", "Vocabulary", 3], ["c9", "Tone", 3],
-    ["a2", "Spelling", 4], ["a2", "Punctuation", 4], ["a2", "Vocabulary", 3],
-    ["c10", "Vocabulary", 2], ["c11", "Tone", 2], ["c12", "Punctuation", 3],
-    ["c13", "Vocabulary", 2], ["c14", "Tone", 3], ["c15", "Vocabulary", 3],
-    ["a3", "Spelling", 5], ["a3", "Punctuation", 4], ["a3", "Spelling", 4],
+    ["c1", "LO 1", 2], ["c2", "LO 2", 2], ["c3", "LO 1", 3],
+    ["a1", "LO 3", 4], ["a1", "LO 4", 4], ["a1", "LO 2", 2],
+    ["c4", "LO 2", 2], ["c5", "LO 3", 3], ["c6", "LO 1", 3],
+    ["c7", "LO 2", 2], ["c8", "LO 1", 3], ["c9", "LO 2", 3],
+    ["a2", "LO 3", 4], ["a2", "LO 4", 4], ["a2", "LO 1", 3],
+    ["c10", "LO 1", 2], ["c11", "LO 2", 2], ["c12", "LO 4", 3],
+    ["c13", "LO 1", 2], ["c14", "LO 2", 3], ["c15", "LO 1", 3],
+    ["a3", "LO 3", 5], ["a3", "LO 4", 4], ["a3", "LO 3", 4],
   ]),
   outcomes: partWay.outcomes.map((o) => ({ ...o, weight: { expression: 0.7, grammar: 0.3 }[o.id] })),
 };

@@ -38,7 +38,7 @@ const shareBars = (rows) => rows.map(({ name, share }) => {
 }).join("");
 
 document.querySelectorAll(".contributions__model").forEach((el) => {
-  const { model } = el.dataset;
+  const model = el.dataset.contributions;
   const lists = { los: el.querySelector("[data-shares='los']"), assignments: el.querySelector("[data-shares='assignments']") };
   const scores = el.querySelector("[data-shares='scores']");
   const pct = (share) => `${(share * 100).toFixed(1)}%`;
@@ -60,7 +60,7 @@ document.querySelectorAll(".contributions__model").forEach((el) => {
 const demo = document.querySelector(".demo");
 // Each model's diagram, with its calculation written out beneath it (on the sized page, within the diagram).
 const panels = ["at", "co"].map((model) => {
-  const panel = demo.querySelector(`[data-model="${model}"]`);
+  const panel = demo.querySelector(`.panel[data-model="${model}"]`);
   return {
     model,
     chart: createChart(panel.querySelector("svg"), VIEW),
@@ -76,7 +76,7 @@ demo.dataset.stage = stage;
 // clicked, or until the reader scrolls on, when the copying plays first, then the step scrolled to.
 const applyButton = demo.querySelector("[data-action='apply-weights']");
 const order = sized ? SIZED_STAGES : STAGES;
-const at = (name) => order.indexOf(name);
+const at = (name) => order.indexOf(name === "contributions" ? "final" : name); // the last step comes after the final one
 let applied = !applyButton;
 let pendingStage = null; // a step to show once the copying has played
 
