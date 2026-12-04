@@ -1,4 +1,4 @@
-// Entry point for the Try It Yourself page: both models' diagrams of an example course, above its timeline.
+// Entry point for the Simulate a Class page: both models' diagrams of an example course, above its timeline.
 // The course is edited on the timeline: scores (click one, or a "+" slot), and the sessions themselves (drag one along
 // the line to move it, drag a hollow class or assignment from its right onto it to add one, and click one for its menu:
 // its weight, or removing it). Beneath the timeline, the class structure is edited (assignments, COs and their LO/HCs),

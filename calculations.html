@@ -24,7 +24,7 @@
           <a href="course-models-by-college.html">Model Use at Minerva</a>
         </li>
         <li class="site-nav__item site-nav__item--button">
-          <a class="site-nav__button" href="try-it-yourself.html">Try It Yourself</a>
+          <a class="site-nav__button" href="try-it-yourself.html">Simulate a Class</a>
         </li>
         <li class="site-nav__item">
           <span class="site-nav__label site-nav__label--faint" tabindex="0">Old versions <span aria-hidden="true">▾</span></span>
@@ -45,8 +45,8 @@
       <h1 id="page-title">Calculations with Grading Models</h1>
     </section>
 
-    <!-- Shown while the example set up on Try It Yourself is in use (js/saved-example.js) -->
-    <p class="saved-banner" hidden>Showing your example from <a href="try-it-yourself.html">Try It Yourself</a>. <button type="button" class="saved-banner__reset">Use the original example</button></p>
+    <!-- Shown while the example set up on Simulate a Class is in use (js/saved-example.js) -->
+    <p class="saved-banner" hidden>Showing your example from <a href="try-it-yourself.html">Simulate a Class</a>. <button type="button" class="saved-banner__reset">Use the original example</button></p>
 
     <!-- The demonstration: each model's explanation sidebar beside the animated figure -->
     <!-- One sidebar for both models, on the left: text for both, then notes for each model, shown when that model is. -->
@@ -54,8 +54,8 @@
       <div class="scrolly__steps scrolly__steps--shared">
         <article class="step" data-stage="example">
           <h3>The Example</h3>
-          <p>You receive scores in the same way, regardless of the course model.</p>
-          <p>Set the example here then continue scrolling for an explanation and demonstration of course grade calculations with your custom example. Add scores in order, and change the assignment and category weights. You can also pick from a few preset examples or set up then transfer more complex examples in the Try It Yourself page.</p>
+          <p>This page walks you through the calculation of your grade to date. You can use the preset examples, or you can simulate a particular class.</p>
+          <p>For complete ability to modify the class, go to the <a href="try-it-yourself.html">Simulate a Class</a> page, set your example, and click “Use this example on the other pages”. If you only want to make minor changes from the preset examples, you can do so on the timeline here.</p>
         </article>
         <!-- Only the CO Model copies scores, so this step shows only when the CO Model does -->
         <article class="step co-only" data-stage="replicate">
@@ -102,6 +102,7 @@
         <article class="step" data-stage="contributions">
           <h3>What Each Score Contributes</h3>
           <p>Together, the architecture of the grading model and the particular progress of the student in a class will dictate how much each score contributes to the final grade.</p>
+          <p>Scores do not contribute to these percents. They are only a result of the number of scores a student received in each category, not the value of each score.</p>
         </article>
       </div>
 
@@ -142,17 +143,17 @@
         <div class="figure-contributions">
           <div class="contributions__model at-only" data-contributions="at">
             <h3 class="side__title contributions__name">Assessment Type Model</h3>
-            <p class="side__title">Share of the grade from each LO/HC</p>
+            <p class="side__title">Percent of the grade from each LO/HC</p>
             <ul class="share-bars" data-shares="los"></ul>
-            <p class="side__title">Share of the grade from each assignment</p>
+            <p class="side__title">Percent of the grade from each assignment</p>
             <ul class="share-bars" data-shares="assignments"></ul>
             <p class="contributions__scores" data-shares="scores"></p>
           </div>
           <div class="contributions__model co-only" data-contributions="co">
             <h3 class="side__title contributions__name">CO Model</h3>
-            <p class="side__title">Share of the grade from each LO/HC</p>
+            <p class="side__title">Percent of the grade from each LO/HC</p>
             <ul class="share-bars" data-shares="los"></ul>
-            <p class="side__title">Share of the grade from each assignment</p>
+            <p class="side__title">Percent of the grade from each assignment</p>
             <ul class="share-bars" data-shares="assignments"></ul>
             <p class="contributions__scores" data-shares="scores"></p>
           </div>

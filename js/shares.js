@@ -1,5 +1,5 @@
 // How much of the grade each LO/HC and each assignment is responsible for, in either model, given the scores so far.
-// Shared by Try It Yourself (beside its diagrams) and the bar graphs at the foot of the Calculations page.
+// Shared by Simulate a Class (beside its diagrams) and the bar graphs at the foot of the Calculations page.
 
 import { contributions } from "./variants.js";
 import { coModel } from "./grading.js";
