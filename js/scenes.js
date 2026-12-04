@@ -31,7 +31,7 @@ const BOXES = { y: 112, h: 210 };
 const BOXES_BELOW_TIMELINE = { y: 380, h: 200 };
 const SMALL = { top: 392, bottom: 744 };
 const BIG = { top: 84, bottom: 744 };
-/** Simulate a Class's diagrams: a shorter panel (`view`), its bins filling it (`area`), unlabelled. */
+/** Model a Class's diagrams: a shorter panel (`view`), its bins filling it (`area`), unlabelled. */
 export const TRY = { view: { w: 640, h: 560 }, area: { x: 10, w: 620, top: -14, bottom: 560 } };
 const BIN_HEIGHT = 0.85; // an empty bin's height, as a share of the room it can grow into
 const CUBE_GAP = 0.11; // share of a cell left empty on each free side of a cube
@@ -537,7 +537,7 @@ const SIZED_AXIS = 132;
 const LABELS = { above: 28, below: 44 }; // room above a bin's walls and below its floor
 const ASPECT = W / (744 - LABELS.below - (184 + LABELS.above)); // the full-size bins' width to height
 const UNLABELLED_FLOOR = 2; // room below the floor of bins drawn without labels: just their walls
-/** Where Simulate a Class's bins run up and down (viewBox units), for a key beside them: their top and floor. */
+/** Where Model a Class's bins run up and down (viewBox units), for a key beside them: their top and floor. */
 TRY.span = { top: TRY.area.top + LABELS.above, base: TRY.area.bottom - UNLABELLED_FLOOR };
 
 // The Understanding page's diagram on its own: a little shorter and wider than the full-size one, just under its title,
@@ -843,7 +843,7 @@ function sizedDemo(stage, name, ex, bins, cats, final) {
 const isComplete = (course) => course.sessions.every((session) => course.scores.some((s) => s.session === session.id));
 
 /**
- * Options: `sandbox`, the filled (or, at "melt", averaged) diagram alone, filling Simulate a Class's panel (TRY); `sized`, sized bins (stages from SIZED_STAGES);
+ * Options: `sandbox`, the filled (or, at "melt", averaged) diagram alone, filling Model a Class's panel (TRY); `sized`, sized bins (stages from SIZED_STAGES);
  * `alone`, the sized diagram on its own with every bin kept, for the Understanding page, laid out by `layout`.
  */
 function build(stage, { name, example: ex, cats, groups, grade, sizedCats, kind, final, complete }, { sandbox = false, sized = false, alone = false, layout = TALL, running = false } = {}) {

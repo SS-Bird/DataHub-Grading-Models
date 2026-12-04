@@ -104,7 +104,7 @@ const overall = (diagram) => (c, { melted = false } = {}) => [
 ];
 
 // These two scenes' scores are written for the page's own example, so they keep to it even when the stories show an
-// example saved on Simulate a Class.
+// example saved on Model a Class.
 const ORIGINAL = explainerPresets[0].course;
 const early = () => ({ ...ORIGINAL, scores: earlySemester });
 

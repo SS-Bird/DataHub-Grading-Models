@@ -97,7 +97,7 @@ export const presets = [
 
 export const NUMBER_WORDS = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
 
-/** The course with plain labels ("CO One", "LO One", …) in place of the example's names, for Simulate a Class. */
+/** The course with plain labels ("CO One", "LO One", …) in place of the example's names, for Model a Class. */
 function plainLabels(course) {
   const rename = new Map(course.outcomes.flatMap((o) => o.los).map((lo, i) => [lo, `LO ${NUMBER_WORDS[i]}`]));
   return {

@@ -1,4 +1,4 @@
-// An example course set up on Simulate a Class, saved in this browser so the Understanding and Calculations pages
+// An example course set up on Model a Class, saved in this browser so the Understanding and Calculations pages
 // can use it in place of their own. Kept until it's replaced or the reader goes back to the original example.
 
 const KEY = "datahub.example";
