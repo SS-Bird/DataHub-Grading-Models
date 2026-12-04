@@ -47,13 +47,14 @@ const inRow = (groups, diagram, view = VIEW, span = SPAN) => rowFrame(groups, vi
  * Ease the row of circles (or the network) into the diagram: its bins appear behind the circles,
  * then the scores move out of the circles into their bins (with any sections they fill).
  */
-function intoBins(row, full) {
+function intoBins(row, full, pace = 1) {
   return [
     {
       ...full, rects: [...full.rects.filter((r) => !r.key.startsWith("sec-")), ...row.rects], tokens: row.tokens,
-      lines: [...full.lines, ...row.lines], texts: [...full.texts, ...row.texts], outlines: [], ease: "smooth", duration: 700, stagger: 0, hold: 900,
+      lines: [...full.lines, ...row.lines], texts: [...full.texts, ...row.texts], outlines: [],
+      ease: "smooth", duration: 700 * pace, stagger: 0, hold: 900 * pace,
     },
-    { ...full, ease: "smooth", duration: 1200, stagger: 12 },
+    { ...full, ease: "smooth", duration: 1200 * pace, stagger: 12 * pace },
   ];
 }
 
@@ -93,11 +94,13 @@ const atDiagram = (c, stage = "fill", extra = {}) => assessmentTypeFrame(c, stag
 /** Each category's scores melt into their average. */
 const within = (diagram) => (c) => [{ ...calm(diagram(c)), hold: 300 }, diagram(c, "melt")];
 
-/** Each category melts into its average, then the categories close up into one, in the colour of the overall grade. */
-const overall = (diagram) => (c) => [
-  { ...calm(diagram(c)), hold: 300 },
-  { ...diagram(c, "melt"), hold: 2200 },
-  { ...diagram(c, "final"), duration: 1200, stagger: 0 },
+/**
+ * Each category melts into its average, then the categories close up into one, in the colour of the overall grade.
+ * If the categories already show their averages (`melted`), they close up straight away.
+ */
+const overall = (diagram) => (c, { melted = false } = {}) => [
+  ...(melted ? [] : [{ ...calm(diagram(c)), hold: 200 }, { ...diagram(c, "melt"), hold: 1000 }]),
+  { ...diagram(c, "final"), duration: 800, stagger: 0 },
 ];
 
 // These two scenes' scores are written for the page's own example, so they keep to it even when the stories show an
@@ -227,7 +230,7 @@ const STORIES = {
       // The network grows straight into the diagram: the bins appear beneath it, then the scores drop into them.
       diagram: {
         show: "bar",
-        frames: (c) => intoBins(network(c), coDiagram(c)),
+        frames: (c) => intoBins(network(c), coDiagram(c), 1.25), // a little slower than the circles: more moves at once
         within: within(coDiagram),
         overall: overall(coDiagram),
       },
@@ -256,6 +259,7 @@ function createStory(section, { view, span = ALONE_SPAN, scenes }) {
   let scene = null;
   let leaving = null; // the scene just scrolled back up out of, if any
   let timer = null;
+  let melted = false; // whether the diagram shows each category's average (after the step's buttons), not its scores
 
   function showGrade(value) {
     if (!grade || value === undefined) return;
@@ -265,6 +269,7 @@ function createStory(section, { view, span = ALONE_SPAN, scenes }) {
 
   /** Draw the scene; after an edit, jump straight to the end of its sequence. */
   function draw({ replay = true } = {}) {
+    melted = false;
     const course = store.get();
     let frames = [].concat(scenes[scene].frames(course));
     // Scrolling back up undoes the scene being left, frame by frame, then settles on this scene's last frame.
@@ -335,7 +340,9 @@ function createStory(section, { view, span = ALONE_SPAN, scenes }) {
     const button = e.target.closest("[data-action]");
     if (!button) return;
     enter(button.closest(".step").dataset.scene);
-    play(scenes[scene][button.dataset.action](store.get()));
+    const action = button.dataset.action;
+    play(scenes[scene][action](store.get(), { melted }));
+    melted = action === "within" || action === "overall";
   });
 
   // A step becomes active when it crosses the reading line: the middle of the screen beside the figure,

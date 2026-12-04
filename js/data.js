@@ -130,11 +130,11 @@ const explainer = {
     { id: "final", type: "final", name: "Technical Interview" },
   ],
   scores: scores([
-    ["p1", "LO 1", 3], ["k1", "LO 3", 2], ["p2", "LO 2", 3], ["k2", "LO 1", 4],
-    ["essay", "LO 1", 3], ["essay", "LO 3", 3], ["essay", "LO 4", 2],
-    ["p3", "LO 2", 4], ["k3", "LO 4", 3], ["p4", "LO 1", 3], ["k4", "LO 2", 4],
+    ["p1", "LO 1", 3], ["k1", "LO 3", 1], ["p2", "LO 2", 3], ["k2", "LO 1", 4],
+    ["essay", "LO 1", 3], ["essay", "LO 3", 3], ["essay", "LO 4", 1],
+    ["p3", "LO 2", 4], ["k3", "LO 4", 0], ["p4", "LO 1", 3], ["k4", "LO 2", 4],
     ["paper", "LO 1", 4], ["paper", "LO 2", 4], ["paper", "LO 3", 3], ["paper", "LO 4", 3],
-    ["p5", "LO 3", 4], ["k5", "LO 1", 4], ["p6", "LO 2", 3], ["k6", "LO 4", 4],
+    ["p5", "LO 3", 4], ["k5", "LO 1", 4], ["p6", "LO 2", 0], ["k6", "LO 4", 4],
     ["final", "LO 1", 5], ["final", "LO 2", 4], ["final", "LO 3", 4], ["final", "LO 4", 4],
   ]),
   assessmentTypes: [

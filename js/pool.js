@@ -113,7 +113,7 @@ export function networkFrame(groups, view, bins) {
     const cx = bin.x + bin.w / 2;
     const hubY = bin.y + 50;
     f.rects.push({ key: `node-${g.id}`, cls: "net-node net-node--hub", x: cx - HUB, y: hubY - HUB, w: 2 * HUB, h: 2 * HUB, rx: HUB });
-    f.texts.push({ key: `node-lbl-${g.id}`, x: cx, y: hubY + 5, text: g.name, size: 14, anchor: "middle", cls: "label label--strong" });
+    f.texts.push({ key: `node-lbl-${g.id}`, x: cx, y: hubY + 1, text: g.name, size: 14, anchor: "middle", cls: "label label--strong" });
 
     const los = g.los.filter((lo) => g.scores.some((s) => s.lo === lo));
     const slot = bin.w / los.length;
@@ -122,7 +122,7 @@ export function networkFrame(groups, view, bins) {
       const lx = bin.x + slot * (i + 0.5);
       const hw = Math.max(30, lo.length * 4 + 12);
       f.rects.push({ key: `node-${lo}`, cls: "net-node", x: lx - hw, y: loY - PILL_H / 2, w: 2 * hw, h: PILL_H, rx: PILL_H / 2 });
-      f.texts.push({ key: `hub-${lo}`, x: lx, y: loY + 5, text: lo, size: 13, anchor: "middle", cls: "label label--strong" });
+      f.texts.push({ key: `hub-${lo}`, x: lx, y: loY + 1, text: lo, size: 13, anchor: "middle", cls: "label label--strong" });
       const a = edge(cx, hubY, lx - cx, loY - hubY, HUB, HUB);
       const b = edge(lx, loY, cx - lx, hubY - loY, hw, PILL_H / 2);
       f.lines.push({ key: `net-${g.id}-${lo}`, cls: "network-line", x1: a.x, y1: a.y, x2: b.x, y2: b.y });
