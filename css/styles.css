@@ -2500,12 +2500,14 @@ button.structure__remove:focus-visible {
   margin-bottom: 0;
 }
 
-/* Links to an HC's page in the HC handbook (or, on a span, a hashtag that isn't an HC). */
+/* Links to an HC's page in the HC handbook (or, on a span, a hashtag that isn't an HC), and other links in the steps'
+   text, which look the same. */
 span.hc {
   text-decoration-line: underline;
 }
 
-.hc {
+.hc,
+.step p a {
   color: inherit;
   font-weight: 700;
   text-decoration-color: var(--color-accent);
