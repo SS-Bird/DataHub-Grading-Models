@@ -1928,6 +1928,7 @@ button {
 
 /* The model switch and the diagram style, side by side */
 .sandbox__controls {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -2048,17 +2049,37 @@ button {
 }
 
 /* Said once the example is saved for the other pages, beneath the buttons */
-.sandbox__saved {
-  margin: 0;
-  font-size: 0.8rem;
+/* Top right, faint: takes the example to the Calculations page. Flashes when arriving from there. */
+.sandbox__use {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0.15rem 0.4rem;
+  border-radius: 3px;
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--color-muted);
+  text-decoration: none;
+  transition: color 300ms, background-color 300ms;
 }
 
-.sandbox__saved[hidden] {
-  display: none;
+.sandbox__use:hover,
+.sandbox__use:focus-visible {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
 }
 
-.sandbox__saved a {
-  color: inherit;
+.sandbox__use.is-flashing {
+  color: var(--color-ink);
+  background-color: var(--color-accent);
+}
+
+/* On narrow screens, beneath the switch rather than over it */
+@media (max-width: 50rem) {
+  .sandbox__use {
+    position: static;
+  }
 }
 
 /* The class structure: assignments (name, weight, remove), then each CO with its LO/HCs, as fields that save when

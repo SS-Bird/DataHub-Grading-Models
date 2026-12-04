@@ -429,11 +429,9 @@ section.addEventListener("click", (e) => {
   if (choice) setMode(choice.dataset.modeChoice);
   if (e.target.closest("[data-style-toggle]")) setStyle(style === "pie" ? "bins" : "pie");
   if (e.target.closest("[data-action='unfold']")) unfold();
-  // The example as it is now becomes the Understanding and Calculations pages' example (in this browser).
-  if (e.target.closest("[data-action='save-example']")) {
-    saveExample(store.get());
-    section.querySelector(".sandbox__saved").hidden = false;
-  }
+  // The example as it is now becomes the Understanding and Calculations pages' example (in this browser), and the
+  // link goes on to Calculations.
+  if (e.target.closest("[data-action='save-example']")) saveExample(store.get());
   const averages = e.target.closest("[data-action='averages']");
   if (averages) {
     averaged = !averaged;
@@ -446,7 +444,6 @@ section.addEventListener("click", (e) => {
 // The diagrams, bars and timeline all follow the course: whatever changes it, they update together.
 store.subscribe(() => {
   stopUnfolding(); // an edit shows the course as it now is
-  section.querySelector(".sandbox__saved").hidden = true; // what was saved is no longer what's shown
   renderWeights();
   timeline.render();
   render();
@@ -489,3 +486,11 @@ timeline.render();
 render();
 renderPresets();
 renderStructure();
+
+/* ---------- Arriving from the Calculations page's link: the link that takes the example back there flashes ---------- */
+
+if (location.hash === "#use-example") {
+  const use = document.getElementById("use-example");
+  use.classList.add("is-flashing");
+  setTimeout(() => use.classList.remove("is-flashing"), 1000);
+}

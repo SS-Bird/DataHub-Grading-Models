@@ -47,6 +47,9 @@
           <button type="button" data-mode-choice="split" aria-pressed="true">Compare</button>
           <button type="button" data-mode-choice="co" aria-pressed="false">CO Model</button>
         </div>
+        <!-- Saves the example (js/saved-example.js) for the Understanding and Calculations pages, then opens Calculations.
+             Calculations links here with #use-example, which flashes it. -->
+        <a class="sandbox__use" id="use-example" href="calculations.html" data-action="save-example">See this example in the Calculations page</a>
       </div>
 
       <!-- Each diagram has its name and grade (and each LO/HC's share of it) on the outside, a key to where its scores
@@ -118,8 +121,6 @@
           <button type="button" class="play-button" data-action="unfold"><span aria-hidden="true">▶</span> Animate semester</button>
           <button type="button" class="play-button" data-action="averages" aria-pressed="false">Show category averages</button>
           <button type="button" class="play-button" data-style-toggle aria-pressed="false">Alternative DataViz Style: Ring Diagram</button>
-          <button type="button" class="play-button" data-action="save-example">Use this example on the other pages</button>
-          <p class="sandbox__saved" role="status" hidden>Saved. The <a href="understanding.html">Understanding</a> and <a href="calculations.html">Calculations</a> pages now use your example.</p>
         </div>
       </div>
     </section>
