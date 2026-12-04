@@ -15,7 +15,7 @@ import { assignmentShares, loShares, scoreShares } from "./shares.js";
 const page = document.querySelector(".page");
 // The sized-scores pages draw both models as bins of bars sized by score.
 const sized = document.body.dataset.variant === "sized";
-// An example saved on Model a Class is shown first (and offered as a preset) in place of the usual one.
+// An example saved on Simulate a Class is shown first (and offered as a preset) in place of the usual one.
 const store = createStore(withSaved(presets));
 showSavedBanner();
 const savedPreset = document.querySelector("[data-preset='saved']");

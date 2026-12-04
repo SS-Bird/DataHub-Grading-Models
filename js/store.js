@@ -132,9 +132,9 @@ export function createStore(starts = presets) {
       change((c) => (c.assessmentTypes.find((t) => t.id === typeId).multiplier = multiplier));
     },
 
-    /* ---------- Class structure (Model a Class) ---------- */
+    /* ---------- Class structure (Simulate a Class) ---------- */
 
-    /* ---------- Sessions (Model a Class's timeline) ---------- */
+    /* ---------- Sessions (Simulate a Class's timeline) ---------- */
 
     /** Add a class after session `index` (-1 for the start). */
     insertClass(index) {
