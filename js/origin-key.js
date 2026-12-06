@@ -47,10 +47,10 @@ const LABEL = { char: 8.6, pad: 14, row: 40 }; // a key label's width per charac
  * take two rows when they don't fit in one, each with its share beneath it. `plain` colours each origin by its average
  * score instead of its origin colour, for when the scores keep their rubric colours. Origins are parted by small gaps.
  * `mirror` puts a key beside a diagram's left: the bar on its right, the names to its left. An origin carrying none of
- * the grade gets the class `is-zero`. Each origin is a `g` with `data-origin` (its place in originsOf), for pointing at. Names longer than `nameChars` are
+ * the grade gets the class `is-zero`. `stacked` (beside) puts each share beneath its name rather than after it; `tint`, with `plain`, is the colour for an average (mellowFill unless given). Each origin is a `g` with `data-origin` (its place in originsOf), for pointing at. Names longer than `nameChars` are
  * cut off (their whole name is in the label given on hover).
  */
-export function drawOriginKey(svg, model, course, { from, to, below = false, height, plain = false, nameChars = Infinity, mirror = false }) {
+export function drawOriginKey(svg, model, course, { from, to, below = false, height, plain = false, tint = mellowFill, nameChars = Infinity, mirror = false, stacked = false }) {
   const keyBox = svg.getBoundingClientRect();
   if (!keyBox.width) return;
   // Mirrored (beside, on a diagram's left), the bar runs down the key's right edge with the names to its left.
@@ -79,7 +79,8 @@ export function drawOriginKey(svg, model, course, { from, to, below = false, hei
         ? `<line class="key__cut" x1="${cut}" x2="${cut}" y1="0" y2="${KEY.bar}"/>`
         : `<line class="key__cut" x1="${barX}" x2="${barX + KEY.bar}" y1="${cut}" y2="${cut}"/>`;
     }).join("");
-    const fill = plain ? `class="key__plain" style="fill: ${o.average === null ? "none" : mellowFill(o.average)}"` : `class="origin-${model}--${i}"`;
+    // A fill attribute, not a style: a page whose Content-Security-Policy refuses inline styles still colours it.
+    const fill = plain ? `class="key__plain" fill="${o.average === null ? "none" : tint(o.average)}"` : `class="origin-${model}--${i}"`;
     const rect = below
       ? `<rect ${fill} x="${start}" y="0" width="${len}" height="${KEY.bar}"/>`
       : `<rect ${fill} x="${barX}" y="${start}" width="${KEY.bar}" height="${len}"/>`;
@@ -107,10 +108,12 @@ export function drawOriginKey(svg, model, course, { from, to, below = false, hei
     svg.setAttribute("viewBox", `0 0 ${keyBox.width} ${height}`);
     // Top down, for placing the names beside their segments.
     const order = parts.map((_, n) => n).reverse();
-    const ys = spread(order.map((n) => parts[n].start + parts[n].len / 2), order.map(() => KEY.line), height);
+    const line = stacked ? KEY.line + 14 : KEY.line;
+    const ys = spread(order.map((n) => parts[n].start + parts[n].len / 2), order.map(() => line), height);
     const centre = new Map(order.map((n, k) => [n, ys[k]]));
     const nameX = mirror ? keyBox.width - KEY.labelX : KEY.labelX;
-    labels = (p, n) => `<text class="key__name" x="${nameX}" y="${centre.get(n)}" dominant-baseline="middle" text-anchor="${mirror ? "end" : "start"}">${p.said.name} <tspan class="key__share">${p.said.share}</tspan></text>`;
+    const share = (p) => (stacked ? `<tspan class="key__share" x="${nameX}" dy="14">${p.said.share}</tspan>` : ` <tspan class="key__share">${p.said.share}</tspan>`);
+    labels = (p, n) => `<text class="key__name" x="${nameX}" y="${centre.get(n) - (stacked ? 7 : 0)}" dominant-baseline="middle" text-anchor="${mirror ? "end" : "start"}">${p.said.name}${share(p)}</text>`;
   }
   // An origin carrying none of the grade (no scores yet) is named in grey.
   svg.innerHTML = parts.map((p, n) => `<g class="from-${p.i}${p.o.share > 0 ? "" : " is-zero"}" data-origin="${p.i}" tabindex="0" aria-label="${p.said.full} ${p.said.share}">${segment(p)}${labels(p, n)}</g>`).join("");

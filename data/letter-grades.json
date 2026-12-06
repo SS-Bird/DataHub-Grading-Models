@@ -1,0 +1,13 @@
+[
+  { "min": 4.00, "letter": "A+", "points": 4.0 },
+  { "min": 3.55, "letter": "A", "points": 4.0 },
+  { "min": 3.35, "letter": "A-", "points": 3.7 },
+  { "min": 3.15, "letter": "B+", "points": 3.3 },
+  { "min": 3.00, "letter": "B", "points": 3.0 },
+  { "min": 2.70, "letter": "B-", "points": 2.7 },
+  { "min": 2.30, "letter": "C+", "points": 2.3 },
+  { "min": 2.00, "letter": "C", "points": 2.0 },
+  { "min": 1.70, "letter": "C-", "points": 1.7 },
+  { "min": 1.00, "letter": "D", "points": 1.0 },
+  { "min": 0.00, "letter": "F", "points": 0.0 }
+]

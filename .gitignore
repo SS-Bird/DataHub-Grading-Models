@@ -1,1 +1,5 @@
 .DS_Store
+# Course score exports hold student grades: never commit them (LOs.csv is Minerva's public LO list)
+*.csv
+*.tsv
+!LOs.csv

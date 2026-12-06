@@ -706,6 +706,15 @@ function sizedBins(cats, final, stage, area, complete, { keepEmpty = false, kind
   return f;
 }
 
+/**
+ * Empty bins, one per category ({ id, name, weight }), each as wide as its weight and named beneath with its share:
+ * a model's diagram before any scores are in it (the Faculty Overview). `area` is { x, w, top, bottom } in the view.
+ */
+export function emptyBinsFrame(cats, area) {
+  const bins = cats.map((c) => ({ ...c, average: null, entries: [] }));
+  return sizedBins(bins, null, "frame", area, false, { keepEmpty: true, kind: "category" });
+}
+
 /* The calculation, written between the timeline and the bins (above the bins once the timeline has gone):
    weight(…) + weight(…) = grade, filled in stage by stage like the bins. Each bracket first stands empty, then holds
    its bin's scores over their count, then their average; weights that no longer add up to 1 are divided out beneath
@@ -843,13 +852,13 @@ function sizedDemo(stage, name, ex, bins, cats, final) {
 const isComplete = (course) => course.sessions.every((session) => course.scores.some((s) => s.session === session.id));
 
 /**
- * Options: `sandbox`, the filled (or, at "melt", averaged) diagram alone, filling Simulate a Class's panel (TRY); `sized`, sized bins (stages from SIZED_STAGES);
+ * Options: `sandbox`, the filled (or, at "melt", averaged; at "final", closed up into the grade) diagram alone, filling Simulate a Class's panel (TRY), or `area` if given (in a view of another height, say); `sized`, sized bins (stages from SIZED_STAGES);
  * `alone`, the sized diagram on its own with every bin kept, for the Understanding page, laid out by `layout`.
  */
-function build(stage, { name, example: ex, cats, groups, grade, sizedCats, kind, final, complete }, { sandbox = false, sized = false, alone = false, layout = TALL, running = false } = {}) {
+function build(stage, { name, example: ex, cats, groups, grade, sizedCats, kind, final, complete }, { sandbox = false, area = TRY.area, sized = false, alone = false, layout = TALL, running = false } = {}) {
   const bins = (at, area, opts) => sizedBins(sizedCats, final, at, area, complete, { ...opts, kind });
-  // Filled, or (stage "melt") each bin melted into its average.
-  if (sandbox) return { ...bins(stage === "melt" ? "melt" : "fill", TRY.area, { keepEmpty: true, labels: false }), ...SANDBOX_TIMING };
+  // Filled, or (stage "melt") each bin melted into its average, or (stage "final") all of them into the grade.
+  if (sandbox) return { ...bins(["melt", "final"].includes(stage) ? stage : "fill", area, { keepEmpty: true, labels: false }), ...SANDBOX_TIMING };
   if (sized && alone) return { ...merge(title(name, layout.view), bins(stage, layout.alone, { keepEmpty: true, labels: false, running })), ...SIZED_TIMING[stage] };
   if (sized) return sizedDemo(stage, name, ex, bins, sizedCats, final);
   const L = stageIndex(stage);

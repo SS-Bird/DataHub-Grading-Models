@@ -356,9 +356,822 @@ button {
   line-height: 1.6;
 }
 
+/* Through to Faculty Overview */
+.landing__link {
+  color: inherit;
+  font-weight: 700;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
 /* Small screens: the photo above the text */
 @media (max-width: 50rem) {
   .landing {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ==========================================================================
+   Faculty Overview (faculty-overview.html): a loaded course's structure and empty diagram
+   ========================================================================== */
+
+.faculty {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 3rem var(--gutter) 5rem;
+}
+
+.faculty__model {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 1.5rem 0 1rem;
+  padding: 0;
+  border: 0;
+}
+
+.faculty__model legend {
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.faculty__drop {
+  display: grid;
+  place-items: center;
+  min-height: 7rem;
+  padding: 1rem;
+  border: 2px dashed var(--color-muted);
+  border-radius: 12px;
+  color: var(--color-muted);
+  text-align: center;
+  cursor: pointer;
+  transition: background 150ms, border-color 150ms;
+}
+
+.faculty__drop[hidden] {
+  display: none;
+}
+
+.faculty__drop:hover,
+.faculty__drop.is-over {
+  border-color: var(--color-ink);
+  background: var(--color-done);
+}
+
+.faculty__drop:focus-within {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* The file input stays reachable from the keyboard, but the whole zone is what's seen. */
+.faculty__file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.faculty__status:empty {
+  display: none;
+}
+
+.faculty__status.is-error {
+  color: var(--rubric-1);
+  font-weight: 700;
+}
+
+.faculty__course {
+  margin-top: 2.5rem;
+}
+
+.faculty__structure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  font-weight: 700;
+}
+
+.faculty__structure[hidden] {
+  display: none;
+}
+
+.faculty__structure select {
+  font: inherit;
+  font-weight: 400;
+  padding: 0.2rem 0.4rem;
+  border: 1px solid var(--mu-light-grey);
+  border-radius: 6px;
+  background: var(--mu-white);
+}
+
+.course-card.is-future .tl-card {
+  fill: none;
+  stroke-dasharray: 4 3;
+}
+
+.course-card.is-future text {
+  fill: var(--mu-grey);
+}
+
+.faculty__outcomes tr.is-unscored td {
+  color: var(--color-muted);
+}
+
+.faculty__meta {
+  margin: 0 0 1.5rem;
+  color: var(--color-muted);
+}
+
+.course-session {
+  cursor: pointer;
+  outline: none;
+}
+
+.course-session .tl-hit {
+  fill: transparent;
+}
+
+/* Each class's median (a dot, in its rubric colour, set in js/course-timeline.js) and average (a black bar from the
+   median, with a cross bar at its end), and their faint lines across the semester */
+.course-median {
+  stroke: var(--mu-white);
+  stroke-width: 1;
+}
+
+.course-average {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 2;
+}
+
+.course-trend {
+  fill: none;
+  stroke-width: 2;
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.course-rainbow {
+  pointer-events: none;
+}
+
+.course-trend--median {
+  stroke: var(--color-muted);
+}
+
+.course-trend--average {
+  stroke: var(--color-ink);
+}
+
+.timeline .course-ticks text,
+.timeline .course-key text {
+  fill: var(--color-muted);
+  font-size: 11px;
+  dominant-baseline: middle;
+  pointer-events: none;
+}
+
+.timeline .course-ticks text {
+  text-anchor: end;
+}
+
+/* A card whose LO/HC names are cut off: the wide version (drawn too, in js/course-timeline.js) shows while pointed at */
+.course-card__wide,
+.course-card.can-widen:hover .course-card__fit {
+  display: none;
+}
+
+.course-card.can-widen:hover .course-card__wide {
+  display: inline;
+}
+
+/* An LO/HC's row in an assignment's card, pointed at for its histogram */
+.course-row-hit {
+  fill: transparent;
+}
+
+.course-row-hit:hover {
+  fill: rgba(0, 0, 0, 0.06);
+}
+
+/* The histogram of the scores pointed at */
+.course-hist {
+  pointer-events: none;
+}
+
+.course-hist__card {
+  fill: var(--mu-white);
+  stroke: var(--color-ink);
+  stroke-width: 1;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15));
+}
+
+.timeline .course-hist text {
+  fill: var(--color-ink);
+  font-size: 11px;
+}
+
+.timeline .course-hist__heading,
+.timeline .course-hist__title,
+.timeline .course-hist__note {
+  text-anchor: start;
+}
+
+.timeline .course-hist__heading {
+  font-weight: 700;
+}
+
+.timeline .course-hist__title {
+  font-style: italic;
+}
+
+.timeline .course-hist__note {
+  fill: var(--color-muted);
+}
+
+.timeline .course-hist__score {
+  fill: var(--color-muted);
+}
+
+.timeline .course-key text {
+  text-anchor: start;
+}
+
+.course-session:focus-visible .tl-card,
+.course-session:focus-visible .tl-hit {
+  stroke: var(--color-accent);
+  stroke-width: 3;
+}
+
+
+.faculty__timeline {
+  margin-bottom: 5rem;
+}
+
+.faculty__results-title {
+  margin: 0 0 1rem;
+}
+
+.faculty__grade {
+  display: grid;
+  grid-template-columns: minmax(11rem, 18rem) minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+.faculty__weight-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.faculty__weights-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.faculty__edit {
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--mu-light-grey);
+  border-radius: 999px;
+  background: none;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.faculty__edit:hover,
+.faculty__edit[aria-pressed="true"] {
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+}
+
+.faculty__weight {
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--color-box);
+}
+
+.faculty__weight-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.faculty__weight-percent {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Beneath a CO: what it is, then its LOs */
+.faculty__co-full,
+.faculty__co-los {
+  margin: 0.2rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--color-muted);
+}
+
+.faculty__co-los {
+  font-style: italic;
+}
+
+.faculty__weight-name,
+.faculty__co-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.95rem;
+}
+
+.faculty__co-name,
+.faculty__percent {
+  font: inherit;
+  font-size: 0.95rem;
+  padding: 0.15rem 0.4rem;
+  border: 1px solid var(--mu-light-grey);
+  border-radius: 6px;
+  background: var(--mu-white);
+}
+
+.faculty__percent {
+  width: 4.2rem;
+  text-align: right;
+}
+
+.faculty__remove {
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  font-size: 1.1rem;
+}
+
+.faculty__total {
+  margin: 0.6rem 0;
+  font-weight: 700;
+  color: var(--rubric-1);
+}
+
+.faculty__total[hidden] {
+  display: none;
+}
+
+/* The present grade and its letter, over the diagram; the diagram's buttons beneath it */
+.faculty__present {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+/* Asking for the AT model's percentages: the request, the fields still empty, and the diagram's place meanwhile */
+.faculty__ask {
+  margin: 0.4rem 0 0.6rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.faculty__percent.is-missing {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 12%, white);
+}
+
+.faculty__waiting {
+  display: grid;
+  place-items: center;
+  min-height: 16rem;
+  margin: 0;
+  border: 1.5px dashed var(--mu-light-grey);
+  border-radius: 10px;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.faculty__ask[hidden],
+.faculty__waiting[hidden],
+.faculty__figure-row[hidden],
+.faculty__present[hidden],
+.faculty__play[hidden] {
+  display: none;
+}
+
+/* Median or average student, above the animation buttons */
+.faculty__student {
+  margin-top: 1.5rem;
+  font-size: 0.85rem;
+}
+
+/* The bins with their bars beneath, and the key to their scores' origins on their right; what an origin carries
+   shows by the pointer (.key-tip, placed in the figure) */
+.faculty__figure {
+  position: relative;
+}
+
+.faculty__figure-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.faculty__bins {
+  flex: 1;
+  min-width: 0;
+}
+
+.faculty__key {
+  flex: none;
+  width: 6.5rem;
+}
+
+.faculty__key svg.origin-key {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+/* Beneath the bins, lined up with them (they span 620 of the diagram's 640 units, from 10) */
+.faculty__shares {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0.3rem 1.5625% 0;
+}
+
+/* Pointing at a score, or at one of these, lights it up; the rest of its bar fades */
+.faculty__shares .weights__segment,
+.faculty__lo-bar g {
+  transition: opacity 150ms;
+}
+
+.faculty__shares .weights__bar.is-lighting .weights__segment:not(.is-lit),
+.faculty__lo-bar.is-lighting g:not(.is-lit) {
+  opacity: 0.3;
+}
+
+/* A category too narrow to be named in the bar is named at a slant beneath it */
+.weights__segment.is-angled .weights__name,
+.weights__segment.is-angled .weights__percent {
+  display: none;
+}
+
+.faculty__bar-labels {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  font-family: var(--font-body);
+}
+
+.faculty__bar-labels[hidden] {
+  display: none;
+}
+
+/* Classroom Scores: a row of its own over the categories it groups, which sit indented beneath */
+.faculty__group {
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+}
+
+.faculty__group .faculty__weight-name {
+  flex: 1;
+}
+
+.faculty__weight--member {
+  padding-left: 1rem;
+}
+
+/* The CO model's LO/HCs, like the key but across (js/faculty.js), named at a slant beneath */
+.faculty__lo-bar {
+  display: block;
+  width: 100%;
+  margin-top: 0.4rem;
+  overflow: visible;
+  font-family: var(--font-body);
+}
+
+.faculty__lo-bar[hidden] {
+  display: none;
+}
+
+.lo-bar__name {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--color-ink);
+}
+
+.is-zero .lo-bar__name {
+  fill: var(--color-muted);
+  font-weight: 400;
+}
+
+.lo-bar__empty {
+  fill: none;
+  stroke: var(--mu-light-grey);
+  stroke-dasharray: 3 2;
+}
+
+.faculty__present p {
+  margin: 0;
+}
+
+.faculty__present-grade {
+  padding: 0.2rem 0.4rem;
+  border-radius: 6px;
+  font-size: 1.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition: background 600ms;
+}
+
+.faculty__letter {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+}
+
+.faculty__play {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.faculty__play .play-button {
+  align-self: stretch;
+  margin-top: 0;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.85rem;
+}
+
+.faculty__play .play-button[aria-pressed="true"] {
+  background: var(--color-accent);
+}
+
+.faculty__add-co,
+.faculty__clear {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--color-ink);
+  border-radius: 999px;
+  background: none;
+}
+
+.faculty__add-co[hidden] {
+  display: none;
+}
+
+.faculty__diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: var(--font-body);
+}
+
+.faculty__clear {
+  margin-top: 2rem;
+}
+
+.course-leader {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 2;
+}
+
+/* To an assignment still to come: very light, under the black lines */
+.course-leader.is-future {
+  stroke: color-mix(in srgb, var(--mu-light-grey) 55%, var(--color-bg));
+}
+
+.timeline .course-card__title {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--color-ink);
+  text-anchor: start;
+}
+
+.timeline .course-card__title--end {
+  text-anchor: end;
+}
+
+.timeline .course-card__group {
+  font-size: 9px;
+  font-weight: 700;
+  fill: var(--color-muted);
+  text-anchor: start;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.course-chip {
+  pointer-events: none;
+}
+
+.timeline .course-card__head {
+  font-size: 9px;
+  fill: var(--color-muted);
+  text-anchor: end;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.timeline .course-card__head--start {
+  text-anchor: start;
+}
+
+.timeline .course-card__name {
+  font-size: 10px;
+  fill: var(--color-ink);
+  text-anchor: start;
+}
+
+.timeline .course-card__value {
+  font-size: 10px;
+  fill: var(--color-ink);
+  text-anchor: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.faculty__outcomes {
+  margin-top: 5rem;
+  overflow-x: auto;
+}
+
+.faculty__outcomes-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.faculty__views,
+.faculty__student {
+  display: inline-flex;
+  border: 1px solid var(--color-ink);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.faculty__views button,
+.faculty__student button {
+  padding: 0.25rem 0.9rem;
+  border: 0;
+  background: none;
+}
+
+.faculty__views button[aria-pressed="true"],
+.faculty__student button[aria-pressed="true"] {
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+
+.faculty__network svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--font-body);
+  touch-action: none;
+}
+
+.net-link {
+  stroke: var(--mu-light-grey);
+  stroke-opacity: 0.45;
+  transition: stroke-opacity 150ms;
+}
+
+.net-link--hub {
+  stroke-dasharray: 3 3;
+}
+
+/* The Understanding page's network has its own .net-node (a black outline that its text would inherit): not here. */
+.faculty__network .net-node {
+  fill: none;
+  stroke: none;
+}
+
+.net-node {
+  cursor: grab;
+  outline: none;
+  transition: opacity 150ms;
+}
+
+.net-node circle {
+  stroke: var(--mu-white);
+  stroke-width: 1.5;
+}
+
+.net-node:focus-visible circle {
+  stroke: var(--color-accent);
+  stroke-width: 3;
+}
+
+.net-node.is-faded {
+  opacity: 0.15;
+}
+
+.net-link.is-faded {
+  stroke-opacity: 0.05;
+}
+
+.net-label {
+  font-size: 11px;
+  fill: var(--color-ink);
+  stroke: none;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+/* Beneath an LO/HC, over everything else, on a thick halo of the page's colour so nothing runs through it */
+.net-label--outcome {
+  font-size: 14px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--color-bg);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  transition: opacity 150ms;
+}
+
+.net-label.is-faded {
+  opacity: 0.12;
+}
+
+.net-label--hub {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.net-node--hub circle {
+  stroke: var(--color-bg);
+  stroke-width: 3;
+}
+
+.net-label--on-hc,
+.net-label--in {
+  fill: var(--mu-white);
+}
+
+.net-label--in {
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.net-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.net-key li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* The same colours as the network's nodes (js/outcome-network.js COLORS) */
+.net-key__swatch {
+  width: 2.2rem;
+  height: 0.8rem;
+  border-radius: 999px;
+}
+
+.net-key__swatch--class { background: linear-gradient(to right, #bcdcf2, #08345c); }
+.net-key__swatch--assignment { background: linear-gradient(to right, #f5c2bd, #7a1510); }
+.net-key__swatch--lo { width: 0.8rem; background: #efb81e; }
+.net-key__swatch--hc { width: 0.8rem; background: #3c3732; }
+.net-key__swatch--participation { width: 0.8rem; background: #8c8c8c; }
+
+.faculty__outcomes table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.faculty__outcomes th,
+.faculty__outcomes td {
+  padding: 0.4rem 0.75rem 0.4rem 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--color-box);
+}
+
+.faculty__outcomes th {
+  border-bottom: 2px solid var(--color-ink);
+}
+
+.faculty__outcomes td:first-child {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 50rem) {
+  .faculty__grade {
     grid-template-columns: minmax(0, 1fr);
   }
 }

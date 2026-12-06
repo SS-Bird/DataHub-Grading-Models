@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Faculty Overview reads a course's score export: this page may load its own files (the course catalogue among them) and D3, and may send nothing anywhere else. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Faculty Overview</title>
+  <meta name="description" content="Load a section's score export to see its course's structure and grading model. The file is read in your browser only.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <nav aria-label="Site">
+      <ul class="site-nav">
+        <li class="site-nav__item">
+          <a href="understanding.html">Understanding Grading Models</a>
+        </li>
+        <li class="site-nav__item">
+          <a href="calculations.html">Calculations with Grading Models</a>
+        </li>
+        <li class="site-nav__item">
+          <a href="course-models-by-college.html">Model Use at Minerva</a>
+        </li>
+        <li class="site-nav__item site-nav__item--button">
+          <a class="site-nav__button" href="try-it-yourself.html">Simulate a Class</a>
+        </li>
+      </ul>
+    </nav>
+    <a class="site-logo" href="index.html"><span class="site-logo__about">About</span><img src="images/logo.png" alt="Data Hub"></a>
+  </header>
+
+  <main>
+    <section class="hero hero--short" aria-labelledby="page-title">
+      <h1 id="page-title">Faculty Overview</h1>
+    </section>
+
+    <section class="faculty" aria-labelledby="page-title">
+      <fieldset class="faculty__model">
+        <legend>This course's grading model</legend>
+        <label><input type="radio" name="faculty-model" value="at"> Assessment Type Model</label>
+        <label><input type="radio" name="faculty-model" value="co"> CO Model</label>
+      </fieldset>
+
+      <label class="faculty__drop">
+        <input class="faculty__file" type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values">
+        <span>Drop a section's score export here, or <u>choose the file</u></span>
+      </label>
+      <p class="faculty__status" role="status"></p>
+      <label class="faculty__structure" hidden>Course structure from the catalogue
+        <select class="faculty__structure-select"></select>
+      </label>
+
+      <div class="faculty__course" hidden>
+        <h3 class="faculty__title"></h3>
+        <p class="faculty__meta"></p>
+        <svg class="timeline faculty__timeline" role="group" aria-label="The semester so far: classes above the line at the height of their median and average scores, and assignments below, with their median score"></svg>
+
+        <!-- The grading model: its categories (and, for COs, what each is and its LOs) beside the diagram of a typical
+             student's scores (js/faculty.js) -->
+        <h3 class="faculty__results-title">Student Results</h3>
+        <div class="faculty__grade">
+          <div class="faculty__weights">
+            <div class="faculty__weights-head">
+              <h3 class="faculty__weights-title"></h3>
+              <button type="button" class="faculty__edit" aria-pressed="false">Edit</button>
+            </div>
+            <p class="faculty__ask" hidden>Enter each category's percentage of the final grade from the syllabus to see the diagram.</p>
+            <ul class="faculty__weight-list"></ul>
+            <p class="faculty__total" role="alert"></p>
+            <button type="button" class="faculty__add-co">+ Add a CO</button>
+            <div class="faculty__student" role="group" aria-label="The scores in the diagram">
+              <button type="button" data-student="median" aria-pressed="true">Median student</button>
+              <button type="button" data-student="average" aria-pressed="false">Average student</button>
+            </div>
+            <div class="faculty__play">
+              <button type="button" class="play-button" data-action="unfold"><span aria-hidden="true">▶</span> Animate semester</button>
+              <button type="button" class="play-button" data-action="melt" aria-pressed="false">Show category averages</button>
+              <button type="button" class="play-button" data-action="final" aria-pressed="false">Show total average</button>
+            </div>
+          </div>
+          <div class="faculty__figure">
+            <p class="faculty__waiting" hidden>The diagram appears once every category has its percentage.</p>
+            <div class="faculty__present">
+              <p class="side__title">Present grade</p>
+              <p class="faculty__present-grade">–</p>
+              <p class="faculty__letter"></p>
+            </div>
+            <div class="faculty__figure-row">
+              <div class="faculty__bins">
+                <svg class="faculty__diagram" role="img" preserveAspectRatio="xMidYMax meet" aria-label="The grading model's categories as bins, each as wide as its percentage, filled with a typical student's scores"></svg>
+                <!-- Each bin's name and percentage, beneath it (not draggable here); in the CO model, each LO/HC's too -->
+                <div class="faculty__shares shares">
+                  <div class="weights__bar weights__bar--horizontal" data-bar="categories" role="list" aria-label="Each category's share of the grade"></div>
+                  <svg class="faculty__bar-labels" aria-hidden="true" hidden></svg>
+                  <svg class="faculty__lo-bar" role="img" aria-label="Each LO/HC's share of the grade, in its average score's colour, split into its scores" hidden></svg>
+                </div>
+              </div>
+              <!-- Where the scores came from: point at one to light up its scores (js/origin-key.js) -->
+              <div class="faculty__key"><svg class="origin-key" role="img" aria-label="Each origin's share of the grade: point at one to light up its scores"></svg></div>
+            </div>
+            <p class="key-tip" hidden></p>
+          </div>
+        </div>
+
+
+        <div class="faculty__outcomes">
+          <div class="faculty__outcomes-head">
+            <h3>LOs and HCs scored so far</h3>
+            <div class="faculty__views" role="group" aria-label="Show the LOs and HCs as">
+              <button type="button" data-view="network" aria-pressed="true">Network</button>
+              <button type="button" data-view="table" aria-pressed="false">Table</button>
+            </div>
+          </div>
+          <table class="faculty__table" hidden>
+            <thead>
+              <tr><th scope="col">Name</th><th scope="col">Kind</th><th scope="col">Course Outcome</th><th scope="col">Scored in</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <div class="faculty__network">
+            <svg role="img" aria-label="Network of classes and assignments, each joined to the LOs and HCs scored in it; an LO or HC's node is as big as how many times it was scored"></svg>
+            <ul class="net-key">
+              <li><span class="net-key__swatch net-key__swatch--class"></span>Classes, earliest to latest</li>
+              <li><span class="net-key__swatch net-key__swatch--assignment"></span>Assignments, earliest to latest</li>
+              <li><span class="net-key__swatch net-key__swatch--lo"></span>LOs</li>
+              <li><span class="net-key__swatch net-key__swatch--hc"></span>HCs</li>
+              <li><span class="net-key__swatch net-key__swatch--participation"></span>Class participation</li>
+            </ul>
+          </div>
+        </div>
+
+        <button type="button" class="faculty__clear">Clear this course</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/faculty.js"></script>
+
+</body>
+</html>
