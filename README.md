@@ -45,7 +45,7 @@ Then open http://localhost:8001
 | `js/course-csv.js` | Reads a course's structure (classes, assignments, LO/HCs scored), score summaries and a typical student's scores out of a score export; students are only counted, never kept |
 | `js/course-timeline.js` | A loaded course's semester so far, read only: each class's median and average (with their lines across the semester), each assignment's LO/HCs with their share of students, average and median, and histograms on hover |
 | `data/letter-grades.json` | Course score (lower bound) to letter grade and grade points |
-| `diagram-embed/` | The grade diagram packaged for embedding (a Chrome extension, say): read only and still, bundled with D3. See its README; rebuild it (`npm run build` there) after changing the modules it draws with |
+| `grade-diagram-handoff.md` | The grade diagram (Simulate a Class's panel, read only and still) written up as one spec for another LLM to build into a Chrome extension: data format, calculations, geometry, styles, and how they fit together |
 | `js/course-catalog.js`, `data/S26_course_summary.json` | The semester's course structures (grading model, assignments and multipliers, COs with their LOs/HCs and weights), paired with a loaded export by course code |
 | `js/outcomes.js` | Which outcome names are LOs (course-code prefix), HCs, class participation (neither) or NA |
 | `js/outcome-network.js` | A loaded course's LO/HC use as a force-directed network of classes, assignments, LOs and HCs |
