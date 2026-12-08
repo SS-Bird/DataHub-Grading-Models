@@ -7,6 +7,8 @@ import { mellowFill } from "./palette.js";
 
 const KEY = { bar: 18, labelX: 28, line: 24, gap: 12 };
 const share = (v) => `${(v * 100).toFixed(1)}%`;
+/** Text made safe to write into markup: names come from the course, which may have been fetched. */
+const esc = (text) => String(text).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
 
 /** What is said of an origin: its name and share of the grade, then (on hover) its applications and their worth. */
 export function describe(o) {
@@ -102,7 +104,7 @@ export function drawOriginKey(svg, model, course, { from, to, below = false, hei
     svg.style.height = `${height}px`;
     svg.setAttribute("viewBox", `0 0 ${keyBox.width} ${height}`);
     // The name, with its share beneath it.
-    labels = (p, n) => `<text class="key__name" x="${centre.get(n).x}" y="${centre.get(n).y}" text-anchor="middle">${p.said.name}<tspan class="key__share" x="${centre.get(n).x}" dy="18">${p.said.share}</tspan></text>`;
+    labels = (p, n) => `<text class="key__name" x="${centre.get(n).x}" y="${centre.get(n).y}" text-anchor="middle">${esc(p.said.name)}<tspan class="key__share" x="${centre.get(n).x}" dy="18">${p.said.share}</tspan></text>`;
   } else {
     svg.style.height = `${height}px`;
     svg.setAttribute("viewBox", `0 0 ${keyBox.width} ${height}`);
@@ -113,10 +115,10 @@ export function drawOriginKey(svg, model, course, { from, to, below = false, hei
     const centre = new Map(order.map((n, k) => [n, ys[k]]));
     const nameX = mirror ? keyBox.width - KEY.labelX : KEY.labelX;
     const share = (p) => (stacked ? `<tspan class="key__share" x="${nameX}" dy="14">${p.said.share}</tspan>` : ` <tspan class="key__share">${p.said.share}</tspan>`);
-    labels = (p, n) => `<text class="key__name" x="${nameX}" y="${centre.get(n) - (stacked ? 7 : 0)}" dominant-baseline="middle" text-anchor="${mirror ? "end" : "start"}">${p.said.name}${share(p)}</text>`;
+    labels = (p, n) => `<text class="key__name" x="${nameX}" y="${centre.get(n) - (stacked ? 7 : 0)}" dominant-baseline="middle" text-anchor="${mirror ? "end" : "start"}">${esc(p.said.name)}${share(p)}</text>`;
   }
   // An origin carrying none of the grade (no scores yet) is named in grey.
-  svg.innerHTML = parts.map((p, n) => `<g class="from-${p.i}${p.o.share > 0 ? "" : " is-zero"}" data-origin="${p.i}" tabindex="0" aria-label="${p.said.full} ${p.said.share}">${segment(p)}${labels(p, n)}</g>`).join("");
+  svg.innerHTML = parts.map((p, n) => `<g class="from-${p.i}${p.o.share > 0 ? "" : " is-zero"}" data-origin="${p.i}" tabindex="0" aria-label="${esc(p.said.full)} ${p.said.share}">${segment(p)}${labels(p, n)}</g>`).join("");
 }
 
 /** Show the hover label (`tip`, in `holder`) by the pointer, with what is said of an origin. */
@@ -124,7 +126,7 @@ export function showTip(tip, holder, e, origin) {
   const said = describe(origin);
   const box = holder.getBoundingClientRect();
   const at = e.clientX !== undefined ? e : e.target.getBoundingClientRect(); // focused from the keyboard: by the label
-  tip.innerHTML = `<strong>${said.name} ${said.share}</strong><br>${said.fine.join("<br>")}`;
+  tip.innerHTML = `<strong>${esc(said.name)} ${said.share}</strong><br>${said.fine.map(esc).join("<br>")}`;
   tip.style.left = `${(at.clientX ?? at.right) - box.left + 14}px`;
   tip.style.top = `${(at.clientY ?? at.top) - box.top + 14}px`;
   tip.hidden = false;
